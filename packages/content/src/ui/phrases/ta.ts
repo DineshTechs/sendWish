@@ -1,5 +1,14 @@
 /** Text of the website, by its English wording. Needs a check by a native reader before launch. */
 const phrases: Record<string, string> = {
+  'Sound': 'ஒலி',
+  'Piano': 'பியானோ',
+  'Flute': 'புல்லாங்குழல்',
+  'Bells': 'மணிகள்',
+  'Dhol': 'டோல்',
+  'Celebration': 'கொண்டாட்டம்',
+  'Birdsong': 'பறவைகளின் ஒலி',
+  'Play the sound': 'ஒலியை இயக்கு',
+  'Tap one to hear it. It plays when the person opens the card or taps the sound button, and they can turn it off.': 'கேட்க ஒன்றைத் தட்டவும். பெறுபவர் அட்டையைத் திறக்கும்போது அல்லது ஒலிப் பொத்தானைத் தட்டும்போது இது ஒலிக்கும், அவர்கள் அதை நிறுத்தவும் முடியும்.',
   'Make a card': 'அட்டை உருவாக்குங்கள்',
   'For any day': 'எந்த நாளுக்கும்',
   '{name}: messages and cards': '{name}: செய்திகளும் அட்டைகளும்',
@@ -90,7 +99,6 @@ const phrases: Record<string, string> = {
   'In the air': 'காற்றில்',
   'Opening': 'திறக்கும் விதம்',
   'Music box': 'இசைப் பெட்டி',
-  'A gentle original tune. It plays when the person opens the card or taps the music button.': 'ஒரு மென்மையான சொந்த இசை. அட்டையைத் திறக்கும்போது அல்லது இசைப் பொத்தானைத் தட்டும்போது ஒலிக்கும்.',
   'Photo': 'புகைப்படம்',
   'Choose a photo': 'புகைப்படத்தைத் தேர்ந்தெடு',
   'Your photo': 'உங்கள் புகைப்படம்',

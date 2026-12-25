@@ -37,7 +37,7 @@ function Hero({ d }: { d: Data }) {
   const [front, setFront] = useState(0);
   const cards = upcoming.map((u, i): CardContent & { slug: string; name: string } => ({
     slug: u.festival.slug, name: u.festival.name, title: u.festival.greeting, message: t('Thinking of you and everyone at home.'), senderName: [t('Meera and family'), t('forward.name'), t('Arjun')][i]!, lang,
-    design: { scene: u.festival.scene, palette: u.festival.palette, layout: 'spread', tone: 'dark', font: 'rozha', animation: 'none', effect: 'none', opening: 'none', textColour: null, background: null, music: false },
+    design: { scene: u.festival.scene, palette: u.festival.palette, layout: 'spread', tone: 'dark', font: 'rozha', animation: 'none', effect: 'none', opening: 'none', textColour: null, background: null, music: false, sound: 'box' },
   }));
   return (
     <section className="relative overflow-hidden" style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${palette.a} 13%, var(--bg)), var(--bg) 88%)` }}>

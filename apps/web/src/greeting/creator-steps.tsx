@@ -1,11 +1,11 @@
-import { ANIMATIONS, EFFECTS, FONTS, languageInfo, LAYOUT_IDS, type FestivalCard, type Paged, type TemplateItem, type WishItem } from '@sendwish/shared';
+import { ANIMATIONS, EFFECTS, FONTS, languageInfo, LAYOUT_IDS, soundsFor, type FestivalCard, type Paged, type SoundId, type TemplateItem, type WishItem } from '@sendwish/shared';
 import { cardColours, contrast, PALETTES } from '@sendwish/templates';
 import { ImagePlus, Loader2, Shuffle, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { templateContent } from '@/components/template-card';
 import { Button } from '@/components/ui/button';
-import { Chips, Field, Input, Select, Textarea, Toggle } from '@/components/ui/form';
+import { Chips, Field, Input, Select, Textarea } from '@/components/ui/form';
 import { api, type ApiError } from '@/lib/api';
 import { DateText, fontOf, useLocale, useSite, useT, type Translate } from '@/lib/i18n';
 import { cn, tile } from '@/lib/utils';
@@ -113,6 +113,7 @@ export function MessageStep({ d, set, errors }: StepProps) {
 const LABELS: Record<string, string> = {
   spread: 'Open', centered: 'Framed', card: 'Paper', wreath: 'Wreath', minimal: 'Simple', band: 'Poster', arch: 'Arch', none: 'None', fade: 'Fade in', rise: 'Rise', unfold: 'Unfold', letters: 'Word by word', sparkles: 'Sparkles', petals: 'Petals', snow: 'Snow', confetti: 'Confetti', fireworks: 'Fireworks', hearts: 'Hearts', colours: 'Colour powder', embers: 'Embers', envelope: 'Envelope',
 };
+const SOUND_NAMES: Record<SoundId, string> = { box: 'Music box', piano: 'Piano', flute: 'Flute', bells: 'Bells', dhol: 'Dhol', celebration: 'Celebration', birds: 'Birdsong' };
 const TEXT = [null, '#ffffff', '#ffe39a', '#2a1033', '#6a0a3c', '#07392f', '#121f4d'];
 const GROUNDS = [null, '#2a1033', '#0b3d3a', '#7a1c0a', '#111827', '#fff8ea', '#fdeef4', '#eef6f3'];
 
@@ -120,6 +121,9 @@ export function StyleStep({ d, set }: StepProps) {
   const t = useT();
   const site = useSite();
   const design = d.design;
+  const fitting = soundsFor(d.festival, design.scene);
+  // A choice made earlier stays visible, even if the card changed since.
+  const sounds = design.music && !fitting.includes(design.sound) ? [...fitting, design.sound] : fitting;
   const change = (c: Partial<Draft['design']>) => set({ design: { ...design, ...c } });
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -163,7 +167,10 @@ export function StyleStep({ d, set }: StepProps) {
       <Chips label={t('How the words arrive')} value={design.animation} onChange={(animation) => change({ animation })} options={chips(ANIMATIONS)} />
       <Chips label={t('In the air')} value={design.effect} onChange={(effect) => change({ effect })} options={chips(EFFECTS)} />
       <Chips label={t('Opening')} value={design.opening} onChange={(opening) => change({ opening })} options={[{ value: 'none', label: 'Straight away' }, { value: 'envelope', label: 'In an envelope' }]} />
-      <Toggle label={t('Music box')} hint={t('A gentle original tune. It plays when the person opens the card or taps the music button.')} checked={design.music} onChange={(music) => { change({ music }); if (music) playMusic(design.scene + d.festival); else stopMusic(); }} />
+      <div>
+        <Chips<SoundId | null> label={t('Sound')} value={design.music ? design.sound : null} onChange={(sound) => { change(sound ? { music: true, sound } : { music: false }); if (sound) playMusic(sound, design.scene + d.festival); else stopMusic(); }} options={[{ value: null, label: 'None' }, ...sounds.map((s) => ({ value: s, label: t(SOUND_NAMES[s]) }))]} />
+        <p className="mt-2 text-muted">{t('Tap one to hear it. It plays when the person opens the card or taps the sound button, and they can turn it off.')}</p>
+      </div>
       {site.uploads.photos && (
         <div>
           <p className="mb-2 font-semibold">{t('Photo')}</p>

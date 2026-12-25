@@ -63,7 +63,7 @@ export default function Templates() {
   const [styles, setStyles] = useState<Style[]>([]);
   const [edit, setEdit] = useState<Template | null>(null);
   useEffect(() => void api<{ items: Style[] }>('/template-styles').then((r) => setStyles(r.items), () => {}), []);
-  const blank: Template = { slug: '', name: '', type: 'ANIMATED', festival: null, greeting: 'Best wishes', style: '', languages: [], backgroundId: null, backgroundUrl: null, isActive: true, isFeatured: false, sortOrder: 0, useCount: 0, design: { scene: 'bouquet', palette: 'marigold', layout: 'spread', tone: 'dark', font: 'rozha', animation: 'rise', effect: 'sparkles', opening: 'none', textColour: null, background: null, music: false } };
+  const blank: Template = { slug: '', name: '', type: 'ANIMATED', festival: null, greeting: 'Best wishes', style: '', languages: [], backgroundId: null, backgroundUrl: null, isActive: true, isFeatured: false, sortOrder: 0, useCount: 0, design: { scene: 'bouquet', palette: 'marigold', layout: 'spread', tone: 'dark', font: 'rozha', animation: 'rise', effect: 'sparkles', opening: 'none', textColour: null, background: null, music: false, sound: 'box' } };
   return (
     <>
       <Head title="Templates" lead="Changing a template does not change cards people already made."><Button onClick={() => setEdit(blank)}><Plus />Add template</Button></Head>

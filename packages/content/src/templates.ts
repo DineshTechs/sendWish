@@ -1,4 +1,4 @@
-import type { Design } from '@sendwish/shared';
+import { SOLEMN, soundsFor, type Design } from '@sendwish/shared';
 import { FESTIVALS } from './festivals';
 
 export const TEMPLATE_STYLES = [
@@ -25,8 +25,6 @@ const EFFECT: Record<string, Design['effect']> = {
   diwali: 'fireworks', holi: 'colours', christmas: 'snow', 'new-year': 'fireworks', birthday: 'confetti', 'valentines-day': 'hearts', 'rose-day': 'petals', 'propose-day': 'hearts', 'chocolate-day': 'hearts', 'teddy-day': 'hearts', 'promise-day': 'hearts', 'hug-day': 'hearts', 'kiss-day': 'hearts', 'white-day': 'hearts', qixi: 'hearts', 'new-years-eve': 'fireworks', 'us-independence-day': 'fireworks', 'guy-fawkes-night': 'embers', lohri: 'embers', 'mardi-gras': 'confetti', 'christmas-eve': 'snow', 'orthodox-christmas': 'snow', 'april-fools-day': 'confetti', 'pohela-boishakh': 'petals', 'day-of-the-dead': 'petals', 'wedding-anniversary': 'hearts', marriage: 'petals', engagement: 'hearts', 'independence-day-india': 'confetti',
   'republic-day-india': 'confetti', 'raksha-bandhan': 'petals', onam: 'petals', 'mothers-day': 'petals', graduation: 'confetti', congratulations: 'confetti', 'chinese-new-year': 'fireworks', 'lunar-new-year': 'petals', 'durga-puja': 'petals', halloween: 'embers', thanksgiving: 'petals', 'baby-birth': 'sparkles', sorry: 'petals', 'miss-you': 'sparkles', 'i-love-you': 'hearts',
 };
-/** Days of mourning or reflection never get playful styles or falling decorations. */
-export const SOLEMN = new Set(['muharram', 'good-friday', 'all-saints-day', 'human-rights-day', 'paryushan', 'get-well-soon', 'condolence', 'world-cancer-day', 'world-aids-day', 'world-mental-health-day', 'kargil-vijay-diwas', 'ash-wednesday', 'yom-kippur', 'memorial-day', 'remembrance-day', 'anzac-day']);
 
 const SECOND_PALETTE: Record<string, string> = { diwali: 'peacock', holi: 'rani', 'raksha-bandhan': 'saffron', navratri: 'crimson', dussehra: 'marigold', 'ganesh-chaturthi': 'saffron', janmashtami: 'midnight', 'eid-ul-fitr': 'midnight', 'eid-ul-adha': 'emerald', christmas: 'crimson', 'new-year': 'marigold', 'independence-day-india': 'saffron', 'republic-day-india': 'tricolour', 'makar-sankranti': 'harvest', 'guru-nanak-jayanti': 'saffron', birthday: 'lilac' };
 
@@ -49,7 +47,7 @@ export const TEMPLATES: TemplateSeed[] = FESTIVALS.flatMap((f, index) => {
       slug: `${f.slug}-${style}`, name: `${f.name.replace(/ \(.*\)/, '')} ${label}`, festival: f.slug, style, type: solemn ? 'STATIC' : type,
       design: {
         scene: f.scene, palette: alternate ?? f.palette, layout: base.layout, tone: base.tone, font: base.font, animation: base.animation,
-        effect: solemn ? 'none' : (base.effect ?? EFFECT[f.slug] ?? 'sparkles'), opening: base.opening ?? 'none', textColour: null, background: null, music: false,
+        effect: solemn ? 'none' : (base.effect ?? EFFECT[f.slug] ?? 'sparkles'), opening: base.opening ?? 'none', textColour: null, background: null, music: false, sound: soundsFor(f.slug, f.scene)[0]!,
       },
       featured: Boolean(f.major) && i === index % 3, order: i,
     };

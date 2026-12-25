@@ -1,5 +1,14 @@
 /** Text of the website, by its English wording. Needs a check by a native reader before launch. */
 const phrases: Record<string, string> = {
+  'Sound': 'آواز',
+  'Piano': 'پیانو',
+  'Flute': 'بانسری',
+  'Bells': 'گھنٹیاں',
+  'Dhol': 'ڈھول',
+  'Celebration': 'جشن',
+  'Birdsong': 'پرندوں کی چہچہاہٹ',
+  'Play the sound': 'آواز چلائیں',
+  'Tap one to hear it. It plays when the person opens the card or taps the sound button, and they can turn it off.': 'سننے کے لیے کسی ایک پر ٹیپ کریں۔ سامنے والا جب کارڈ کھولے گا یا آواز کا بٹن دبائے گا تو یہ بجے گی، اور وہ اسے بند بھی کر سکتے ہیں۔',
   'Make a card': 'کارڈ بنائیں',
   'For any day': 'کسی بھی دن کے لیے',
   '{name}: messages and cards': '{name}: پیغامات اور کارڈ',
@@ -90,7 +99,6 @@ const phrases: Record<string, string> = {
   'In the air': 'فضا میں',
   'Opening': 'کیسے کھلے',
   'Music box': 'موسیقی',
-  'A gentle original tune. It plays when the person opens the card or taps the music button.': 'ایک نرم اور اصل دھن۔ کارڈ کھولنے یا موسیقی کا بٹن دبانے پر بجتی ہے۔',
   'Photo': 'تصویر',
   'Choose a photo': 'تصویر چنیں',
   'Your photo': 'آپ کی تصویر',

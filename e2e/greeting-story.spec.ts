@@ -101,3 +101,39 @@ test('a greeting stays readable and in reach on this screen', async ({ page, req
   await expect(page.getByText('Removed', { exact: true })).toBeVisible();
   expect((await request.get(`/g/${token}`)).status()).toBe(410);
 });
+
+test('a sound chosen by the sender plays for the recipient and stays after forwarding', async ({ page, request }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/create?festival=holi');
+  await expect(page.getByRole('heading', { name: 'Choose a card' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  const use = page.getByRole('button', { name: 'Next' });
+  await page.getByLabel('Message', { exact: true }).fill('Colours for your whole year.');
+  await use.click();
+  await page.getByLabel('Your name').fill('Meera');
+  await use.click();
+  await page.screenshot({ path: test.info().outputPath('style.png') });
+  // The sounds that suit Holi come first.
+  const sound = page.getByRole('group', { name: 'Sound' });
+  await expect(sound.locator('label').nth(1)).toHaveText('Dhol');
+  await expect(sound.getByLabel('None')).toBeChecked();
+  await sound.getByText('Dhol').click();
+  await expect(sound.getByLabel('Dhol')).toBeChecked();
+  expect(errors).toEqual([]);
+
+  const made = await request.post('/api/v1/greetings', { data: { festival: 'holi', title: 'Happy Holi', message: 'Colours for your whole year.', senderName: 'Meera', lang: 'en', design: { scene: 'colours', palette: 'gulal', layout: 'spread', tone: 'dark', font: 'rozha', animation: 'rise', effect: 'none', opening: 'none', textColour: null, background: null, music: true, sound: 'dhol' } } });
+  const { token } = await made.json();
+  const copy = await request.post(`/api/v1/greetings/${token}/forward`, { data: { senderName: 'Kabir' } });
+  expect(copy.status(), await copy.text()).toBe(201);
+  const second = (await copy.json()).token;
+  expect((await (await request.get(`/api/v1/greetings/${second}`)).json()).design).toMatchObject({ music: true, sound: 'dhol' });
+  await page.goto(`/g/${second}`);
+  // Nothing plays by itself; one tap starts it and the next one stops it.
+  await page.getByRole('button', { name: 'Play the sound' }).click();
+  const button = page.getByRole('button', { name: 'Music' });
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+  expect(errors).toEqual([]);
+});

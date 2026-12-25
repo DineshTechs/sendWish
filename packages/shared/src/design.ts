@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SOUNDS } from './sounds';
 
 export const FONTS = [
   { id: 'rozha', name: 'Festive poster', family: 'Rozha One', scripts: ['en', 'hi', 'mr'] },
@@ -31,6 +32,8 @@ export const designSchema = z.object({
   textColour: hexColour.nullable().default(null),
   /** Plain colour behind the card instead of the drawn sky. */
   background: hexColour.nullable().default(null),
+  /** Whether the card has a sound, and which one. Cards from before the choice existed play the music box. */
   music: z.boolean().default(false),
+  sound: z.enum(SOUNDS).default('box'),
 });
 export type Design = z.infer<typeof designSchema>;

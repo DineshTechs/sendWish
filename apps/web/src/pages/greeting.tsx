@@ -40,6 +40,7 @@ function Page({ g }: { g: GreetingView }) {
   const [playing, setPlaying] = useState(true);
   const [playKey, setPlayKey] = useState(0);
   const [music, setMusic] = useState(false);
+  const [heard, setHeard] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const counted = useRef(false);
   const shareable = { token: g.token, url: `${site.url}/g/${g.token}`, title: g.title, festival: g.festival.slug };
@@ -56,12 +57,16 @@ function Page({ g }: { g: GreetingView }) {
     const tap = takeEarlyTap();
     if (tap === 'yours') setPanel('forward');
     else if (tap === 'share') setPanel('share');
+    else if (tap === 'sound' && g.design.music) startMusic();
     if (tap) setClosed(false);
+    // Only the first look at the address counts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const startMusic = () => {
-    playMusic(g.design.scene + g.festival.slug, () => setMusic(false));
+    playMusic(g.design.sound, g.design.scene + g.festival.slug, () => setMusic(false));
     setMusic(true);
+    setHeard(true);
   };
   const open = () => {
     setClosed(false);
@@ -80,7 +85,7 @@ function Page({ g }: { g: GreetingView }) {
         <div className="envelope"><Envelope g={g} closed={closed} onOpen={open} /></div>
         {!closed && (
           <div className="no-print absolute end-3 top-3 z-20 flex gap-2 pt-[env(safe-area-inset-top)]">
-            {g.design.music && <button type="button" className={round} onClick={() => (music ? (stopMusic(), setMusic(false)) : startMusic())} aria-pressed={music} aria-label={t('greeting.music')}>{music ? <VolumeX /> : <Music />}</button>}
+            {g.design.music && <EarlyButton hash="sound" className={heard ? round : 'flex h-11 items-center gap-2 rounded-full bg-black/45 px-4 font-semibold text-white backdrop-blur-sm hover:bg-black/65 focus-visible:outline-white [&_svg]:size-5'} onPress={() => (music ? (stopMusic(), setMusic(false)) : startMusic())} aria-pressed={music} aria-label={heard ? t('greeting.music') : undefined}>{music ? <VolumeX /> : <Music />}{!heard && t('Play the sound')}</EarlyButton>}
             {g.design.effect !== 'none' && <button type="button" className={round} onClick={() => setPlaying(!playing)} aria-label={playing ? t('Pause the animation') : t('Play the animation')}>{playing ? <Pause /> : <Play />}</button>}
             <button type="button" className={round} onClick={() => { setPlaying(true); setPlayKey((k) => k + 1); }} aria-label={t('greeting.replay')}><RotateCcw /></button>
           </div>
