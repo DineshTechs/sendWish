@@ -16,6 +16,9 @@ for (const lang of LANGS) {
       expect(new URL(page.url()).pathname, address).toBe(address.split('?')[0]);
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ur' ? 'rtl' : 'ltr');
+      // Browsers may offer to translate English, but leave a chosen language alone.
+      await expect(page.locator('meta[name=google][content=notranslate]')).toHaveCount(lang === 'en' ? 0 : 1);
+      expect(await page.evaluate(() => document.documentElement.translate)).toBe(lang === 'en');
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(wide, `${address} is wider than the screen`).toBeLessThanOrEqual(1);
       if (!path.startsWith('/create')) {
