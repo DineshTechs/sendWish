@@ -1,0 +1,637 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ReviewStatus {
+  DRAFT
+  NEEDS_REVIEW
+  REVIEWED
+}
+
+enum FestivalKind {
+  FESTIVAL
+  OBSERVANCE
+  NATIONAL_DAY
+  PERSONAL
+}
+
+enum CalendarSystem {
+  GREGORIAN
+  HINDU_LUNAR
+  HINDU_SOLAR
+  HIJRI
+  CHINESE
+  HEBREW
+  PERSIAN
+  CHRISTIAN
+  TIBETAN
+  NONE
+}
+
+enum DateConfidence {
+  EXACT
+  CALCULATED
+  EXPECTED
+  VERIFIED
+}
+
+enum InfoSection {
+  HISTORY
+  ORIGIN
+  WHY
+  SIGNIFICANCE
+  TRADITIONS
+  CELEBRATION
+  FOOD
+  SYMBOLS
+  REGIONAL
+}
+
+enum WishCategoryKind {
+  TYPE
+  TONE
+  RELATIONSHIP
+}
+
+enum TemplateType {
+  STATIC
+  ANIMATED
+  INTERACTIVE
+  FULLSCREEN
+  IMAGE
+}
+
+enum GreetingStatus {
+  ACTIVE
+  REVOKED
+  BLOCKED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum AccountStatus {
+  ACTIVE
+  BANNED
+}
+
+enum ScheduleChannel {
+  /// Tells the sender that it is time, and they send the wish themselves.
+  REMINDER
+  /// The site emails the card to the recipient.
+  EMAIL
+}
+
+enum ScheduleStatus {
+  PENDING
+  SENDING
+  /// The sender was reminded and has not sent the wish yet.
+  READY
+  SENT
+  FAILED
+  CANCELLED
+}
+
+enum PageType {
+  ARTICLE
+  STATIC
+}
+
+// ---------- People and access ----------
+
+model Permission {
+  key   String           @id
+  label String
+  roles RolePermission[]
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  key         String           @unique
+  name        String
+  permissions RolePermission[]
+  users       User[]
+}
+
+model RolePermission {
+  roleId        String     @db.Uuid
+  permissionKey String
+  role          Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission    Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+
+  @@id([roleId, permissionKey])
+}
+
+model User {
+  id              String             @id @default(uuid()) @db.Uuid
+  email           String             @unique
+  name            String
+  passwordHash    String?
+  googleId        String?            @unique
+  status          AccountStatus      @default(ACTIVE)
+  roleId          String?            @db.Uuid
+  role            Role?              @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  createdAt       DateTime           @default(now())
+  lastLoginAt     DateTime?
+  /// Optional details that fill the greeting form for this account.
+  senderName      String?
+  senderPhone     String?
+  /// Set once the address is proved to belong to this person. Needed for sending email to others.
+  emailVerifiedAt DateTime?
+  sessions        Session[]
+  schedules       ScheduledWish[]
+  devices         PushDevice[]
+  greetings       GreetingLink[]
+  favorites       GreetingFavorite[]
+  designs         SavedDesign[]
+  activity        AdminActivityLog[]
+
+  @@index([roleId])
+}
+
+model Session {
+  tokenHash String   @id
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ---------- Festivals ----------
+
+model FestivalCategory {
+  id          String     @id @default(uuid()) @db.Uuid
+  slug        String     @unique
+  name        String
+  description String     @default("")
+  sortOrder   Int        @default(0)
+  primaryFor  Festival[] @relation("PrimaryCategory")
+  festivals   Festival[] @relation("FestivalCategories")
+}
+
+model Festival {
+  id             String             @id @default(uuid()) @db.Uuid
+  slug           String             @unique
+  name           String
+  altNames       String[]           @default([])
+  kind           FestivalKind       @default(FESTIVAL)
+  categoryId     String             @db.Uuid
+  category       FestivalCategory   @relation("PrimaryCategory", fields: [categoryId], references: [id])
+  categories     FestivalCategory[] @relation("FestivalCategories")
+  tradition      String?
+  countries      String[]           @default([])
+  greeting       String
+  summary        String
+  description    String             @default("")
+  calendarSystem CalendarSystem     @default(GREGORIAN)
+  /// Rule consumed by packages/calendar. Null for personal occasions.
+  dateRule       Json?
+  dateMethod     String             @default("")
+  durationDays   Int                @default(1)
+  languages      String[]           @default([])
+  scene          String             @default("lights")
+  palette        String             @default("marigold")
+  wishesPath     String             @unique
+  importance     Int                @default(0)
+  isMajor        Boolean            @default(false)
+  isPublished    Boolean            @default(true)
+  reviewStatus   ReviewStatus       @default(NEEDS_REVIEW)
+  reviewedAt     DateTime?
+  imageId        String?            @db.Uuid
+  image          UploadedMedia?     @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  dates          FestivalDate[]
+  regions        FestivalRegion[]
+  info           FestivalHistory[]
+  sources        FestivalSource[]
+  wishes         Wish[]
+  templates      GreetingTemplate[]
+  greetings      GreetingLink[]
+
+  @@index([categoryId])
+  @@index([isPublished, importance])
+}
+
+/// Verified or corrected dates. They always win over the calculated date.
+model FestivalDate {
+  id         String         @id @default(uuid()) @db.Uuid
+  festivalId String         @db.Uuid
+  festival   Festival       @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  year       Int
+  /// "" applies everywhere, "IN" to a country, "IN-KL" to a state.
+  region     String         @default("")
+  date       DateTime       @db.Date
+  endDate    DateTime?      @db.Date
+  confidence DateConfidence @default(VERIFIED)
+  source     String
+  sourceUrl  String?
+  note       String?
+  verifiedBy String?
+  verifiedAt DateTime       @default(now())
+
+  @@unique([festivalId, year, region, date])
+  @@index([year])
+}
+
+model FestivalRegion {
+  id         String   @id @default(uuid()) @db.Uuid
+  festivalId String   @db.Uuid
+  festival   Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  country    String
+  state      String   @default("")
+  localName  String?
+  note       String?
+  /// Days added to the calculated date in this region.
+  dateOffset Int      @default(0)
+
+  @@unique([festivalId, country, state])
+  @@index([country, state])
+}
+
+/// Encyclopedia sections: history, origin, traditions and so on.
+model FestivalHistory {
+  id         String       @id @default(uuid()) @db.Uuid
+  festivalId String       @db.Uuid
+  festival   Festival     @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  section    InfoSection
+  lang       String       @default("en")
+  body       String
+  status     ReviewStatus @default(NEEDS_REVIEW)
+
+  @@unique([festivalId, section, lang])
+}
+
+model FestivalSource {
+  id          String    @id @default(uuid()) @db.Uuid
+  festivalId  String    @db.Uuid
+  festival    Festival  @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  title       String
+  publisher   String
+  url         String
+  lastChecked DateTime?
+  lastStatus  Int?
+
+  @@unique([festivalId, url])
+}
+
+// ---------- Languages ----------
+
+model Language {
+  code       String  @id
+  name       String
+  nativeName String
+  dir        String  @default("ltr")
+  isEnabled  Boolean @default(true)
+  /// An editor who reads the language has checked it.
+  isReviewed Boolean @default(false)
+  /// Pages that are complete in this language are offered to search engines.
+  isIndexed  Boolean @default(true)
+  sortOrder  Int     @default(0)
+}
+
+model Translation {
+  id         String       @id @default(uuid()) @db.Uuid
+  lang       String
+  entityType String
+  entityId   String
+  field      String
+  value      String
+  status     ReviewStatus @default(NEEDS_REVIEW)
+  updatedAt  DateTime     @updatedAt
+
+  @@unique([entityType, entityId, field, lang])
+  @@index([lang, entityType])
+}
+
+// ---------- Wishes ----------
+
+model WishCategory {
+  id        String           @id @default(uuid()) @db.Uuid
+  slug      String           @unique
+  name      String
+  kind      WishCategoryKind @default(TYPE)
+  sortOrder Int              @default(0)
+  wishes    Wish[]
+}
+
+model Wish {
+  id           String             @id @default(uuid()) @db.Uuid
+  festivalId   String             @db.Uuid
+  festival     Festival           @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  lang         String             @default("en")
+  text         String
+  /// Hash of the normalised text; blocks duplicates.
+  textHash     String             @unique
+  categories   WishCategory[]
+  isFeatured   Boolean            @default(false)
+  isPublished  Boolean            @default(true)
+  reviewStatus ReviewStatus       @default(NEEDS_REVIEW)
+  copyCount    Int                @default(0)
+  shareCount   Int                @default(0)
+  useCount     Int                @default(0)
+  createdAt    DateTime           @default(now())
+  translations WishTranslation[]
+  favorites    GreetingFavorite[]
+  greetings    GreetingLink[]
+
+  @@index([festivalId, lang, isPublished])
+  @@index([shareCount])
+}
+
+model WishTranslation {
+  id     String       @id @default(uuid()) @db.Uuid
+  wishId String       @db.Uuid
+  wish   Wish         @relation(fields: [wishId], references: [id], onDelete: Cascade)
+  lang   String
+  text   String
+  status ReviewStatus @default(NEEDS_REVIEW)
+
+  @@unique([wishId, lang])
+}
+
+// ---------- Greetings ----------
+
+model TemplateCategory {
+  id        String             @id @default(uuid()) @db.Uuid
+  slug      String             @unique
+  name      String
+  sortOrder Int                @default(0)
+  templates GreetingTemplate[]
+}
+
+model GreetingTemplate {
+  id           String             @id @default(uuid()) @db.Uuid
+  slug         String             @unique
+  name         String
+  type         TemplateType       @default(ANIMATED)
+  festivalId   String?            @db.Uuid
+  festival     Festival?          @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  categoryId   String             @db.Uuid
+  category     TemplateCategory   @relation(fields: [categoryId], references: [id])
+  /// Default design; validated by designSchema in packages/shared.
+  design       Json
+  languages    String[]           @default([])
+  backgroundId String?            @db.Uuid
+  background   UploadedMedia?     @relation(fields: [backgroundId], references: [id], onDelete: SetNull)
+  isActive     Boolean            @default(true)
+  isFeatured   Boolean            @default(false)
+  useCount     Int                @default(0)
+  sortOrder    Int                @default(0)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  greetings    GreetingLink[]
+  favorites    GreetingFavorite[]
+
+  @@index([festivalId, isActive])
+  @@index([categoryId])
+}
+
+/// Never updated after creation, apart from status and expiry.
+model GreetingLink {
+  id              String             @id @default(uuid()) @db.Uuid
+  token           String             @unique
+  parentId        String?            @db.Uuid
+  parent          GreetingLink?      @relation("Forward", fields: [parentId], references: [id], onDelete: SetNull)
+  forwards        GreetingLink[]     @relation("Forward")
+  rootId          String?            @db.Uuid
+  depth           Int                @default(0)
+  festivalId      String             @db.Uuid
+  festival        Festival           @relation(fields: [festivalId], references: [id])
+  templateId      String?            @db.Uuid
+  template        GreetingTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  wishId          String?            @db.Uuid
+  wish            Wish?              @relation(fields: [wishId], references: [id], onDelete: SetNull)
+  lang            String             @default("en")
+  title           String
+  message         String
+  /// Snapshot of the full design, so later template edits never change it.
+  design          Json
+  /// Uploaded template background at the time of creation.
+  backgroundKey   String?
+  photoId         String?            @db.Uuid
+  photo           UploadedMedia?     @relation(fields: [photoId], references: [id], onDelete: SetNull)
+  senderName      String
+  /// Saved only when the sender chose to display it.
+  senderPhone     String?
+  recipientName   String?
+  manageTokenHash String
+  userId          String?            @db.Uuid
+  user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  status          GreetingStatus     @default(ACTIVE)
+  expiresAt       DateTime?
+  creatorHash     String?
+  createdAt       DateTime           @default(now())
+  views           GreetingView[]
+  shares          GreetingShare[]
+  reports         Report[]
+  schedules       ScheduledWish[]
+  favorites       GreetingFavorite[]
+
+  @@index([parentId])
+  @@index([rootId])
+  @@index([festivalId, createdAt])
+  @@index([templateId])
+  @@index([wishId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([creatorHash])
+}
+
+/// Daily totals only. No visitor identifiers.
+model GreetingView {
+  greetingId String       @db.Uuid
+  greeting   GreetingLink @relation(fields: [greetingId], references: [id], onDelete: Cascade)
+  day        DateTime     @db.Date
+  count      Int          @default(0)
+
+  @@id([greetingId, day])
+  @@index([day])
+}
+
+model GreetingShare {
+  greetingId String       @db.Uuid
+  greeting   GreetingLink @relation(fields: [greetingId], references: [id], onDelete: Cascade)
+  channel    String
+  day        DateTime     @db.Date
+  count      Int          @default(0)
+
+  @@id([greetingId, channel, day])
+  @@index([day])
+}
+
+model GreetingFavorite {
+  id         String            @id @default(uuid()) @db.Uuid
+  userId     String            @db.Uuid
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  greetingId String?           @db.Uuid
+  greeting   GreetingLink?     @relation(fields: [greetingId], references: [id], onDelete: Cascade)
+  templateId String?           @db.Uuid
+  template   GreetingTemplate? @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  wishId     String?           @db.Uuid
+  wish       Wish?             @relation(fields: [wishId], references: [id], onDelete: Cascade)
+  createdAt  DateTime          @default(now())
+
+  @@unique([userId, greetingId])
+  @@unique([userId, templateId])
+  @@unique([userId, wishId])
+}
+
+/// A design a signed-in person keeps for later.
+model SavedDesign {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  festivalSlug String
+  title        String
+  message      String
+  lang         String   @default("en")
+  design       Json
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// A wish to be sent at a chosen time. Needs an account.
+model ScheduledWish {
+  id             String          @id @default(uuid()) @db.Uuid
+  userId         String          @db.Uuid
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  greetingId     String          @db.Uuid
+  greeting       GreetingLink    @relation(fields: [greetingId], references: [id], onDelete: Cascade)
+  channel        ScheduleChannel
+  /// Erased as soon as the wish is sent, cancelled or has failed.
+  recipientEmail String?
+  /// Keyed code of that address, kept so that the person can still say no to more email.
+  recipientCode  String?
+  sendAt         DateTime
+  /// The time zone the sender chose the time in.
+  timezone       String
+  status         ScheduleStatus  @default(PENDING)
+  attempts       Int             @default(0)
+  nextTryAt      DateTime
+  problem        String?
+  finishedAt     DateTime?
+  createdAt      DateTime        @default(now())
+
+  @@index([status, nextTryAt])
+  @@index([userId, sendAt])
+}
+
+/// A browser that agreed to receive reminders.
+model PushDevice {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// People who asked not to receive email from this site. Only a keyed code of the address.
+model EmailOptOut {
+  code      String   @id
+  createdAt DateTime @default(now())
+}
+
+model UploadedMedia {
+  id        String             @id @default(uuid()) @db.Uuid
+  key       String             @unique
+  kind      String
+  mime      String
+  width     Int
+  height    Int
+  bytes     Int
+  createdAt DateTime           @default(now())
+  greetings GreetingLink[]
+  templates GreetingTemplate[]
+  festivals Festival[]
+}
+
+// ---------- Site ----------
+
+model ContentPage {
+  id             String       @id @default(uuid()) @db.Uuid
+  slug           String       @unique
+  type           PageType
+  title          String
+  summary        String       @default("")
+  /// Markdown subset; rendered without raw HTML.
+  body           String
+  seoTitle       String?
+  seoDescription String?
+  isPublished    Boolean      @default(false)
+  status         ReviewStatus @default(NEEDS_REVIEW)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Report {
+  id         String       @id @default(uuid()) @db.Uuid
+  greetingId String       @db.Uuid
+  greeting   GreetingLink @relation(fields: [greetingId], references: [id], onDelete: Cascade)
+  reason     String
+  details    String?
+  status     ReportStatus @default(OPEN)
+  createdAt  DateTime     @default(now())
+  resolvedAt DateTime?
+  resolvedBy String?
+
+  @@index([status, createdAt])
+  @@index([greetingId])
+}
+
+model AdminActivityLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @db.Uuid
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+/// Recorded only for visitors who accepted statistics. The hash changes monthly.
+model VisitorDay {
+  day     DateTime @db.Date
+  visitor String
+  lang    String
+
+  @@id([day, visitor])
+}
+
+/// Anonymous page totals.
+model PageCount {
+  day   DateTime @db.Date
+  path  String
+  count Int      @default(0)
+
+  @@id([day, path])
+}

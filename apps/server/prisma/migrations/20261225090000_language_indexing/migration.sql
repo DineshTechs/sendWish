@@ -1,0 +1,1 @@
+ALTER TABLE "Language" ADD COLUMN "isIndexed" BOOLEAN NOT NULL DEFAULT true;

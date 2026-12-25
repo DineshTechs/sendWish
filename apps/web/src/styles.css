@@ -1,0 +1,140 @@
+@import 'tailwindcss';
+@import './fonts.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --tint: #fbf5fa;
+  --ink: #2a1033;
+  --muted: #67566f;
+  --line: #eadfea;
+  --accent: #b8124f;
+  --accent-strong: #960c3f;
+  --on-accent: #ffffff;
+  --gold: #f39a1f;
+  --gold-ink: #8a4b00;
+  --leaf: #0c6b61;
+  --danger: #b3261e;
+  --shadow: 42 16 51;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #170a1d;
+  --surface: #22122a;
+  --tint: #1e0f26;
+  --ink: #f8eef8;
+  --muted: #bda9c4;
+  --line: #3a2644;
+  --accent: #ff7aa8;
+  --accent-strong: #ff9bbe;
+  --on-accent: #33051a;
+  --gold: #ffb84d;
+  --gold-ink: #ffcf87;
+  --leaf: #6fd4c5;
+  --danger: #ff9a92;
+  --shadow: 0 0 0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #170a1d;
+    --surface: #22122a;
+    --tint: #1e0f26;
+    --ink: #f8eef8;
+    --muted: #bda9c4;
+    --line: #3a2644;
+    --accent: #ff7aa8;
+    --accent-strong: #ff9bbe;
+    --on-accent: #33051a;
+    --gold: #ffb84d;
+    --gold-ink: #ffcf87;
+    --leaf: #6fd4c5;
+    --danger: #ff9a92;
+    --shadow: 0 0 0;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-leaf: var(--leaf);
+  --color-danger: var(--danger);
+  --font-display: var(--display), 'Mukta', serif;
+  --font-sans: var(--body), 'Mukta', system-ui, sans-serif;
+  --shadow-soft: 0 1px 2px rgb(var(--shadow) / 0.05), 0 10px 30px -14px rgb(var(--shadow) / 0.22);
+  --shadow-lift: 0 2px 4px rgb(var(--shadow) / 0.06), 0 26px 50px -20px rgb(var(--shadow) / 0.38);
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  :root { --display: 'Rozha One'; --body: 'Mukta'; }
+  html { scroll-padding-top: 5rem; -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: var(--leading, 1.55); }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  .grid > * { min-width: 0; }
+  button, [role='button'], summary, select, label { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 0.35rem; }
+  ::selection { background: var(--gold); color: #2a1033; }
+}
+/* Scripts without a poster face in our set use their text face for headings too. */
+html:is([lang='bn'], [lang='pa'], [lang='gu'], [lang='ta'], [lang='te'], [lang='kn'], [lang='ml'], [lang='or'], [lang='ur']) :is(h1, h2, h3) { line-height: 1.5; font-weight: 600; }
+/* Long words: smaller page titles, and a word may break as a last resort. */
+html:is([lang='ta'], [lang='te'], [lang='kn'], [lang='ml']) h1 { font-size: clamp(1.9rem, 4.6vw, 3.5rem); overflow-wrap: anywhere; }
+html:is([lang='ta'], [lang='te'], [lang='kn'], [lang='ml']) :is(h2, h3) { overflow-wrap: break-word; }
+/* Marks above and below the line need room, most of all in Nastaliq. */
+html:not([lang='en']) { --text-base--line-height: 1.65; --text-lg--line-height: 1.65; --text-xl--line-height: 1.6; }
+html[lang='ur'] { --text-base--line-height: 2.1; --text-lg--line-height: 2.1; --text-xl--line-height: 2; }
+
+@layer utilities {
+  .wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+  .no-bar { scrollbar-width: none; }
+  .no-bar::-webkit-scrollbar { display: none; }
+  .link { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+  .link:hover { text-decoration-thickness: 2px; }
+}
+
+/* Lamps and bursts in the drawings. */
+@keyframes flicker { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(0.94, 1.07); } 60% { transform: scale(1.05, 0.95); } }
+@keyframes burst { 0% { transform: scale(0.35); opacity: 0; } 25% { opacity: 1; } 80%, 100% { transform: scale(1.05); opacity: 0; } }
+@keyframes sway { 0%, 100% { rotate: -1.6deg; } 50% { rotate: 1.6deg; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes enter-rise { from { opacity: 0; transform: translateY(1.75rem); } }
+@keyframes enter-unfold { from { opacity: 0; transform: translateY(-.6rem) scaleY(.4); } }
+@keyframes enter-letter { 0% { opacity: 0; transform: translateY(40%) rotate(-4deg); } 60% { opacity: 1; transform: translateY(-9%) rotate(1deg); } }
+[data-enter] { animation: appear .8s cubic-bezier(.2, .7, .2, 1) backwards; }
+[data-enter='rise'] { animation-name: enter-rise; }
+[data-enter='unfold'] { animation-name: enter-unfold; }
+[data-enter='letter'] { animation-name: enter-letter; }
+@media (prefers-reduced-motion: reduce) { [data-enter] { animation: none; } }
+@media print { [data-enter] { animation: none; } }
+.art .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.7s ease-in-out infinite; }
+.art .burst { transform-box: fill-box; transform-origin: center; animation: burst 3.4s ease-out infinite; }
+.art .burst:nth-of-type(2n) { animation-delay: 1.1s; }
+.still .flame, .still .burst { animation: none; }
+.fade-in { animation: appear 0.6s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .art .flame, .art .burst { animation: none !important; }
+}
+@media print {
+  .no-print { display: none !important; }
+  body { font-size: 11pt; }
+  .print-card { position: fixed !important; inset: 0; height: 100vh !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+@keyframes sheet { from { opacity: 0; transform: translateY(1.5rem); } }
+@media (min-width: 40rem) { @keyframes sheet { from { opacity: 0; } } }
+@keyframes load { from { transform: scaleX(0); } to { transform: scaleX(.95); } }

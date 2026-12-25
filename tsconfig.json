@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "types": ["node", "vite/client"],
+    "paths": { "@/*": ["./apps/web/src/*"] }
+  },
+  "include": ["apps/*/src", "apps/server/prisma/*.ts", "apps/server/test", "apps/*/*.ts", "packages/*/src", "packages/*/test", "e2e", "*.ts"],
+  "exclude": ["node_modules", "**/dist"]
+}

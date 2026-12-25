@@ -1,0 +1,99 @@
+# Deployment
+
+One Node.js process and one PostgreSQL database. Any Linux server or Node host with a persistent process works.
+
+## 1. Before you start
+
+- A domain with HTTPS. The server refuses to start in production without an `https://` `PUBLIC_URL` (localhost is allowed for trials).
+- Node.js 22.22 or newer and PostgreSQL 15 or newer.
+- For photos: Cloudflare R2, or a persistent `uploads/` folder. Many hosts erase local files on every release, so use R2 there.
+
+## 2. Settings
+
+Copy `.env.example` to `.env` on the server, or use the host's secret settings. Never commit `.env`.
+
+| Name | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `PUBLIC_URL` | `https://your-domain` without a final slash |
+| `DATABASE_URL` | PostgreSQL address. Use TLS if it is on another machine |
+| `APP_SECRET` | 32 or more random characters, different from development |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First administrator. Remove the password line after the first seed |
+| `TRUST_PROXY` | Number of proxies in front: 1 for Nginx, 2 for Cloudflare and Nginx. **A wrong number makes the visitor limits treat everyone as one person, or lets people avoid them** |
+| `RATE_LIMIT_SCALE` | 5 is the default. Raise it if real visitors are stopped on a festival day |
+| `S3_...` | R2 address, bucket, keys and the bucket's public address |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Callback: `https://your-domain/api/v1/auth/google/callback` |
+
+## 3. Install and start
+
+```
+npm ci
+npm run build
+npm run db:migrate
+npm run db:seed
+npm start
+```
+
+Install all packages, not only production ones: building and migrating need them. Run `db:seed` for the first release only; it is safe to repeat.
+
+Keep it running with systemd:
+
+```ini
+[Unit]
+Description=SendWish
+After=network.target
+
+[Service]
+User=sendwish
+WorkingDirectory=/srv/sendwish
+ExecStart=/usr/bin/node apps/server/dist/index.js
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Nginx in front (HTTPS lines from your certificate tool):
+
+```nginx
+location / {
+  proxy_pass http://127.0.0.1:3000;
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  client_max_body_size 12m;
+}
+```
+
+Set `HOST=127.0.0.1` so that the site is reachable only through Nginx.
+
+## 4. CDN
+
+With Cloudflare, the default rules are right: `/assets`, `/art` and `/uploads` are cached, pages are not. **Do not add a "cache everything" rule.** Greeting and account pages are private.
+
+## 5. Updates and backups
+
+Update: `npm run backup`, get the new code, `npm ci`, `npm run build`, `npm run db:migrate`, restart. The site finishes open requests before it stops.
+
+Run `npm run backup` every night from cron, copy the folder to another place, and try a restore from time to time. Watch `GET /api/v1/health`.
+
+Visitor limits and short caches live in the memory of the process. Run one process; it is enough for a large audience behind a CDN. Before running several, move the limits to a shared store such as Redis.
+
+## 6. Before you announce it
+
+- [ ] Have native readers check each language, then mark it reviewed in Admin, Languages. Until then search engines skip it.
+- [ ] Have someone who knows each tradition check the festival texts and dates, and mark them reviewed.
+- [ ] Have a lawyer read the Privacy, Terms and Disclaimer pages.
+- [ ] Fill in the contact email and social pages in Admin, Settings.
+- [ ] Send a greeting to a real phone through WhatsApp and look at the preview picture. Previews need the public address.
+- [ ] Open the site on a real iPhone.
+- [ ] Add the site to Google Search Console and submit `/sitemap.xml`.
+- [ ] Check moon-dependent dates (Eid, Ramadan) near the day and enter the announced date in Admin, Festivals.
+
+## Reminders and email
+
+- **Notifications on phones need HTTPS.** They work on `localhost` for development, but not on a plain `http://` address of your computer opened from a phone.
+- Copy `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` from a setup run into the server settings, and keep them. New keys disconnect every device.
+- iPhone and iPad (iOS 16.4 or later) show notifications only after the site is added to the Home Screen and opened from there. The site explains this.
+- For email, set `SMTP_URL` and `MAIL_FROM` from any mail service, and set up SPF, DKIM and DMARC for the domain. Without them, "Email it for me" is not offered.
+- At least one server must be running all the time. Hosting that sleeps when idle sends reminders late.
