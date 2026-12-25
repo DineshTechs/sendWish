@@ -5,6 +5,12 @@ import hi3 from './hi-3';
 import hi4 from './hi-4';
 import hi5 from './hi-5';
 import hiWords from './hi-words';
+import bn1 from './bn-1';
+import bn2 from './bn-2';
+import bn3 from './bn-3';
+import bn4 from './bn-4';
+import bn5 from './bn-5';
+import bnWords from './bn-words';
 
 /**
  * The full text of the festival pages by language, translated from the English text in "festivals".
@@ -12,7 +18,7 @@ import hiWords from './hi-words';
  * S summary, D introduction, M how the date is found, and the sections of the page.
  * All await review by a native speaker.
  */
-const FILES: Record<string, string[]> = { hi: [hi1, hi2, hi3, hi4, hi5] };
+const FILES: Record<string, string[]> = { hi: [hi1, hi2, hi3, hi4, hi5], bn: [bn1, bn2, bn3, bn4, bn5] };
 /** Languages in which every festival page is complete. */
 export const FULL_LANGUAGES = Object.keys(FILES);
 
@@ -39,5 +45,5 @@ for (const [lang, files] of Object.entries(FILES)) {
 }
 
 /** Local names and notes in the "By region" list, by their English wording: "English=translation". */
-const WORDS: Record<string, Record<string, string>> = Object.fromEntries(Object.entries({ hi: hiWords }).map(([lang, file]) => [lang, Object.fromEntries(file.trim().split('\n').map((l) => l.split('=') as [string, string]))]));
+const WORDS: Record<string, Record<string, string>> = Object.fromEntries(Object.entries({ hi: hiWords, bn: bnWords }).map(([lang, file]) => [lang, Object.fromEntries(file.trim().split('\n').map((l) => l.split('=') as [string, string]))]));
 export const regionText = <T extends string | null>(text: T, lang: string): T | string => (text && WORDS[lang]?.[text]) || text;
