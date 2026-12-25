@@ -1,4 +1,4 @@
-import { ANIMATIONS, EFFECTS, FONTS, languageInfo, LAYOUT_IDS, soundsFor, type FestivalCard, type Paged, type SoundId, type TemplateItem, type WishItem } from '@sendwish/shared';
+import { ANIMATIONS, EFFECTS, FONTS, languageInfo, LAYOUT_IDS, SOUND_NAMES, soundsFor, type FestivalCard, type Paged, type SoundId, type TemplateItem, type WishItem } from '@sendwish/shared';
 import { cardColours, contrast, PALETTES } from '@sendwish/templates';
 import { ImagePlus, Loader2, Shuffle, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -113,7 +113,6 @@ export function MessageStep({ d, set, errors }: StepProps) {
 const LABELS: Record<string, string> = {
   spread: 'Open', centered: 'Framed', card: 'Paper', wreath: 'Wreath', minimal: 'Simple', band: 'Poster', arch: 'Arch', none: 'None', fade: 'Fade in', rise: 'Rise', unfold: 'Unfold', letters: 'Word by word', sparkles: 'Sparkles', petals: 'Petals', snow: 'Snow', confetti: 'Confetti', fireworks: 'Fireworks', hearts: 'Hearts', colours: 'Colour powder', embers: 'Embers', envelope: 'Envelope',
 };
-const SOUND_NAMES: Record<SoundId, string> = { box: 'Music box', piano: 'Piano', flute: 'Flute', bells: 'Bells', dhol: 'Dhol', celebration: 'Celebration', birds: 'Birdsong' };
 const TEXT = [null, '#ffffff', '#ffe39a', '#2a1033', '#6a0a3c', '#07392f', '#121f4d'];
 const GROUNDS = [null, '#2a1033', '#0b3d3a', '#7a1c0a', '#111827', '#fff8ea', '#fdeef4', '#eef6f3'];
 

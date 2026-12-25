@@ -116,18 +116,18 @@ test('a sound chosen by the sender plays for the recipient and stays after forwa
   await page.screenshot({ path: test.info().outputPath('style.png') });
   // The sounds that suit Holi come first.
   const sound = page.getByRole('group', { name: 'Sound' });
-  await expect(sound.locator('label').nth(1)).toHaveText('Dhol');
+  await expect(sound.locator('label').nth(1)).toHaveText('Holi dhol and splashes');
   await expect(sound.getByLabel('None')).toBeChecked();
-  await sound.getByText('Dhol').click();
-  await expect(sound.getByLabel('Dhol')).toBeChecked();
+  await sound.getByText('Holi dhol and splashes').click();
+  await expect(sound.getByLabel('Holi dhol and splashes')).toBeChecked();
   expect(errors).toEqual([]);
 
-  const made = await request.post('/api/v1/greetings', { data: { festival: 'holi', title: 'Happy Holi', message: 'Colours for your whole year.', senderName: 'Meera', lang: 'en', design: { scene: 'colours', palette: 'gulal', layout: 'spread', tone: 'dark', font: 'rozha', animation: 'rise', effect: 'none', opening: 'none', textColour: null, background: null, music: true, sound: 'dhol' } } });
+  const made = await request.post('/api/v1/greetings', { data: { festival: 'holi', title: 'Happy Holi', message: 'Colours for your whole year.', senderName: 'Meera', lang: 'en', design: { scene: 'colours', palette: 'gulal', layout: 'spread', tone: 'dark', font: 'rozha', animation: 'rise', effect: 'none', opening: 'none', textColour: null, background: null, music: true, sound: 'holi' } } });
   const { token } = await made.json();
   const copy = await request.post(`/api/v1/greetings/${token}/forward`, { data: { senderName: 'Kabir' } });
   expect(copy.status(), await copy.text()).toBe(201);
   const second = (await copy.json()).token;
-  expect((await (await request.get(`/api/v1/greetings/${second}`)).json()).design).toMatchObject({ music: true, sound: 'dhol' });
+  expect((await (await request.get(`/api/v1/greetings/${second}`)).json()).design).toMatchObject({ music: true, sound: 'holi' });
   await page.goto(`/g/${second}`);
   // Nothing plays by itself; one tap starts it and the next one stops it.
   await page.getByRole('button', { name: 'Play the sound' }).click();

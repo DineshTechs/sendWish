@@ -1,5 +1,6 @@
 import { FESTIVALS } from '@sendwish/content';
-import { designSchema, SOLEMN, SOUNDS, soundsFor } from '@sendwish/shared';
+import { UI } from '@sendwish/content/ui';
+import { designSchema, FESTIVAL_SOUND_DAYS, SOLEMN, SOUND_NAMES, SOUNDS, soundsFor } from '@sendwish/shared';
 import { describe, expect, it } from 'vitest';
 import { compose } from '../../web/src/greeting/sounds';
 
@@ -29,11 +30,27 @@ describe('sounds on cards', () => {
       const sounds = soundsFor(f.slug, f.scene);
       expect(new Set(sounds).size, f.slug).toBe(sounds.length);
       if (SOLEMN.has(f.slug)) expect(sounds).toEqual(['piano', 'flute']);
+      if (f.category === 'islamic') expect(['daf', 'oud', 'piano'], f.slug).toContain(sounds[0]);
       if (f.category === 'islamic') for (const s of ['bells', 'dhol', 'celebration'] as const) expect(sounds, f.slug).not.toContain(s);
     }
-    expect(soundsFor('holi', 'colours')[0]).toBe('dhol');
+    expect(soundsFor('diwali', 'lights')[0]).toBe('diwali');
+    expect(soundsFor('christmas', 'tree')[0]).toBe('sleigh');
+    expect(soundsFor('holi', 'colours').slice(0, 2)).toEqual(['holi', 'dhol']);
     expect(soundsFor('good-morning', 'teacup')[0]).toBe('birds');
     expect(soundsFor('sorry', 'bouquet')).not.toContain('celebration');
+  });
+  it('belong to days that exist and are not solemn, one sound for each day', () => {
+    const slugs = new Set(FESTIVALS.map((f) => f.slug));
+    for (const day of FESTIVAL_SOUND_DAYS) {
+      expect(slugs, day).toContain(day);
+      expect(SOLEMN.has(day), day).toBe(false);
+    }
+    expect(new Set(FESTIVAL_SOUND_DAYS).size).toBe(FESTIVAL_SOUND_DAYS.length);
+    // Every big festival has a sound of its own.
+    for (const f of FESTIVALS.filter((x) => x.major)) expect(FESTIVAL_SOUND_DAYS, f.slug).toContain(f.slug);
+  });
+  it('have a name in every language', () => {
+    for (const [lang, phrases] of Object.entries(UI)) for (const id of SOUNDS) expect(lang === 'en' || (phrases as Record<string, string>)[SOUND_NAMES[id]], `${lang} ${id}`).toBeTruthy();
   });
   it('keep older cards on the music box', () => {
     const old = { scene: 'lights', palette: 'marigold', layout: 'spread', tone: 'dark', font: 'rozha', animation: 'rise', effect: 'none', music: true };
