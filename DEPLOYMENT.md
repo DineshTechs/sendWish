@@ -110,7 +110,7 @@ Visitor limits and short caches live in the memory of the process. Run one proce
 - [ ] Fill in the contact email and social pages in Admin, Settings.
 - [ ] Send a greeting to a real phone through WhatsApp and look at the preview picture. Previews need the public address.
 - [ ] Open the site on a real iPhone.
-- [ ] Add the site to Google Search Console and submit `/sitemap.xml`.
+- [ ] Add the site to Google Search Console and Bing Webmaster Tools: paste their codes in Admin, Google and Bing, submit `/sitemap.xml` in both, and press "Tell Bing about new pages".
 - [ ] Check moon-dependent dates (Eid, Ramadan) near the day and enter the announced date in Admin, Festivals.
 
 ## Reminders and email

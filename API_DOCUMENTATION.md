@@ -90,6 +90,7 @@ Under `/admin`, for staff. Each needs the permission shown. Changes are logged.
 | People | `/users`, `POST /users/:id/status`, `GET /activity` | `users.manage` |
 | Staff | `POST /users`, `POST /users/:id/role` | `staff.manage` |
 | Settings | `GET PUT /settings` | `settings.edit` |
+| Google and Bing | `GET PUT /seo`, `POST /seo/indexnow` | `settings.edit` |
 
 Roles: Super Admin, Admin, Editor, Content Manager ([roles.ts](apps/server/src/modules/roles.ts)).
 

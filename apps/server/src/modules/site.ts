@@ -1,9 +1,20 @@
+import { LANGUAGE_CODES, SEO_PAGES } from '@sendwish/shared';
 import { z } from 'zod';
 import { cached, clearCache } from '../lib/cache';
 import { db } from '../lib/db';
 
 export const HOME_SECTIONS = ['today', 'upcoming', 'popular', 'templates', 'categories', 'calendar', 'knowledge', 'messages'] as const;
 const link = z.union([z.literal(''), z.url({ protocol: /^https$/ }).max(300)]);
+
+/** People often paste the whole <meta> tag, so the code is taken out of it. */
+const siteCode = z.preprocess((v) => (typeof v === 'string' ? (/\bcontent\s*=\s*["']?([^"'\s>]+)/i.exec(v)?.[1] ?? v) : v), z.string().trim().max(100, 'Paste the code only').regex(/^[\w-]*$/, 'Paste the code only').default(''));
+export const seoSchema = z.object({
+  indexing: z.boolean().default(true),
+  googleVerification: siteCode,
+  bingVerification: siteCode,
+  /** Own title and description of the main pages, by language and address. An empty text means the built-in one. */
+  pages: z.partialRecord(z.enum(LANGUAGE_CODES as [string, ...string[]]), z.partialRecord(z.enum(SEO_PAGES), z.object({ title: z.string().trim().max(120).default(''), description: z.string().trim().max(300).default('') }))).default({}),
+});
 
 export const settingsSchema = z.object({
   siteName: z.string().trim().min(1).max(40).default('SendWish'),
@@ -14,7 +25,7 @@ export const settingsSchema = z.object({
   banner: z.object({ visible: z.boolean().default(false), text: z.string().trim().max(160).default(''), link: z.string().trim().max(300).regex(/^(\/|https:\/\/|$)/, 'Start with / or https://').default('') }).prefault({}),
   defaults: z.object({ country: z.string().regex(/^[A-Z]{2}$/).default('IN'), timezone: z.string().max(60).default('Asia/Kolkata') }).prefault({}),
   sharing: z.object({ whatsapp: z.boolean().default(true), telegram: z.boolean().default(true), facebook: z.boolean().default(true), x: z.boolean().default(true), sms: z.boolean().default(true), email: z.boolean().default(true) }).prefault({}),
-  seo: z.object({ indexing: z.boolean().default(true), googleVerification: z.string().trim().max(100).regex(/^[\w-]*$/).default('') }).prefault({}),
+  seo: seoSchema.prefault({}),
   uploads: z.object({ photos: z.boolean().default(true), maxMegabytes: z.number().min(1).max(10).default(6) }).prefault({}),
 });
 export type Settings = z.output<typeof settingsSchema>;

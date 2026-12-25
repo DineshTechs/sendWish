@@ -18,7 +18,7 @@ import { LANGUAGE_CODES } from '@sendwish/shared';
 import { LAYOUTS, MOTIF_IDS, PALETTE_IDS } from '@sendwish/templates';
 import { renderFestivalPicture, renderGreeting, renderPageImage, sceneSvg, tileSvg, toPreviewJpeg } from './modules/images';
 import { pictureCard } from './modules/library';
-import { robots, sitemap } from './modules/seo';
+import { indexNowKey, robots, sitemap } from './modules/seo';
 import { getSettings } from './modules/site';
 
 /** Everything except the pages themselves, which web.ts adds. Tests use this part alone. */
@@ -111,6 +111,7 @@ export function createApp() {
     const lang = pictureLang(req.query.lang);
     res.type('jpeg').set('cache-control', hour).send(await cachedImage(`s:${lang}:${s.siteName}`, () => renderPageImage(s.siteName, UI[lang]?.['Greeting cards'] ?? 'Festivals, wishes and greeting cards', 'lights', 'marigold', lang)));
   });
+  app.get(`/${indexNowKey}.txt`, (_req, res) => void res.type('text/plain').send(indexNowKey));
   app.get('/robots.txt', async (_req, res) => void res.type('text/plain').send(await robots()));
   app.get('/sitemap.xml', async (_req, res) => void res.type('application/xml').send(await sitemap()));
   return app;

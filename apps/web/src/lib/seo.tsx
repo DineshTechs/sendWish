@@ -42,6 +42,7 @@ export function buildTags(meta: Meta, path: string, lang: string, site: SiteInfo
     property('og:site_name', site.siteName), property('og:type', meta.type ?? 'website'), property('og:title', meta.title), property('og:description', description), property('og:url', canonical), property('og:image', image), property('og:image:width', '1200'), property('og:image:height', '630'), property('og:image:type', 'image/jpeg'), property('og:locale', `${lang}_IN`), ...offered.filter((l) => l !== lang).map((l) => property('og:locale:alternate', `${l}_IN`)),
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }], ['meta', { name: 'twitter:title', content: meta.title }], ['meta', { name: 'twitter:description', content: description }], ['meta', { name: 'twitter:image', content: image }],
     ...(site.googleVerification ? [['meta', { name: 'google-site-verification', content: site.googleVerification }] as Tag] : []),
+    ...(site.bingVerification ? [['meta', { name: 'msvalidate.01', content: site.bingVerification }] as Tag] : []),
     // "<" is escaped, so text from the database can never close the script element.
     ...(meta.jsonLd ?? []).map((o): Tag => ['script', { type: 'application/ld+json' }, JSON.stringify({ '@context': 'https://schema.org', ...o, ...(/WebSite|Article/.test((o as { '@type'?: string })['@type'] ?? '') ? { inLanguage: own ? lang : 'en' } : {}) }).replaceAll('<', '\\u003c')]),
   ];
@@ -63,6 +64,9 @@ export function Head({ override }: { override?: Meta }) {
     const failed = !match || ((match.handle as Handle).needsData && match.loaderData === undefined);
     meta = !failed ? (match.handle as { meta: MetaFn }).meta({ data: match.loaderData, params: match.params, site, url: new URL(site.url + pathname + search), address: (p) => site.url + withLang(p, lang), t: translator(site.strings), lang }) : undefined;
   }
+  // Texts from the admin area. Filtered and later pages keep their own.
+  const own = !override && !new URLSearchParams(search).has('page') ? site.pageSeo[pathname] : undefined;
+  if (meta && own) meta = { ...meta, title: own.title || meta.title, description: own.description || meta.description };
   const html = meta ? renderTags(buildTags(meta, pathname, lang, site)) : '';
   if (sink && html) sink.html = html;
   useEffect(() => {

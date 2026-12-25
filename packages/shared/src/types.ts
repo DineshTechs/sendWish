@@ -98,6 +98,9 @@ export interface HomeData {
 /** The messages of one occasion on the wishes page. */
 export interface WishGroup { festival: FestivalCard; total: number; wishes: WishItem[] }
 
+/** Main pages whose title and description can be changed in the admin area. */
+export const SEO_PAGES = ['/', '/festivals', '/festival-calendar', '/wishes', '/greeting-templates', '/create', '/about-festivals', '/articles'] as const;
+export interface PageSeo { title: string; description: string }
 export interface SiteInfo {
   siteName: string;
   tagline: string;
@@ -110,6 +113,9 @@ export interface SiteInfo {
   uploads: { photos: boolean; maxMegabytes: number };
   indexing: boolean;
   googleVerification: string;
+  bingVerification: string;
+  /** Titles and descriptions written by an editor, by address, in the language of this answer. */
+  pageSeo: Partial<Record<string, PageSeo>>;
   languages: { code: string; nativeName: string; name: string; isReviewed: boolean; isIndexed: boolean }[];
   strings: Record<string, string>;
   /** The few words every card carries, by the language of the card. */

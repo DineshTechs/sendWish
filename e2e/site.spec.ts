@@ -69,6 +69,22 @@ test('the admin area needs a staff account', async ({ page }) => {
   await page.getByRole('button', { name: 'Delete it' }).click();
   await expect(page.getByText('No messages match.')).toBeVisible();
 
+  // Search engine settings reach the public pages.
+  await page.goto('/admin/search-engines');
+  await page.getByLabel('Bing Webmaster Tools code').fill('<meta name="msvalidate.01" content="TEST123" />');
+  await page.getByLabel('Language').selectOption('hi');
+  await page.getByText('Home page', { exact: true }).click();
+  await page.getByLabel('Title', { exact: true }).first().fill('जाँच का शीर्षक');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByLabel('Bing Webmaster Tools code')).toHaveValue('TEST123');
+  const hindi = await (await page.request.get('/hi')).text();
+  expect(hindi).toContain('content="TEST123"');
+  expect(hindi).toMatch(/<title[^>]*>जाँच का शीर्षक \| /);
+  await page.getByLabel('Bing Webmaster Tools code').fill('');
+  await page.getByLabel('Title', { exact: true }).first().fill('');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect.poll(async () => (await page.request.get('/hi')).text()).not.toContain('TEST123');
+
   // A reported greeting can be blocked.
   const { token } = await make(page);
   await page.request.post(`/api/v1/greetings/${token}/report`, { data: { reason: 'spam', details: `Report for ${token}` } });

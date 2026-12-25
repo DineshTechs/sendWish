@@ -12,7 +12,8 @@ import { dashboard } from './analytics';
 import { importWishes, pageInput, parseCsv, ruleSchema, saveFestival, templateData, toCsv, wishData } from './import';
 import { checkLinks } from './maintenance';
 import { saveImage, uploadOne } from './media';
-import { getSettings, saveSettings, settingsSchema } from './site';
+import { seoOverview, tellBing } from './seo';
+import { getSettings, saveSettings, seoSchema, settingsSchema } from './site';
 
 export const admin = Router();
 const id = (req: Request) => parse(z.uuid(), req.params.id);
@@ -213,9 +214,22 @@ admin.delete('/pages/:id', may('content.edit'), async (req, res) => {
 });
 admin.get('/settings', may('content.edit'), async (_req, res) => void res.json(await getSettings()));
 admin.put('/settings', may('settings.edit'), async (req, res) => {
-  await saveSettings(parse(settingsSchema, req.body));
+  // The search engine settings have their own page, so an old copy of them is not saved from here.
+  await saveSettings({ ...parse(settingsSchema, req.body), seo: (await getSettings()).seo });
   await audit(req, 'update', 'settings');
   res.json(await getSettings());
+});
+admin.get('/seo', may('settings.edit'), async (_req, res) => void res.json(await seoOverview()));
+admin.put('/seo', may('settings.edit'), async (req, res) => {
+  const seo = parse(seoSchema, req.body);
+  await saveSettings({ ...(await getSettings()), seo });
+  await audit(req, 'update', 'search engine settings');
+  res.json(await seoOverview());
+});
+admin.post('/seo/indexnow', may('settings.edit'), limit(3, 10, 'Bing was told a moment ago. Please wait a few minutes.', true), async (req, res) => {
+  const sent = await tellBing();
+  await audit(req, 'send', 'pages to Bing', undefined, { sent });
+  res.json({ sent });
 });
 /** Homepage order and banner, for people who manage content but not the whole site. */
 admin.put('/homepage', may('content.edit'), async (req, res) => {

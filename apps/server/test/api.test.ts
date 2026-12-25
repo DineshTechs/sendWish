@@ -1,5 +1,7 @@
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
+import { clearCache } from '../src/lib/cache';
+import { config } from '../src/lib/config';
 import { db } from '../src/lib/db';
 import { isPrivateAddress } from '../src/modules/maintenance';
 import { app, card, http, owner, signedIn } from './helpers';
@@ -239,6 +241,56 @@ describe('admin', () => {
     await boss.put('/api/v1/admin/settings').send({ ...s, social: { ...s.social, x: 'javascript:alert(1)' } }).expect(400);
     await boss.put('/api/v1/admin/settings').send(s).expect(200);
     expect((await boss.get('/api/v1/admin/activity')).body.items[0]).toMatchObject({ action: 'update', entityType: 'settings' });
+  });
+});
+
+describe('search engine settings', () => {
+  it('saves codes and page texts, and keeps them when other settings are saved', async () => {
+    const boss = await owner();
+    const { seo } = (await boss.get('/api/v1/admin/seo').expect(200)).body;
+    try {
+      const pages = { hi: { '/': { title: 'मेरा शीर्षक', description: '' } } };
+      const saved = await boss.put('/api/v1/admin/seo').send({ ...seo, googleVerification: '<meta name="google-site-verification" content="abc_123-X" />', bingVerification: 'B1NG', pages }).expect(200);
+      expect(saved.body.seo).toMatchObject({ googleVerification: 'abc_123-X', bingVerification: 'B1NG' });
+      const s = (await boss.get('/api/v1/admin/settings')).body;
+      await boss.put('/api/v1/admin/settings').send({ ...s, seo: undefined }).expect(200);
+      expect(await get('/site?lang=hi')).toMatchObject({ bingVerification: 'B1NG', pageSeo: { '/': { title: 'मेरा शीर्षक' } } });
+      expect((await get('/site')).pageSeo).toEqual({});
+      await boss.put('/api/v1/admin/seo').send({ ...seo, bingVerification: '"><script>' }).expect(400);
+      await boss.put('/api/v1/admin/seo').send({ ...seo, pages: { hi: { '/admin': { title: 'x' } } } }).expect(400);
+      await boss.put('/api/v1/admin/seo').send({ ...seo, indexing: false }).expect(200);
+      expect((await http().get('/robots.txt')).text).toBe('User-agent: *\nDisallow: /\n');
+    } finally {
+      await boss.put('/api/v1/admin/seo').send(seo).expect(200);
+    }
+    await http().get('/api/v1/admin/seo').expect(401);
+  });
+  it('tells Bing about every page once, and later only about changes', async () => {
+    const boss = await owner();
+    await db.siteSetting.deleteMany({ where: { key: 'seo:indexnow' } });
+    await boss.post('/api/v1/admin/seo/indexnow').expect(400); // not a public address
+    const url = config.PUBLIC_URL;
+    const send = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 202 }));
+    try {
+      config.PUBLIC_URL = 'https://example.test';
+      clearCache();
+      const first = (await boss.post('/api/v1/admin/seo/indexnow').expect(200)).body.sent;
+      expect(first).toBeGreaterThan(1000);
+      const body = JSON.parse(String(send.mock.calls[0]![1]!.body));
+      expect(body).toMatchObject({ host: 'example.test', keyLocation: `https://example.test/${body.key}.txt` });
+      expect(body.urlList).toHaveLength(first);
+      expect((await http().get(`/${body.key}.txt`).expect(200)).text).toBe(body.key);
+      await db.siteSetting.update({ where: { key: 'seo:indexnow' }, data: { value: { at: '2999-01-01T00:00:00.000Z', count: first } } });
+      expect((await boss.post('/api/v1/admin/seo/indexnow').expect(200)).body.sent).toBe(0);
+      send.mockResolvedValue(new Response(null, { status: 403 }));
+      await db.siteSetting.deleteMany({ where: { key: 'seo:indexnow' } });
+      await boss.post('/api/v1/admin/seo/indexnow').expect(502);
+    } finally {
+      send.mockRestore();
+      config.PUBLIC_URL = url;
+      clearCache();
+      await db.siteSetting.deleteMany({ where: { key: 'seo:indexnow' } });
+    }
   });
 });
 

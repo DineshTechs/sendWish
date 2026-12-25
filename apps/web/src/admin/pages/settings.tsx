@@ -9,7 +9,7 @@ import { api } from '@/lib/api';
 import { formatDate } from '@/lib/i18n';
 import { Badge, Confirm, Head, Loading, remove, say, Switches, Table, Toggle, useMay, useRemote, useSave } from '../kit';
 
-type Settings = Pick<SiteInfo, 'siteName' | 'tagline' | 'contactEmail' | 'social' | 'home' | 'banner' | 'defaults' | 'sharing' | 'uploads'> & { seo: { indexing: boolean; googleVerification: string } };
+type Settings = Pick<SiteInfo, 'siteName' | 'tagline' | 'contactEmail' | 'social' | 'home' | 'banner' | 'defaults' | 'sharing' | 'uploads'>;
 const CHANNELS: Record<string, string> = { whatsapp: 'WhatsApp', telegram: 'Telegram', facebook: 'Facebook', x: 'X', sms: 'SMS', email: 'Email' };
 export function SettingsPage() {
   const { data } = useRemote<Settings>('/settings');
@@ -31,7 +31,6 @@ export function SettingsPage() {
       </section>
       <section><h2 className="mb-3 text-2xl">Sharing buttons</h2><Switches>{Object.entries(CHANNELS).map(([k, l]) => <Toggle key={k} label={l} checked={s.sharing[k as 'x']} onChange={(v) => set({ sharing: { ...s.sharing, [k]: v } })} />)}</Switches></section>
       <section><h2 className="mb-3 text-2xl">Photos on cards</h2><Switches><Toggle label="Visitors can add a photo" checked={s.uploads.photos} onChange={(photos) => set({ uploads: { ...s.uploads, photos } })} /></Switches><Field className="mt-4 max-w-xs" label="Largest file, in MB" error={errors['uploads.maxMegabytes']}>{(p) => <Input {...p} type="number" min={1} max={10} value={s.uploads.maxMegabytes} onChange={(e) => set({ uploads: { ...s.uploads, maxMegabytes: Number(e.target.value) } })} />}</Field></section>
-      <section><h2 className="mb-3 text-2xl">Search engines</h2><Switches><Toggle label="Allow search engines" hint="Turn off for a test site." checked={s.seo.indexing} onChange={(indexing) => set({ seo: { ...s.seo, indexing } })} /></Switches><Field className="mt-4" label="Google Search Console code" hint="Only the code, not the whole tag." error={errors['seo.googleVerification']}>{(p) => <Input {...p} value={s.seo.googleVerification} onChange={(e) => set({ seo: { ...s.seo, googleVerification: e.target.value } })} />}</Field></section>
     </form>
   );
 }

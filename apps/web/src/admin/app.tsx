@@ -1,5 +1,5 @@
 import type { SiteInfo } from '@sendwish/shared';
-import { Activity as Pulse, FileText, Flag, Home, Images, Languages as Globe, LayoutDashboard, Link2, LogOut, Menu, MessageSquareQuote, PartyPopper, Settings, Shapes, Users as People } from 'lucide-react';
+import { Activity as Pulse, FileText, Flag, Home, Images, Languages as Globe, LayoutDashboard, Link2, LogOut, Menu, MessageSquareQuote, PartyPopper, SearchCheck, Settings, Shapes, Users as People } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { createBrowserRouter, NavLink, Outlet, useLocation, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -16,6 +16,7 @@ import { Loading, useMay } from './kit';
 import { Homepage, Languages, Pages } from './pages/content';
 import Dashboard from './pages/dashboard';
 import { Activity, Reports, Users } from './pages/people';
+import { SearchEngines } from './pages/search-engines';
 import { Categories, SettingsPage, SourceLinks } from './pages/settings';
 
 const Festivals = lazy(() => import('./pages/festivals'));
@@ -28,7 +29,7 @@ const ITEMS: Item[] = [
   { to: '/', label: 'Overview', may: 'analytics.view', icon: LayoutDashboard, page: Dashboard }, { to: '/festivals', label: 'Festivals', may: 'festivals.view', icon: PartyPopper, page: Festivals }, { to: '/categories', label: 'Categories', may: 'festivals.view', icon: Shapes, page: Categories },
   { to: '/messages', label: 'Messages', may: 'wishes.edit', icon: MessageSquareQuote, page: Wishes }, { to: '/templates', label: 'Templates', may: 'templates.edit', icon: Images, page: Templates }, { to: '/homepage', label: 'Homepage', may: 'content.edit', icon: Home, page: Homepage },
   { to: '/pages', label: 'Articles and pages', may: 'content.edit', icon: FileText, page: Pages }, { to: '/languages', label: 'Languages', may: 'content.edit', icon: Globe, page: Languages }, { to: '/sources', label: 'Source links', may: 'festivals.view', icon: Link2, page: SourceLinks },
-  { to: '/reports', label: 'Reports', may: 'reports.manage', icon: Flag, page: Reports }, { to: '/people', label: 'People', may: 'users.manage', icon: People, page: Users }, { to: '/activity', label: 'Activity', may: 'users.manage', icon: Pulse, page: Activity }, { to: '/settings', label: 'Settings', may: 'settings.edit', icon: Settings, page: SettingsPage },
+  { to: '/reports', label: 'Reports', may: 'reports.manage', icon: Flag, page: Reports }, { to: '/people', label: 'People', may: 'users.manage', icon: People, page: Users }, { to: '/activity', label: 'Activity', may: 'users.manage', icon: Pulse, page: Activity }, { to: '/search-engines', label: 'Google and Bing', may: 'settings.edit', icon: SearchCheck, page: SearchEngines }, { to: '/settings', label: 'Settings', may: 'settings.edit', icon: Settings, page: SettingsPage },
 ];
 
 function SignIn() {
