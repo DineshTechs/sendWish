@@ -26,7 +26,7 @@ export function PlaceDialog({ prefs }: { prefs: Prefs }) {
   }, [open]);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button id="place" variant="outline"><MapPin />{prefs.state && prefs.country === 'IN' ? `${stateName(prefs.state)}, ` : ''}{regionName(prefs.country, lang, countryName(prefs.country))}</Button></DialogTrigger>
+      <DialogTrigger asChild><Button id="place" variant="outline"><MapPin />{prefs.state && prefs.country === 'IN' ? `${t(stateName(prefs.state))}, ` : ''}{regionName(prefs.country, lang, countryName(prefs.country))}</Button></DialogTrigger>
       <DialogContent title={t('Your place')} description={t('Some festivals fall on different days in different places.')}>
         <form className="space-y-4" onSubmit={(e) => {
           e.preventDefault();
@@ -35,7 +35,7 @@ export function PlaceDialog({ prefs }: { prefs: Prefs }) {
           void revalidator.revalidate();
         }}>
           <Field label={t('Country')}>{(p) => <Select {...p} value={value.country} onChange={(e) => setValue({ ...value, country: e.target.value, state: '' })}>{COUNTRIES.map(([c, n]) => <option key={c} value={c}>{regionName(c, lang, n)}</option>)}</Select>}</Field>
-          {value.country === 'IN' && <Field label={t('State or union territory')}>{(p) => <Select {...p} value={value.state} onChange={(e) => setValue({ ...value, state: e.target.value })}><option value="">{t('All of India')}</option>{STATES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</Select>}</Field>}
+          {value.country === 'IN' && <Field label={t('State or union territory')}>{(p) => <Select {...p} value={value.state} onChange={(e) => setValue({ ...value, state: e.target.value })}><option value="">{t('All of India')}</option>{STATES.map(([c, n]) => <option key={c} value={c}>{t(n)}</option>)}</Select>}</Field>}
           <Field label={t('Time zone')} hint={t('Decides when “today” begins.')}>{(p) => <Select {...p} value={value.tz} onChange={(e) => setValue({ ...value, tz: e.target.value })}>{zones.map((z) => <option key={z} value={z}>{z.replaceAll('_', ' ')}</option>)}</Select>}</Field>
           <Button type="submit" size="lg" className="w-full">{t('Save my place')}</Button>
         </form>

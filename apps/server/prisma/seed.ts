@@ -1,5 +1,6 @@
 /** Loads launch content. Runs at every release: it adds each entry once, leaves edited entries alone and does not bring back deleted ones. */
-import { CATEGORIES, FESTIVAL_TEXTS, FESTIVALS, LATER_WISHES, LOCAL_WISHES, PAGES, TEMPLATE_STYLES, TEMPLATES, WISH_CATEGORIES, WISHES } from '@sendwish/content';
+import { CATEGORIES, FESTIVAL_TEXTS, FESTIVALS, FULL_LANGUAGES, LATER_WISHES, LOCAL_WISHES, PAGES, TEMPLATE_STYLES, TEMPLATES, WISH_CATEGORIES, WISHES } from '@sendwish/content';
+import type { SectionKey } from '@sendwish/content';
 import { LANGUAGES, signUpSchema } from '@sendwish/shared';
 import { db } from '../src/lib/db';
 import { hashPassword } from '../src/lib/security';
@@ -8,7 +9,33 @@ import { PERMISSIONS, ROLES } from '../src/modules/roles';
 import { settingsSchema } from '../src/modules/site';
 
 const textsOf = (slug: string) =>
-  Object.entries(FESTIVAL_TEXTS[slug] ?? {}).flatMap(([lang, t]) => (['name', 'greeting', 'summary'] as const).flatMap((field) => (t[field] ? [{ lang, field, value: t[field] }] : [])));
+  Object.entries(FESTIVAL_TEXTS[slug] ?? {}).flatMap(([lang, t]) => (['name', 'greeting', 'summary', 'description', 'dateMethod'] as const).flatMap((field) => (t[field] ? [{ lang, field, value: t[field] }] : [])));
+const sectionsOf = (slug: string) =>
+  Object.entries(FESTIVAL_TEXTS[slug] ?? {}).flatMap(([lang, t]) => Object.entries(t.sections ?? {}).map(([section, body]) => ({ section: section as SectionKey, lang, body })));
+
+/** Puts the full pages of a new language into an installation that already had the festivals. This happens once per language. */
+async function addFullPages(slugs: string[]) {
+  const key = 'content:full-languages';
+  const done = ((await db.siteSetting.findUnique({ where: { key } }))?.value ?? []) as string[];
+  const langs = FULL_LANGUAGES.filter((l) => !done.includes(l));
+  if (!langs.length) return 0;
+  const rows = await db.festival.findMany({ where: { slug: { in: slugs } }, include: { info: { where: { lang: 'en' } } } });
+  let count = 0;
+  for (const row of rows) {
+    const launch = FESTIVALS.find((f) => f.slug === row.slug);
+    if (!launch) continue;
+    // A translation of an English text that an editor has changed since would say something else, so it is left out.
+    const same = { name: true, greeting: true, summary: row.summary === launch.summary, description: row.description === (launch.description ?? ''), dateMethod: row.dateMethod === (launch.method ?? '') };
+    const texts = textsOf(row.slug).filter((t) => langs.includes(t.lang) && same[t.field]);
+    const sections = sectionsOf(row.slug).filter((s) => langs.includes(s.lang) && row.info.some((i) => i.section === s.section && i.body === launch.sections[s.section]));
+    // Text that an editor already wrote in the language stays as it is.
+    count += (await db.translation.createMany({ data: texts.map((t) => ({ ...t, entityType: 'festival', entityId: row.id })), skipDuplicates: true })).count;
+    count += (await db.festivalHistory.createMany({ data: sections.map((s) => ({ ...s, festivalId: row.id })), skipDuplicates: true })).count;
+  }
+  const value = [...done, ...langs];
+  await db.siteSetting.upsert({ where: { key }, create: { key, value }, update: { value } });
+  return count;
+}
 
 export async function seed(log: (line: string) => void = console.log) {
   for (const [key, label] of Object.entries(PERMISSIONS)) await db.permission.upsert({ where: { key }, create: { key, label }, update: { label } });
@@ -34,7 +61,7 @@ export async function seed(log: (line: string) => void = console.log) {
       slug: f.slug, name: f.name, altNames: f.alt, kind: f.kind ?? 'FESTIVAL', category: f.category, categories: f.also, tradition: f.tradition, countries: f.countries, greeting: f.greeting, summary: f.summary, description: f.description,
       calendarSystem: f.calendar ?? (f.rule ? 'GREGORIAN' : 'NONE'), dateRule: f.rule as FestivalInput['dateRule'], dateMethod: f.method, durationDays: f.days, scene: f.scene, palette: f.palette,
       wishesPath: f.wishesPath ?? (f.kind === 'PERSONAL' ? `/${f.slug}-wishes` : `/wishes/${f.slug}-wishes`), importance: f.importance, isMajor: f.major ?? false, isPublished: true, reviewStatus: 'NEEDS_REVIEW',
-      sections: Object.entries(f.sections).map(([section, body]) => ({ section: section as 'HISTORY', body })), sources: f.sources.map(([title, publisher, url]) => ({ title, publisher, url })),
+      sections: [...Object.entries(f.sections).map(([section, body]) => ({ section: section as SectionKey, body })), ...sectionsOf(f.slug)], sources: f.sources.map(([title, publisher, url]) => ({ title, publisher, url })),
       regions: f.regions?.map((r) => ({ country: r.country, state: r.state, localName: r.name, note: r.note, dateOffset: r.offset })), dates: f.dates?.map((d) => ({ date: d.date, source: d.source, sourceUrl: d.url })),
       translations: textsOf(f.slug),
     };
@@ -68,6 +95,8 @@ export async function seed(log: (line: string) => void = console.log) {
     await db.siteSetting.create({ data: { key: 'content:languages', value: 1 } });
     log(`Translations: ${texts.count} added`);
   }
+
+  log(`Festival pages in more languages: ${await addFullPages([...have])} texts added`);
 
   const [festivals, styles] = await Promise.all([db.festival.findMany({ select: { id: true, slug: true } }), db.templateCategory.findMany()]);
   const { count } = await db.greetingTemplate.createMany({

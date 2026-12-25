@@ -1,3 +1,4 @@
+import { DETAILS, type FestivalDetails } from '../details';
 import { FESTIVAL_NAMES } from '../names';
 import type { WishSeed } from '../wishes';
 import bn from './bn';
@@ -23,7 +24,7 @@ const ROMANTIC = new Set(['valentines-day', 'rose-day', 'propose-day', 'chocolat
 const KINDS = [['short'], ['family', 'heart'], ['friends'], ['formal']];
 const LOVE = [['romantic', 'short'], ['romantic', 'heart'], ['romantic', 'poetic'], ['romantic', 'emotional']];
 
-export interface FestivalText { name: string; greeting: string; summary?: string }
+export interface FestivalText extends Partial<FestivalDetails> { name: string; greeting: string }
 export const FESTIVAL_TEXTS: Record<string, Record<string, FestivalText>> = {};
 for (const [slug, langs] of Object.entries(FESTIVAL_NAMES)) for (const [lang, [name, greeting]] of Object.entries(langs)) (FESTIVAL_TEXTS[slug] ??= {})[lang] = { name, greeting };
 for (const line of hiNames.trim().split('\n')) {
@@ -48,3 +49,9 @@ export const LOCAL_WISHES: WishSeed[] = Object.entries(FILES).flatMap(([lang, fi
     return [{ festival: slug, lang, text: line.trim(), categories }];
   });
 });
+
+// The full pages. A name, greeting or summary from the files above stays.
+for (const [slug, langs] of Object.entries(DETAILS)) for (const [lang, d] of Object.entries(langs)) {
+  const own = FESTIVAL_TEXTS[slug]?.[lang];
+  (FESTIVAL_TEXTS[slug] ??= {})[lang] = { ...d, ...Object.fromEntries(Object.entries(own ?? {}).filter(([, v]) => v)) } as FestivalText;
+}

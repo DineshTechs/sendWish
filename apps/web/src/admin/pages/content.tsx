@@ -81,7 +81,7 @@ export function Homepage() {
 // ---------- Languages and translations ----------
 interface Lang { code: string; name: string; nativeName: string; isEnabled: boolean; isReviewed: boolean; isIndexed: boolean; pending: number }
 interface Row { id: string; lang: string; type: string; field: string; value: string; status: Review; original: string }
-const FIELD: Record<string, string> = { name: 'Name', greeting: 'Greeting', summary: 'Summary', description: 'Introduction' };
+const FIELD: Record<string, string> = { name: 'Name', greeting: 'Greeting', summary: 'Summary', description: 'Introduction', dateMethod: 'How the date is found' };
 function TranslationRow({ r, onDone }: { r: Row; onDone: () => void }) {
   const [value, setValue] = useState(r.value);
   const { busy, save } = useSave();

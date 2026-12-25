@@ -34,6 +34,30 @@ function Rows<T>({ items, onChange, blank, add, children }: { items: T[]; onChan
     </>
   );
 }
+const FIELDS = [['name', 'Name', 1], ['greeting', 'Greeting on cards', 1], ['summary', 'One-sentence summary', 2], ['description', 'Introduction', 4], ['dateMethod', 'How the date is found', 2]] as const;
+/** The whole page in one other language, next to the English text. */
+function TranslatedPage({ f, set, errors }: { f: Festival; set: (c: Partial<Festival>) => void; errors: Record<string, string> }) {
+  const [lang, setLang] = useState('hi');
+  const own = f.translations.filter((t) => t.lang === lang);
+  const status = own.some((t) => t.status !== 'REVIEWED') ? own.find((t) => t.status !== 'REVIEWED')!.status : own.length ? 'REVIEWED' : 'NEEDS_REVIEW';
+  const setText = (field: string, value: string) => {
+    const at = f.translations.findIndex((t) => t.lang === lang && t.field === field);
+    set({ translations: at < 0 ? [...f.translations, { lang, field, value, status }] : value ? f.translations.map((t, i) => (i === at ? { ...t, value } : t)) : f.translations.filter((_, i) => i !== at) });
+  };
+  const setSection = (section: string, body: string) => {
+    const at = f.sections.findIndex((s) => s.lang === lang && s.section === section);
+    set({ sections: at < 0 ? [...f.sections, { section, lang, body }] : body ? f.sections.map((s, i) => (i === at ? { ...s, body } : s)) : f.sections.filter((_, i) => i !== at) });
+  };
+  const area = { lang, dir: languageInfo(lang).dir };
+  return (
+    <Group title="Other languages" lead="An empty text shows in English on the page.">
+      <Field label="Language">{(p) => <Select {...p} value={lang} onChange={(e) => setLang(e.target.value)}>{LANGUAGES.filter((l) => l.code !== 'en').map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</Select>}</Field>
+      {FIELDS.map(([field, label, rows]) => <Field key={field} label={label} hint={f[field] || undefined} error={errors[`translations.${f.translations.findIndex((t) => t.lang === lang && t.field === field)}.value`]}>{(p) => <Textarea {...p} {...area} rows={rows} value={own.find((t) => t.field === field)?.value ?? ''} onChange={(e) => setText(field, e.target.value)} />}</Field>)}
+      {Object.entries(SECTIONS).filter(([k]) => f.sections.some((s) => s.section === k)).map(([k, label]) => <Field key={k} label={label} hint={f.sections.find((s) => s.lang === 'en' && s.section === k)?.body}>{(p) => <Textarea {...p} {...area} rows={3} value={f.sections.find((s) => s.lang === lang && s.section === k)?.body ?? ''} onChange={(e) => setSection(k, e.target.value)} />}</Field>)}
+      {own.length > 0 && <ReviewSelect value={status} onChange={(status) => set({ translations: f.translations.map((t) => (t.lang === lang ? { ...t, status } : t)) })} />}
+    </Group>
+  );
+}
 export default function FestivalEdit() {
   const { id } = useParams();
   const may = useMay();
@@ -101,9 +125,7 @@ export default function FestivalEdit() {
           <Group title="Regions">
             <Rows items={f.regions} onChange={(regions) => set({ regions })} blank={{ country: 'IN', state: '', localName: null, note: null, dateOffset: 0 }} add="Add region">{(r, up, i) => <><Field label="Country code" error={errors[`regions.${i}.country`]}>{(p) => <Input {...p} maxLength={2} value={r.country} onChange={(e) => up({ country: e.target.value.toUpperCase() })} />}</Field><Field label="State code (optional)" error={errors[`regions.${i}.state`]}>{(p) => <Input {...p} maxLength={3} value={r.state} onChange={(e) => up({ state: e.target.value.toUpperCase() })} />}</Field><Field label="Local name">{(p) => <Input {...p} value={r.localName ?? ''} onChange={(e) => up({ localName: e.target.value || null })} />}</Field><Field label="Days earlier or later" hint="0 for the same day, -1 for a day earlier">{(p) => <Input {...p} type="number" value={r.dateOffset} onChange={(e) => up({ dateOffset: Number(e.target.value) })} />}</Field><Field label="What is different" className="sm:col-span-2">{(p) => <Input {...p} value={r.note ?? ''} onChange={(e) => up({ note: e.target.value || null })} />}</Field></>}</Rows>
           </Group>
-          <Group title="Translations">
-            <Rows items={f.translations} onChange={(translations) => set({ translations })} blank={{ lang: 'hi', field: 'name', value: '', status: 'NEEDS_REVIEW' as Review }} add="Add translation">{(t, up, i) => <><Field label="Language">{(p) => <Select {...p} value={t.lang} onChange={(e) => up({ lang: e.target.value })}>{LANGUAGES.filter((l) => l.code !== 'en').map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}</Select>}</Field><Field label="Text for">{(p) => <Select {...p} value={t.field} onChange={(e) => up({ field: e.target.value })}>{[['name', 'Name'], ['greeting', 'Greeting on cards'], ['summary', 'Summary'], ['description', 'Introduction']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>}</Field><Field label="Translation" className="sm:col-span-2" error={errors[`translations.${i}.value`]}>{(p) => <Textarea {...p} rows={2} dir={languageInfo(t.lang).dir} lang={t.lang} value={t.value} onChange={(e) => up({ value: e.target.value })} />}</Field><ReviewSelect value={t.status} onChange={(status) => up({ status })} /></>}</Rows>
-          </Group>
+          <TranslatedPage f={f} set={set} errors={errors} />
         </div>
         <div className="space-y-5">
           <Group title="Publishing">

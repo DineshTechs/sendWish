@@ -37,7 +37,7 @@ export const festivalInput = z.object({
   sources: z.array(z.object({ title: text(200).min(1), publisher: text(120).min(1), url: z.url({ protocol: /^https?$/ }).max(500) })).max(30).default([]),
   regions: z.array(z.object({ country: z.string().regex(/^[A-Z]{2}$/), state: z.string().regex(/^$|^[A-Z]{2,3}$/).default(''), localName: text(120).nullish(), note: text(400).nullish(), dateOffset: z.number().int().min(-60).max(60).default(0) })).max(80).default([]),
   dates: z.array(z.object({ date: isoDate, endDate: isoDate.nullish(), region: region.default(''), source: text(200).min(1), sourceUrl: z.url({ protocol: /^https?$/ }).max(500).nullish(), note: text(300).nullish() })).max(300).optional(),
-  translations: z.array(z.object({ lang, field: z.enum(['name', 'greeting', 'summary', 'description']), value: text(5000).min(1), status: review.default('NEEDS_REVIEW') })).max(100).default([]),
+  translations: z.array(z.object({ lang, field: z.enum(['name', 'greeting', 'summary', 'description', 'dateMethod']), value: text(5000).min(1), status: review.default('NEEDS_REVIEW') })).max(100).default([]),
 }).refine((f) => f.reviewStatus !== 'REVIEWED' || f.sources.length > 0, { path: ['sources'], message: 'Add at least one source before marking the page as reviewed' });
 export type FestivalInput = z.input<typeof festivalInput>;
 

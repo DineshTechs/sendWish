@@ -42,6 +42,34 @@ describe('running the seed again', () => {
   }, 120_000);
 });
 
+describe('a new language in an installation that is already in use', () => {
+  it('adds the missing texts once and keeps those of an editor', async () => {
+    const holi = await db.festival.findUniqueOrThrow({ where: { slug: 'holi' }, include: { info: true } });
+    const texts = await db.translation.findMany({ where: { entityType: 'festival', entityId: holi.id } });
+    const where = (section: 'HISTORY' | 'FOOD' | 'WHY' | 'ORIGIN', lang: string) => ({ festivalId_section_lang: { festivalId: holi.id, section, lang } });
+    try {
+      await db.festivalHistory.deleteMany({ where: { festivalId: holi.id, lang: 'hi' } });
+      await db.translation.deleteMany({ where: { entityId: holi.id, lang: 'hi', field: 'description' } });
+      await db.festivalHistory.create({ data: { festivalId: holi.id, section: 'HISTORY', lang: 'hi', body: 'संपादक का लेख' } });
+      await db.festivalHistory.update({ where: where('FOOD', 'en'), data: { body: 'New food text' } });
+      await db.siteSetting.deleteMany({ where: { key: 'content:full-languages' } });
+      await seed(() => {});
+      expect((await db.festivalHistory.findUnique({ where: where('HISTORY', 'hi') }))?.body).toBe('संपादक का लेख');
+      expect((await db.festivalHistory.findUnique({ where: where('WHY', 'hi') }))?.body).toContain('होली');
+      expect(await db.festivalHistory.findUnique({ where: where('FOOD', 'hi') })).toBeNull();
+      expect(await db.translation.count({ where: { entityId: holi.id, lang: 'hi', field: 'description' } })).toBe(1);
+      await db.festivalHistory.delete({ where: where('ORIGIN', 'hi') });
+      await seed(() => {});
+      expect(await db.festivalHistory.findUnique({ where: where('ORIGIN', 'hi') })).toBeNull();
+    } finally {
+      await db.festivalHistory.deleteMany({ where: { festivalId: holi.id } });
+      await db.festivalHistory.createMany({ data: holi.info });
+      await db.translation.deleteMany({ where: { entityType: 'festival', entityId: holi.id } });
+      await db.translation.createMany({ data: texts });
+    }
+  }, 120_000);
+});
+
 describe('health', () => {
   it('is good only when the database has content', async () => {
     await http().get('/api/v1/health').expect(200, { ok: true });

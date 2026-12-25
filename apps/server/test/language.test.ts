@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { CATEGORIES, FESTIVAL_TEXTS, FESTIVALS, LOCAL_WISHES, normaliseWish, TEMPLATE_STYLES, WISH_CATEGORIES, WISHES } from '@sendwish/content';
+import { CATEGORIES, DETAILS, FESTIVAL_TEXTS, FESTIVALS, FULL_LANGUAGES, LOCAL_WISHES, regionText, normaliseWish, TEMPLATE_STYLES, WISH_CATEGORIES, WISHES } from '@sendwish/content';
 import { UI } from '@sendwish/content/ui';
 import { describe, expect, it } from 'vitest';
 import { languageFor } from '../src/web';
+import { STATES } from '../../web/src/lib/places';
 
 const LANGS = ['hi', 'bn', 'pa', 'gu', 'mr', 'ta', 'te', 'kn', 'ml', 'or', 'ur'];
 const ask = (accept?: string, cookie?: string, referer?: string) =>
@@ -35,7 +36,7 @@ describe('translations', () => {
   const used = [...new Set([...source.matchAll(/\bt\(\s*(?:'((?:[^'\\]|\\.)+)'|"([^"]+)")/g)].map((m) => (m[1] ?? m[2]!).replaceAll("\\'", "'")))];
   it.each(LANGS)('has every phrase of the site in %s', (lang) => {
     expect(used.length).toBeGreaterThan(300);
-    const lists = [...CATEGORIES.flatMap((c) => [c.name, c.description]), ...WISH_CATEGORIES.map((c) => c.name), ...TEMPLATE_STYLES.map((c) => c.name)];
+    const lists = [...CATEGORIES.flatMap((c) => [c.name, c.description]), ...WISH_CATEGORIES.map((c) => c.name), ...TEMPLATE_STYLES.map((c) => c.name), ...STATES.map(([, name]) => name)];
     expect([...used, ...lists].filter((k) => !UI[lang]?.[k])).toEqual([]);
   });
   it.each(LANGS)('has the main festivals and enough messages in %s', (lang) => {
@@ -43,6 +44,25 @@ describe('translations', () => {
       expect(FESTIVAL_TEXTS[f.slug]?.[lang]?.summary, f.slug).toBeTruthy();
       expect([...WISHES, ...LOCAL_WISHES].filter((w) => w.festival === f.slug && w.lang === lang).length, f.slug).toBeGreaterThanOrEqual(4);
     }
+  });
+  it.each(FULL_LANGUAGES)('has the whole page of every festival in %s', (lang) => {
+    const missing = FESTIVALS.flatMap((f) => {
+      const t = FESTIVAL_TEXTS[f.slug]?.[lang];
+      const need: [string, unknown, unknown][] = [['name', f.name, t?.name], ['greeting', f.greeting, t?.greeting], ['summary', f.summary, t?.summary], ['description', f.description, t?.description], ['dateMethod', f.method, t?.dateMethod],
+        ...Object.entries(f.sections).map(([k, v]): [string, unknown, unknown] => [k, v, t?.sections?.[k as 'HISTORY']]), ...(f.regions ?? []).flatMap((r) => [r.name, r.note]).map((x): [string, unknown, unknown] => ['region', x, x && regionText(x, lang) !== x])];
+      return need.filter(([, en, own]) => Boolean(en) !== Boolean(own)).map(([k]) => `${f.slug}: ${k}`);
+    });
+    expect(missing).toEqual([]);
+    expect(Object.keys(DETAILS).filter((slug) => !FESTIVALS.some((f) => f.slug === slug))).toEqual([]);
+  });
+  // The years and other numbers of a translation are those of the English text.
+  it.each(FULL_LANGUAGES)('keeps the years in %s', (lang) => {
+    const years = (s = '') => [...new Set(s.match(/\d{4}/g))].sort().join();
+    expect(FESTIVALS.flatMap((f) => Object.entries({ ...f.sections, description: f.description, method: f.method }).flatMap(([k, en]) => {
+      const t = FESTIVAL_TEXTS[f.slug]?.[lang];
+      const own = k === 'method' ? t?.dateMethod : k === 'description' ? t?.description : t?.sections?.[k as 'HISTORY'];
+      return years(en) === years(own) ? [] : [`${f.slug} ${k}: ${years(en)} / ${years(own)}`];
+    }))).toEqual([]);
   });
   it('has a page of messages for every occasion', () => {
     const count = (slug: string) => WISHES.filter((w) => w.festival === slug && w.lang === 'en').length;

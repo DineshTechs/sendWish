@@ -1,4 +1,5 @@
 import { addDays, computeDates, daysBetween, isTimeZone, todayIn, type DateRule, type IsoDate } from '@sendwish/calendar';
+import { regionText } from '@sendwish/content';
 import { LANGUAGE_CODES } from '@sendwish/shared';
 import type { CalendarItem, DateInfo, FestivalCard, FestivalDetail } from '@sendwish/shared';
 import { cached } from '../lib/cache';
@@ -147,9 +148,9 @@ export async function festivalDetail(slug: string, place: Place, lang: string): 
   const year = Number(today.slice(0, 4));
   return {
     ...toCard(f, names, nextDate(f, place, today)),
-    wishLangs: f.wishLangs, altNames: f.altNames, description: names.get(`${f.id}:description`) ?? f.description, calendarSystem: f.calendarSystem, dateMethod: f.dateMethod, languages: f.languages,
+    wishLangs: f.wishLangs, altNames: f.altNames, description: names.get(`${f.id}:description`) ?? f.description, calendarSystem: f.calendarSystem, dateMethod: names.get(`${f.id}:dateMethod`) ?? (lang === 'en' ? f.dateMethod : ''), languages: f.languages,
     reviewStatus: f.reviewStatus, reviewedAt: f.reviewedAt?.toISOString() ?? null, seoTitle: f.seoTitle, seoDescription: f.seoDescription, updatedAt: f.updatedAt.toISOString(), sections,
-    regions: f.regions.map((r) => ({ country: r.country, state: r.state, localName: r.localName, note: r.note, dateOffset: r.dateOffset })),
+    regions: f.regions.map((r) => ({ country: r.country, state: r.state, localName: regionText(r.localName, lang), note: regionText(r.note, lang), dateOffset: r.dateOffset })),
     sources: sources.map((s) => ({ title: s.title, publisher: s.publisher, url: s.url })),
     upcoming: [0, 1, 2, 3, 4].flatMap((i) => datesInYear(f, year + i, place).map((d) => ({ ...d, year: year + i, daysAway: daysBetween(today, d.date) }))),
     templateCount, wishCount,

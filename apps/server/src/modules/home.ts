@@ -25,10 +25,11 @@ export const homeData = (place: Place, lang: string): Promise<HomeData> => {
       group({ sort: 'newest' }), group({ sort: 'shared' }), group({ categories: ['short'] }), group({ categories: ['emotional'] }), group({ categories: ['funny'] }),
       db.wish.groupBy({ by: ['festivalId'], where: { isPublished: true }, _count: true }),
       db.wish.findMany({ where: { isPublished: true, OR: [{ isFeatured: true, lang: 'en' }, { lang }], festival: { slug: { in: POPULAR } } }, distinct: ['festivalId', 'lang'], orderBy: [{ isFeatured: 'desc' }, { id: 'asc' }], select: { festivalId: true, text: true, lang: true } }),
-      db.festivalHistory.findMany({ where: { section: 'SYMBOLS', lang: 'en', festival: { isPublished: true, isMajor: true } }, select: { festivalId: true, body: true }, orderBy: { festivalId: 'asc' } }),
+      db.festivalHistory.findMany({ where: { section: 'SYMBOLS', lang: { in: ['en', lang] }, festival: { isPublished: true, isMajor: true } }, select: { festivalId: true, body: true, lang: true }, orderBy: { festivalId: 'asc' } }),
     ]);
     const next = soon.filter((i) => i.daysAway > 0);
     const daily = await wishOfTheDay(today, todays[0]?.festival.slug, lang) ?? (await wishOfTheDay(today, undefined, lang));
+    const originals = stories.filter((s) => s.lang === 'en');
     const offset = Math.floor(Date.parse(today) / 86_400_000);
     return {
       today, todays, upcoming: next.slice(0, 8),
@@ -37,9 +38,9 @@ export const homeData = (place: Place, lang: string): Promise<HomeData> => {
         return f ? [{ ...toCard(f, names, nextDate(f, place, today)), wish: (firstWishes.find((w) => w.festivalId === f.id && w.lang === lang) ?? firstWishes.find((w) => w.festivalId === f.id))?.text ?? null, wishCount: counts.find((c) => c.festivalId === f.id)?._count ?? 0 }] : [];
       }),
       templates: templates.items, categories, month: month.map((m) => ({ date: m.date, endDate: m.endDate, slug: m.festival.slug, name: m.festival.name, palette: m.festival.palette })), articles,
-      stories: stories.map((_, i) => stories[(i + offset) % stories.length]!).slice(0, 3).flatMap((s) => {
+      stories: originals.map((_, i) => originals[(i + offset) % originals.length]!).slice(0, 3).flatMap((s) => {
         const f = festivals.find((x) => x.id === s.festivalId);
-        return f ? [{ slug: f.slug, name: names.get(`${f.id}:name`) ?? f.name, scene: f.scene, palette: f.palette, text: lang === 'en' ? s.body : (names.get(`${f.id}:summary`) ?? s.body) }] : [];
+        return f ? [{ slug: f.slug, name: names.get(`${f.id}:name`) ?? f.name, scene: f.scene, palette: f.palette, text: lang === 'en' ? s.body : (stories.find((x) => x.festivalId === f.id && x.lang === lang)?.body ?? names.get(`${f.id}:summary`) ?? s.body) }] : [];
       }),
       messages: { latest, shared, short, emotional, funny }, daily,
       recent: festivals.filter((f) => f.kind !== 'PERSONAL' && inCountry(f, place.country)).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 4).map((f) => toCard(f, names, nextDate(f, place, today))),

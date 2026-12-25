@@ -42,9 +42,10 @@ export default function Festival() {
   const relative = useRelative();
   const address = useAddress();
   const p = getPalette(f.palette);
-  const altNames = f.altNames.filter((n) => !n.startsWith(f.name));
+  // The other names are in English letters, so they appear on the English page only.
+  const altNames = lang === 'en' ? f.altNames.filter((n) => !n.startsWith(f.name)) : [];
   const future = f.upcoming.filter((u) => u.daysAway >= 0);
-  const where = [prefs.state && prefs.country === 'IN' ? stateName(prefs.state) : '', regionName(prefs.country, lang, countryName(prefs.country))].filter(Boolean).join(', ');
+  const where = [prefs.state && prefs.country === 'IN' ? t(stateName(prefs.state)) : '', regionName(prefs.country, lang, countryName(prefs.country))].filter(Boolean).join(', ');
   const ics = (extra: Record<string, string | number> = {}) => withQuery(`/api/v1/festivals/${f.slug}.ics`, { country: prefs.country, state: prefs.state, tz: prefs.tz, ...extra });
   return (
     <article>
@@ -86,7 +87,7 @@ export default function Festival() {
               <ul className="mt-3 divide-y divide-line border-y border-line">
                 {future.map((u) => <li key={u.date} className="flex flex-wrap items-center justify-between gap-2 py-2.5"><DateText date={u.date} end={u.endDate} style="medium" className="font-semibold" /><Confidence date={u} />{(u.note || u.source) && <p className="w-full text-[.95rem] text-muted">{u.note} {u.source && <>{t('Source')}: {u.sourceUrl ? <a className="link" href={u.sourceUrl} target="_blank" rel="noopener">{u.source}</a> : u.source}</>}</p>}</li>)}
               </ul>
-              {f.dateMethod && <p className="mt-3 text-[.98rem] text-muted">{t(SYSTEMS[f.calendarSystem] ?? '')}. {lang === 'en' && f.dateMethod}</p>}
+              {(f.dateMethod || SYSTEMS[f.calendarSystem]) && <p className="mt-3 text-[.98rem] text-muted">{t(SYSTEMS[f.calendarSystem] ?? '')}. {f.dateMethod}</p>}
               {f.calendarSystem === 'HIJRI' && <p className="mt-2 text-[.98rem] text-muted">{t('These are expected dates. The actual day depends on the sighting of the moon where you are.')}</p>}
               <div className="no-print mt-4 grid gap-2">
                 <Button asChild variant="outline"><a target="_blank" rel="noopener" href={googleCalendarUrl({ uid: f.slug, title: f.name, description: f.summary, url: address(`/festivals/${f.slug}`), start: future[0]!.date, end: future[0]!.endDate })}><CalendarPlus />{t('Add to Google Calendar')}</a></Button>
@@ -95,7 +96,7 @@ export default function Festival() {
               </div>
             </section>
           )}
-          {f.regions.length > 0 && <section aria-labelledby="regions"><h2 id="regions" className="text-2xl">{t('By region')}</h2><ul className="mt-2 space-y-2.5">{f.regions.map((r) => <li key={r.country + r.state}><strong>{r.state && r.country === 'IN' ? stateName(r.state) : regionName(r.country, lang, countryName(r.country))}</strong>{r.localName && `: ${r.localName}`}{r.note && <span className="block text-[.98rem] text-muted">{r.note}</span>}</li>)}</ul></section>}
+          {f.regions.length > 0 && <section aria-labelledby="regions"><h2 id="regions" className="text-2xl">{t('By region')}</h2><ul className="mt-2 space-y-2.5">{f.regions.map((r) => <li key={r.country + r.state}><strong>{r.state && r.country === 'IN' ? t(stateName(r.state)) : regionName(r.country, lang, countryName(r.country))}</strong>{r.localName && `: ${r.localName}`}{r.note && <span className="block text-[.98rem] text-muted">{r.note}</span>}</li>)}</ul></section>}
           {f.tradition && <p><strong>{t('Tradition')}:</strong> {t(f.category.name)}</p>}
         </aside>
       </div>

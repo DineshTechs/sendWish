@@ -253,7 +253,7 @@ admin.put('/languages/:code', may('settings.edit'), async (req, res) => {
 admin.get('/translations', may('content.edit'), async (req, res) => {
   const { skip, take, page } = pageOf(req.query, 40);
   const where: Prisma.TranslationWhereInput = { ...(str(req.query.lang) ? { lang: str(req.query.lang) } : {}), ...(req.query.pending === '1' ? { status: { not: 'REVIEWED' } } : {}) };
-  const [rows, total, festivals] = await Promise.all([db.translation.findMany({ where, skip, take, orderBy: [{ lang: 'asc' }, { entityType: 'asc' }, { id: 'asc' }] }), db.translation.count({ where }), db.festival.findMany({ select: { id: true, name: true, greeting: true, summary: true, description: true } })]);
+  const [rows, total, festivals] = await Promise.all([db.translation.findMany({ where, skip, take, orderBy: [{ lang: 'asc' }, { entityType: 'asc' }, { id: 'asc' }] }), db.translation.count({ where }), db.festival.findMany({ select: { id: true, name: true, greeting: true, summary: true, description: true, dateMethod: true } })]);
   const byId = new Map(festivals.map((f) => [f.id, f]));
   res.json({ items: rows.map((r) => ({ id: r.id, lang: r.lang, type: r.entityType, field: r.field, value: r.value, status: r.status, original: r.entityType === 'festival' ? (byId.get(r.entityId)?.[r.field as 'name'] ?? '') : r.field })), total, page, pages: Math.max(1, Math.ceil(total / take)) });
 });

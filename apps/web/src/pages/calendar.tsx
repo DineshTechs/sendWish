@@ -126,7 +126,7 @@ export default function Calendar() {
   };
   const moves = d.view === 'month' || d.view === 'year';
   const [prev, next] = d.view === 'month' ? [step(d.year, d.month, -1), step(d.year, d.month, 1)] : [{ year: String(d.year - 1) }, { year: String(d.year + 1) }];
-  const place = d.prefs.state && d.prefs.country === 'IN' ? stateName(d.prefs.state) : regionName(d.prefs.country, lang, countryName(d.prefs.country));
+  const place = d.prefs.state && d.prefs.country === 'IN' ? t(stateName(d.prefs.state)) : regionName(d.prefs.country, lang, countryName(d.prefs.country));
   const heading = d.view === 'month' ? formatDate(monthRange(d.year, d.month)[0], 'month', lang) : d.view === 'year' ? String(d.year) : t(VIEWS.find(([v]) => v === d.view)![1]);
   const ics = withQuery('/api/v1/calendar.ics', { ...d.range, ...d.filters, country: d.prefs.country, state: d.prefs.state, tz: d.prefs.tz });
   const share = async () => {

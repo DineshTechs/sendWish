@@ -1,0 +1,43 @@
+import type { SectionKey } from '../festivals/types';
+import hi1 from './hi-1';
+import hi2 from './hi-2';
+import hi3 from './hi-3';
+import hi4 from './hi-4';
+import hi5 from './hi-5';
+import hiWords from './hi-words';
+
+/**
+ * The full text of the festival pages by language, translated from the English text in "festivals".
+ * A line "# slug" or "# slug|name|greeting" starts a festival. Every line below it starts with a letter that names its place:
+ * S summary, D introduction, M how the date is found, and the sections of the page.
+ * All await review by a native speaker.
+ */
+const FILES: Record<string, string[]> = { hi: [hi1, hi2, hi3, hi4, hi5] };
+/** Languages in which every festival page is complete. */
+export const FULL_LANGUAGES = Object.keys(FILES);
+
+export interface FestivalDetails { name?: string; greeting?: string; summary?: string; description?: string; dateMethod?: string; sections: Partial<Record<SectionKey, string>> }
+const FIELDS = { S: 'summary', D: 'description', M: 'dateMethod' } as const;
+const SECTIONS: Record<string, SectionKey> = { H: 'HISTORY', O: 'ORIGIN', W: 'WHY', G: 'SIGNIFICANCE', T: 'TRADITIONS', C: 'CELEBRATION', F: 'FOOD', Y: 'SYMBOLS', R: 'REGIONAL' };
+
+/** Details by festival and language. */
+export const DETAILS: Record<string, Record<string, FestivalDetails>> = {};
+for (const [lang, files] of Object.entries(FILES)) {
+  let now: FestivalDetails = { sections: {} };
+  for (const line of files.join('\n').split('\n')) {
+    if (!line.trim()) continue;
+    const body = line.slice(2).trim();
+    const key = line[0]!;
+    if (key === '#') {
+      const [slug, name, greeting] = body.split('|') as [string, string?, string?];
+      now = (DETAILS[slug] ??= {})[lang] ??= { sections: {} };
+      if (name) Object.assign(now, { name, greeting });
+    } else if (key in FIELDS) now[FIELDS[key as 'S']] = body;
+    else if (SECTIONS[key]) now.sections[SECTIONS[key]] = body.replaceAll('¶', '\n\n');
+    else throw new Error(`Unknown line in the ${lang} festival text: ${line.slice(0, 40)}`);
+  }
+}
+
+/** Local names and notes in the "By region" list, by their English wording: "English=translation". */
+const WORDS: Record<string, Record<string, string>> = Object.fromEntries(Object.entries({ hi: hiWords }).map(([lang, file]) => [lang, Object.fromEntries(file.trim().split('\n').map((l) => l.split('=') as [string, string]))]));
+export const regionText = <T extends string | null>(text: T, lang: string): T | string => (text && WORDS[lang]?.[text]) || text;
