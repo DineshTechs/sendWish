@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import express from 'express';
@@ -25,6 +26,12 @@ export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.TRUST_PROXY);
+  const ipHeader = config.CLIENT_IP_HEADER;
+  if (ipHeader) app.use((req, _res, next) => {
+    const ip = req.get(ipHeader)?.trim() ?? '';
+    if (isIP(ip)) Object.defineProperty(req, 'ip', { value: ip, configurable: true });
+    next();
+  });
   const media = usesBucket ? new URL(config.S3_PUBLIC_URL!).origin : null;
   app.use(helmet({
     contentSecurityPolicy: isProd ? {

@@ -16,6 +16,8 @@ const schema = z
     DATABASE_URL: z.string().min(1),
     APP_SECRET: z.string().min(32, 'APP_SECRET must have at least 32 characters'),
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    /** Header in which the host puts the visitor's address, such as x-real-ip on Railway. Used instead of counting proxies. */
+    CLIENT_IP_HEADER: blank,
     /** Multiplies the visitor limits. Many phones share one address on Indian mobile networks. */
     RATE_LIMIT_SCALE: z.coerce.number().min(0.1).max(1000).default(5),
     LOG_LEVEL: z.string().default('info'),

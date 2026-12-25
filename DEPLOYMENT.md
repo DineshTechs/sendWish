@@ -20,6 +20,7 @@ Copy `.env.example` to `.env` on the server, or use the host's secret settings. 
 | `APP_SECRET` | 32 or more random characters, different from development |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First administrator. Remove the password line after the first seed |
 | `TRUST_PROXY` | Number of proxies in front: 1 for Nginx, 2 for Cloudflare and Nginx. **A wrong number makes the visitor limits treat everyone as one person, or lets people avoid them** |
+| `CLIENT_IP_HEADER` | `x-real-ip` on Railway, otherwise empty. Only use a header that the host sets itself, because visitors could fake any other |
 | `RATE_LIMIT_SCALE` | 5 is the default. Raise it if real visitors are stopped on a festival day |
 | `S3_...` | R2 address, bucket, keys and the bucket's public address |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Callback: `https://your-domain/api/v1/auth/google/callback` |
@@ -34,7 +35,7 @@ npm run db:seed
 npm start
 ```
 
-Install all packages, not only production ones: building and migrating need them. Run `db:seed` for the first release only; it is safe to repeat.
+Install all packages, not only production ones: building and migrating need them. Run `db:seed` at every release: it is safe to repeat, adds new content once and leaves edited entries alone.
 
 Keep it running with systemd:
 
@@ -66,6 +67,21 @@ location / {
 ```
 
 Set `HOST=127.0.0.1` so that the site is reachable only through Nginx.
+
+### On Railway
+
+`railway.json` holds the build, the database update before each release, the start command and the health check. Add a PostgreSQL service, connect the GitHub repository, then set these variables besides the ones in section 2:
+
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
+| `NPM_CONFIG_INCLUDE` | `dev`. The build needs the development packages |
+| `RAILPACK_NODE_VERSION` | `24` |
+| `TRUST_PROXY` | `1` |
+| `CLIENT_IP_HEADER` | `x-real-ip` |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | A pair of keys, needed for reminders in the browser |
+
+Create the public domain before the first release, because `PUBLIC_URL` needs it. Turn off sleeping (Serverless), so that reminders go out on time. Files on the disk are lost at every release: use R2 for photos, or attach a volume at `/app/uploads`.
 
 ## 4. CDN
 
