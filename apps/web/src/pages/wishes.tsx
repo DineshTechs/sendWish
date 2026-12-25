@@ -15,7 +15,7 @@ export async function loader(args: Loader) {
   // The nearest dates first, then occasions that have no date.
   const date = (f: FestivalCard) => (f.kind !== 'PERSONAL' && f.next ? f.next.date : '9999');
   festivals.items.sort((a, b) => date(a).localeCompare(date(b)));
-  return { groups, wishes, categories: categories.items, festivals: festivals.items.map((f) => ({ slug: f.slug, name: f.name, wishesPath: f.wishesPath, isMajor: f.isMajor })) };
+  return { groups, wishes, categories: categories.items, festivals: festivals.items.map((f) => ({ slug: f.slug, name: f.name, wishesPath: f.wishesPath, isMajor: f.isMajor, anyDay: f.kind === 'PERSONAL' })) };
 }
 type Data = Awaited<ReturnType<typeof loader>>;
 export const meta: MetaFn<Data> = ({ data, address, url, t }) => {
@@ -29,7 +29,9 @@ export default function Wishes() {
   return (
     <>
       <PageHead title={t('Wishes and messages')} lead={t('Written for SendWish. Copy one, change a word or two, or put it on a card with your name.')} crumbs={[[t('nav.home'), '/'], [t('nav.wishes')]]}>
-        <ul className="mt-5 flex flex-wrap gap-2">{d.festivals.slice(0, 12).map((f) => <li key={f.slug}><Link to={f.wishesPath} className="inline-block rounded-full border border-line px-4 py-1.5 hover:border-accent hover:text-accent">{f.name}</Link></li>)}</ul>
+        <ul className="mt-5 flex flex-wrap gap-2">{d.festivals.filter((f) => !f.anyDay).slice(0, 12).map((f) => <li key={f.slug}><Link to={f.wishesPath} className="inline-block rounded-full border border-line px-4 py-1.5 hover:border-accent hover:text-accent">{f.name}</Link></li>)}</ul>
+        <h2 className="mt-7 text-xl">{t('For any day')}</h2>
+        <ul className="mt-3 flex flex-wrap gap-2">{d.festivals.filter((f) => f.anyDay).map((f) => <li key={f.slug}><Link to={f.wishesPath} className="inline-block rounded-full border border-line px-4 py-1.5 hover:border-accent hover:text-accent">{f.name}</Link></li>)}</ul>
       </PageHead>
       <WishBrowser data={d.wishes} groups={d.groups} categories={d.categories} festivals={d.festivals} />
     </>

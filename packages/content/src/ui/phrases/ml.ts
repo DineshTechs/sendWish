@@ -1,5 +1,9 @@
 /** Text of the website, by its English wording. Needs a check by a native reader before launch. */
 const phrases: Record<string, string> = {
+  'Make a card': 'കാർഡ് ഉണ്ടാക്കൂ',
+  'For any day': 'ഏതു ദിവസത്തിനും',
+  '{name}: messages and cards': '{name}: സന്ദേശങ്ങളും കാർഡുകളും',
+  'Copy a message, share it on WhatsApp or make a card with your name.': 'സന്ദേശം പകർത്തൂ, WhatsApp-ൽ അയയ്ക്കൂ അല്ലെങ്കിൽ നിങ്ങളുടെ പേരുള്ള കാർഡ് ഉണ്ടാക്കൂ.',
   'Pages': 'പേജുകൾ',
   'Previous': 'മുൻപത്തേത്',
   'Page {n}': 'പേജ് {n}',

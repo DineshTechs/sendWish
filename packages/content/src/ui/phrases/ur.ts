@@ -1,5 +1,9 @@
 /** Text of the website, by its English wording. Needs a check by a native reader before launch. */
 const phrases: Record<string, string> = {
+  'Make a card': 'کارڈ بنائیں',
+  'For any day': 'کسی بھی دن کے لیے',
+  '{name}: messages and cards': '{name}: پیغامات اور کارڈ',
+  'Copy a message, share it on WhatsApp or make a card with your name.': 'پیغام کاپی کریں، WhatsApp پر بھیجیں یا اپنے نام کا کارڈ بنائیں۔',
   'Pages': 'صفحات',
   'Previous': 'پچھلا',
   'Page {n}': 'صفحہ {n}',

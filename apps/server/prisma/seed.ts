@@ -1,5 +1,5 @@
 /** Loads launch content. Runs at every release: it adds each entry once, leaves edited entries alone and does not bring back deleted ones. */
-import { CATEGORIES, FESTIVAL_TEXTS, FESTIVALS, FULL_LANGUAGES, LATER_WISHES, LOCAL_WISHES, PAGES, TEMPLATE_STYLES, TEMPLATES, WISH_CATEGORIES, WISHES } from '@sendwish/content';
+import { CATEGORIES, EVERYDAY_SLUGS, FESTIVAL_TEXTS, FESTIVALS, FULL_LANGUAGES, LATER_WISHES, LOCAL_WISHES, PAGES, TEMPLATE_STYLES, TEMPLATES, WISH_CATEGORIES, WISHES } from '@sendwish/content';
 import type { SectionKey } from '@sendwish/content';
 import { LANGUAGES, signUpSchema } from '@sendwish/shared';
 import { db } from '../src/lib/db';
@@ -79,7 +79,8 @@ export async function seed(log: (line: string) => void = console.log) {
   // Messages in more languages came later. They are added once to an installation that already had the festivals.
   const topUp = !(await db.siteSetting.findUnique({ where: { key: 'content:languages' } }));
   const later = !(await db.siteSetting.findUnique({ where: { key: 'content:messages-2' } }));
-  const report = await importWishes([...WISHES.filter((w) => fresh.has(w.festival)), ...LATER_WISHES.filter((w) => later && have.has(w.festival)), ...LOCAL_WISHES.filter((w) => topUp || fresh.has(w.festival))].map((w) => {
+  const everyday = !(await db.siteSetting.findUnique({ where: { key: 'content:everyday' } }));
+  const report = await importWishes([...WISHES.filter((w) => fresh.has(w.festival)), ...LATER_WISHES.filter((w) => later && have.has(w.festival)), ...LOCAL_WISHES.filter((w) => topUp || fresh.has(w.festival) || (everyday && have.has(w.festival) && EVERYDAY_SLUGS.includes(w.festival)))].map((w) => {
     const first = !featured.has(w.festival);
     featured.add(w.festival);
     return { ...w, isFeatured: first && fresh.has(w.festival) };
@@ -87,6 +88,12 @@ export async function seed(log: (line: string) => void = console.log) {
   if (report.errors.length) throw new Error(`Messages could not be saved: ${JSON.stringify(report.errors.slice(0, 5))}`);
   log(`Messages: ${report.added} added`);
   if (later) await db.siteSetting.create({ data: { key: 'content:messages-2', value: 1 } });
+  if (everyday) {
+    const rows = await db.festival.findMany({ where: { slug: { in: EVERYDAY_SLUGS.filter((s) => have.has(s)) } }, select: { id: true, slug: true, summary: true } });
+    const texts = rows.flatMap((f) => textsOf(f.slug).filter((t) => ['name', 'greeting'].includes(t.field) || (t.field === 'summary' && f.summary === FESTIVALS.find((x) => x.slug === f.slug)?.summary)).map((t) => ({ ...t, entityType: 'festival', entityId: f.id })));
+    await db.translation.createMany({ data: texts, skipDuplicates: true });
+    await db.siteSetting.create({ data: { key: 'content:everyday', value: 1 } });
+  }
   if (topUp) {
     const rows = await db.festival.findMany({ where: { slug: { in: [...have] } }, select: { id: true, slug: true } });
     // A text that an editor already wrote stays as it is.

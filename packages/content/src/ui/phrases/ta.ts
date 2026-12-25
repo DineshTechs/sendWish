@@ -1,5 +1,9 @@
 /** Text of the website, by its English wording. Needs a check by a native reader before launch. */
 const phrases: Record<string, string> = {
+  'Make a card': 'அட்டை உருவாக்குங்கள்',
+  'For any day': 'எந்த நாளுக்கும்',
+  '{name}: messages and cards': '{name}: செய்திகளும் அட்டைகளும்',
+  'Copy a message, share it on WhatsApp or make a card with your name.': 'செய்தியை நகலெடுங்கள், WhatsApp-இல் அனுப்புங்கள் அல்லது உங்கள் பெயருடன் அட்டை உருவாக்குங்கள்.',
   'Pages': 'பக்கங்கள்',
   'Previous': 'முந்தையது',
   'Page {n}': 'பக்கம் {n}',

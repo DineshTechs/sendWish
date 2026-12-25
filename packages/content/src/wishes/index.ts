@@ -1,3 +1,4 @@
+import { EVERYDAY_WISHES } from './everyday';
 import { EXTRA_WISHES } from './extra';
 import { MAJOR_WISHES } from './major';
 import { MORE_WISHES } from './more';
@@ -52,4 +53,4 @@ const read = (blocks: Record<string, string>): WishSeed[] => Object.entries(bloc
 
 /** Added after the first installations, so the seed can bring them to those as well. */
 export const LATER_WISHES = read(EXTRA_WISHES);
-export const WISHES: WishSeed[] = [...read({ ...MAJOR_WISHES, ...MORE_WISHES, ...WORLD_WISHES }), ...LATER_WISHES];
+export const WISHES: WishSeed[] = [...read({ ...MAJOR_WISHES, ...MORE_WISHES, ...WORLD_WISHES, ...EVERYDAY_WISHES }), ...LATER_WISHES];

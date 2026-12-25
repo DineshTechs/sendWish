@@ -1,4 +1,5 @@
 import { DETAILS, type FestivalDetails } from '../details';
+import { EVERYDAY } from '../everyday';
 import { FESTIVAL_NAMES } from '../names';
 import type { WishSeed } from '../wishes';
 import bn from './bn';
@@ -19,7 +20,7 @@ import ur from './ur';
  * holds "slug|name|greeting|summary", and the lines below it are messages. All await review by a native speaker.
  */
 const FILES: Record<string, string> = { hi, bn, pa, gu, mr, ta, te, kn, ml, or, ur };
-const ROMANTIC = new Set(['valentines-day', 'rose-day', 'propose-day', 'chocolate-day', 'teddy-day', 'promise-day', 'hug-day', 'kiss-day']);
+const ROMANTIC = new Set(['valentines-day', 'rose-day', 'propose-day', 'chocolate-day', 'teddy-day', 'promise-day', 'hug-day', 'kiss-day', 'i-love-you']);
 /** The messages of an occasion always come in this order. */
 const KINDS = [['short'], ['family', 'heart'], ['friends'], ['formal']];
 const LOVE = [['romantic', 'short'], ['romantic', 'heart'], ['romantic', 'poetic'], ['romantic', 'emotional']];
@@ -32,17 +33,22 @@ for (const line of hiNames.trim().split('\n')) {
   (FESTIVAL_TEXTS[slug] ??= {}).hi = { name, greeting };
 }
 
-export const LOCAL_WISHES: WishSeed[] = Object.entries(FILES).flatMap(([lang, file]) => {
+export const LOCAL_WISHES: WishSeed[] = [...Object.entries(FILES), ...Object.entries(EVERYDAY)].flatMap(([lang, file]) => {
   let slug = '';
   let n = 0;
   return file.trim().split('\n').flatMap((line) => {
     if (line.startsWith('# ')) {
-      const [s, name, greeting, summary] = line.slice(2).split('|') as [string, string, string, string];
+      const [s, name, greeting, summary] = line.slice(2).split('|') as [string, string?, string?, string?];
       [slug, n] = [s, 0];
-      (FESTIVAL_TEXTS[s] ??= {})[lang] = { name, greeting, summary };
+      // A line with only the slug adds messages; the names are in another file.
+      if (name) (FESTIVAL_TEXTS[s] ??= {})[lang] = { name, greeting: greeting!, summary };
       return [];
     }
-    const block = file.split(`# ${slug}|`)[1]!.split('\n# ')[0]!.trim().split('\n').length - 1;
+    if (line.startsWith('D ')) {
+      FESTIVAL_TEXTS[slug]![lang]!.description = line.slice(2).trim();
+      return [];
+    }
+    const block = `\n${file}`.split(new RegExp(`\n# ${slug}(?=[|\n])`))[1]!.split('\n# ')[0]!.trimEnd().split('\n').filter((l, i) => i > 0 && !l.startsWith('D ')).length;
     const kinds = ROMANTIC.has(slug) ? LOVE : KINDS;
     // Languages with older messages add only a few here; those are general family messages.
     const categories = ROMANTIC.has(slug) || block === 4 ? kinds[n++ % 4]! : ['family', 'heart'];

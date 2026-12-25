@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { CATEGORIES, DETAILS, FESTIVAL_TEXTS, FESTIVALS, FULL_LANGUAGES, LOCAL_WISHES, regionText, normaliseWish, TEMPLATE_STYLES, WISH_CATEGORIES, WISHES } from '@sendwish/content';
+import { CATEGORIES, DETAILS, EVERYDAY_SLUGS, FESTIVAL_TEXTS, FESTIVALS, FULL_LANGUAGES, LOCAL_WISHES, regionText, normaliseWish, TEMPLATE_STYLES, WISH_CATEGORIES, WISHES } from '@sendwish/content';
 import { UI } from '@sendwish/content/ui';
 import { describe, expect, it } from 'vitest';
 import { languageFor } from '../src/web';
@@ -70,5 +70,24 @@ describe('translations', () => {
     const texts = [...WISHES, ...LOCAL_WISHES].map((w) => normaliseWish(w.text));
     expect(new Set(texts).size).toBe(texts.length);
     expect([...WISHES, ...LOCAL_WISHES].filter((w) => w.categories.length === 0)).toEqual([]);
+  });
+});
+
+describe('messages for any day', () => {
+  it.each(['en', ...LANGS])('are complete in %s', (lang) => {
+    const all = [...WISHES, ...LOCAL_WISHES].filter((w) => w.lang === lang);
+    for (const slug of EVERYDAY_SLUGS) {
+      expect(all.filter((w) => w.festival === slug).length, slug).toBeGreaterThanOrEqual(4);
+      if (lang !== 'en') expect(FESTIVAL_TEXTS[slug]?.[lang]?.summary, slug).toBeTruthy();
+    }
+    // No message appears twice, and none carries the marks of the file format.
+    const texts = all.filter((w) => EVERYDAY_SLUGS.includes(w.festival)).map((w) => normaliseWish(w.text));
+    expect(new Set(texts).size).toBe(texts.length);
+    expect(all.filter((w) => /^(D |#)|\|/.test(w.text))).toEqual([]);
+  });
+  it('sort into short, heartfelt, friendly and formal ones', () => {
+    const sorry = LOCAL_WISHES.filter((w) => w.festival === 'sorry' && w.lang === 'ta').map((w) => w.categories[0]);
+    expect(sorry).toEqual(['short', 'family', 'friends', 'formal']);
+    expect(LOCAL_WISHES.filter((w) => w.festival === 'good-night' && w.lang === 'hi').map((w) => w.categories[0])).toEqual(['short', 'family', 'friends', 'formal']);
   });
 });

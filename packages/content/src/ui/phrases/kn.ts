@@ -1,5 +1,9 @@
 /** Text of the website, by its English wording. Needs a check by a native reader before launch. */
 const phrases: Record<string, string> = {
+  'Make a card': 'ಕಾರ್ಡ್ ಮಾಡಿ',
+  'For any day': 'ಯಾವುದೇ ದಿನಕ್ಕೆ',
+  '{name}: messages and cards': '{name}: ಸಂದೇಶಗಳು ಮತ್ತು ಕಾರ್ಡ್‌ಗಳು',
+  'Copy a message, share it on WhatsApp or make a card with your name.': 'ಸಂದೇಶವನ್ನು ನಕಲಿಸಿ, WhatsApp ನಲ್ಲಿ ಕಳುಹಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಹೆಸರಿನ ಕಾರ್ಡ್ ಮಾಡಿ.',
   'Pages': 'ಪುಟಗಳು',
   'Previous': 'ಹಿಂದಿನದು',
   'Page {n}': 'ಪುಟ {n}',

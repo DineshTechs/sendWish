@@ -63,7 +63,7 @@ export default function Festival() {
               </div>
             )}
             <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="bg-white text-[#2a1033] hover:bg-white/90"><Link to={`/create?festival=${f.slug}`}>{t('common.createWish')}</Link></Button>
+              <Button asChild size="lg" className="bg-white text-[#2a1033] hover:bg-white/90"><Link to={`/create?festival=${f.slug}`}>{f.kind === 'PERSONAL' ? t('Make a card') : t('common.createWish')}</Link></Button>
               <Button asChild size="lg" variant="outline" className="border-white/50 bg-transparent text-white hover:border-white hover:text-white"><Link to={f.wishesPath}>{f.wishCount} {t('nav.wishes').toLowerCase()}</Link></Button>
             </div>
           </div>
