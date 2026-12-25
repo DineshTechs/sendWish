@@ -35,8 +35,9 @@ const isoDate = z.iso.date();
 const share = (res: Response, seconds = 60) => void res.set('cache-control', `public, max-age=${seconds}, stale-while-revalidate=300`);
 
 api.get('/health', async (_req, res) => {
-  await db.$queryRaw`SELECT 1`;
-  res.json({ ok: true });
+  // A database without tables or content also answers, but the site cannot work with it.
+  const ready = Boolean(await db.festival.findFirst({ select: { id: true } }));
+  res.status(ready ? 200 : 503).json({ ok: ready });
 });
 api.get('/site', async (req, res) => void res.json(await siteInfo(langOf(req))));
 api.get('/home', async (req, res) => {

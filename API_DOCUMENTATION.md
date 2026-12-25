@@ -56,7 +56,7 @@ Body: `senderName`, optional `senderPhone`, `showPhone`, `recipientName`. Anythi
 | `GET /templates?festival=&style=&slugs=`, `/templates/:slug` | Cards |
 | `GET /home`, `/site`, `/search?q=`, `/articles`, `/pages/:slug`, `/resolve` | Pages and texts |
 | `POST /analytics/visit` | Sent only after the visitor agreed |
-| `GET /health` | 200 when the database answers |
+| `GET /health` | 200 when the database has its tables and festivals, otherwise 500 or 503 |
 
 ## Accounts
 

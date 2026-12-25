@@ -35,7 +35,7 @@ npm run db:seed
 npm start
 ```
 
-Install all packages, not only production ones: building and migrating need them. Run `db:seed` at every release: it is safe to repeat, adds new content once and leaves edited entries alone.
+Install all packages, not only production ones: building and migrating need them. Run `db:seed` at every release: it is safe to repeat, adds new content once, leaves edited entries alone and does not bring back deleted ones.
 
 Keep it running with systemd:
 
@@ -70,7 +70,14 @@ Set `HOST=127.0.0.1` so that the site is reachable only through Nginx.
 
 ### On Railway
 
-`railway.json` holds the build, the database update before each release, the start command and the health check. Add a PostgreSQL service, connect the GitHub repository, then set these variables besides the ones in section 2:
+Add a PostgreSQL service and a service from the GitHub repository. Railway does not read these commands from the repository, so set them on the service, and change them there when they change here:
+
+- Build: `npm run build`
+- Pre-deploy: `npm run db:migrate && npm run db:seed`
+- Start: `node apps/server/dist/index.js`
+- Health check: `/api/v1/health`
+
+Every push to `main` goes to the live site, so run the tests before pushing. Set these variables besides the ones in section 2:
 
 | Name | Value |
 | --- | --- |

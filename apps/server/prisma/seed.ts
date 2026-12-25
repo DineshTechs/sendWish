@@ -1,4 +1,4 @@
-/** Loads launch content. Safe to run again: it adds what is missing and leaves edited entries alone. */
+/** Loads launch content. Runs at every release: it adds each entry once, leaves edited entries alone and does not bring back deleted ones. */
 import { CATEGORIES, FESTIVAL_TEXTS, FESTIVALS, LATER_WISHES, LOCAL_WISHES, PAGES, TEMPLATE_STYLES, TEMPLATES, WISH_CATEGORIES, WISHES } from '@sendwish/content';
 import { LANGUAGES, signUpSchema } from '@sendwish/shared';
 import { db } from '../src/lib/db';
@@ -18,13 +18,17 @@ export async function seed(log: (line: string) => void = console.log) {
     await db.rolePermission.createMany({ data: r.permissions.map((permissionKey) => ({ roleId: role.id, permissionKey })), skipDuplicates: true });
   }
   await db.language.createMany({ data: LANGUAGES.map((l, sortOrder) => ({ code: l.code, name: l.name, nativeName: l.nativeName, dir: l.dir, isReviewed: l.code === 'en', sortOrder })), skipDuplicates: true });
-  await db.festivalCategory.createMany({ data: CATEGORIES.map((c, sortOrder) => ({ ...c, sortOrder })), skipDuplicates: true });
   await db.wishCategory.createMany({ data: WISH_CATEGORIES.map((c, sortOrder) => ({ ...c, sortOrder })), skipDuplicates: true });
   await db.templateCategory.createMany({ data: TEMPLATE_STYLES.map((c, sortOrder) => ({ ...c, sortOrder })), skipDuplicates: true });
   await db.siteSetting.createMany({ data: [{ key: 'site', value: settingsSchema.parse({}) }], skipDuplicates: true });
 
   const have = new Set((await db.festival.findMany({ select: { slug: true } })).map((f) => f.slug));
-  const added = FESTIVALS.filter((f) => !have.has(f.slug));
+  // What earlier runs added. An entry named here and missing from its table was deleted by an editor.
+  const before = ((await db.siteSetting.findUnique({ where: { key: 'content:added' } }))?.value ?? {}) as Partial<Record<'festivals' | 'categories' | 'pages', string[]>>;
+  const added = FESTIVALS.filter((f) => !have.has(f.slug) && !before.festivals?.includes(f.slug));
+  // A new festival still needs its categories, even if one of them was deleted.
+  const needed = new Set(added.flatMap((f) => [f.category, ...(f.also ?? [])]));
+  await db.festivalCategory.createMany({ data: CATEGORIES.map((c, sortOrder) => ({ ...c, sortOrder })).filter((c) => needed.has(c.slug) || !before.categories?.includes(c.slug)), skipDuplicates: true });
   for (const f of added) {
     const input: FestivalInput = {
       slug: f.slug, name: f.name, altNames: f.alt, kind: f.kind ?? 'FESTIVAL', category: f.category, categories: f.also, tradition: f.tradition, countries: f.countries, greeting: f.greeting, summary: f.summary, description: f.description,
@@ -71,8 +75,11 @@ export async function seed(log: (line: string) => void = console.log) {
     skipDuplicates: true,
   });
   log(`Templates: ${count} added`);
-  const pages = await db.contentPage.createMany({ data: PAGES.map((p) => ({ ...p, isPublished: true })), skipDuplicates: true });
+  const pages = await db.contentPage.createMany({ data: PAGES.filter((p) => !before.pages?.includes(p.slug)).map((p) => ({ ...p, isPublished: true })), skipDuplicates: true });
   log(`Pages: ${pages.count} added`);
+  const slugs = (old: string[] = [], now: { slug: string }[]) => [...new Set([...old, ...now.map((x) => x.slug)])];
+  const value = { festivals: slugs(before.festivals, FESTIVALS), categories: slugs(before.categories, CATEGORIES), pages: slugs(before.pages, PAGES) };
+  await db.siteSetting.upsert({ where: { key: 'content:added' }, create: { key: 'content:added', value }, update: { value } });
 
   const { ADMIN_EMAIL: email, ADMIN_PASSWORD: password } = process.env;
   if (email && password && !(await db.user.findFirst({ where: { role: { key: 'super_admin' } } }))) {
