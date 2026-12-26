@@ -1,0 +1,1 @@
+var e=(e,t,n)=>new Date(Date.UTC(e,t-1,n)).toISOString().slice(0,10),t=e=>new Date(`${e}T00:00:00Z`),n=(e,n)=>new Date(t(e).getTime()+n*864e5).toISOString().slice(0,10),r=e=>t(e).getUTCDay();function i(t,r){return[e(t,r,1),n(e(t,r+1,1),-1)]}export{i as n,r,n as t};

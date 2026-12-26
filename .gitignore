@@ -11,3 +11,6 @@ test-results
 playwright-report
 apps/server/src/generated
 *.log
+# The finished site for hosts that cannot build, made by "npm run pack:linux".
+!/hosting/**/dist
+!/hosting/**/node_modules

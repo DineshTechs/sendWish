@@ -7,6 +7,7 @@ import { pinoHttp } from 'pino-http';
 import { config, isProd, isTest } from './lib/config';
 import { errorHandler, notFound } from './lib/http';
 import { log } from './lib/log';
+import { cachedPicture, inTurn } from './lib/pictures';
 import { limit, sameOrigin } from './lib/security';
 import { UPLOAD_DIR, usesBucket } from './lib/storage';
 import { loadUser } from './modules/accounts';
@@ -80,12 +81,12 @@ export function createApp() {
   const pictureLang = (v: unknown) => (LANGUAGE_CODES.includes(String(v)) ? String(v) : 'en');
   app.get('/og/greeting/:token.jpg', images, async (req, res) => {
     const g = toView(await findOpen(String(req.params.token).slice(0, 40)));
-    res.type('jpeg').set('cache-control', hour).send(await toPreviewJpeg(await renderGreeting(g, 'og')));
+    res.type('jpeg').set('cache-control', hour).send(await inTurn(async () => toPreviewJpeg(await renderGreeting(g, 'og'))));
   });
   app.get('/og/festival/:slug.jpg', images, async (req, res) => {
     const lang = pictureLang(req.query.lang);
     const f = await festivalDetail(String(req.params.slug), placeFrom({}), lang);
-    res.type('jpeg').set('cache-control', hour).send(await cachedImage(`f:${lang}:${f.slug}:${f.updatedAt}`, () => renderPageImage(f.name, f.greeting, f.scene, f.palette, lang)));
+    res.type('jpeg').set('cache-control', hour).send(await cachedPicture(`f:${lang}:${f.slug}:${f.updatedAt}`, () => renderPageImage(f.name, f.greeting, f.scene, f.palette, lang)));
   });
   // Pictures with the festival in their address, for the pages themselves and for image search.
   app.get(['/images/:file.jpg', '/images/:lang/:file.jpg'], limit(900, 10), async (req, res) => {
@@ -94,7 +95,7 @@ export function createApp() {
     if (!slug) throw notFound('Picture');
     const f = await festivalDetail(slug, placeFrom({}), lang);
     const { siteName } = await getSettings();
-    const image = await cachedImage(`i:${lang}:${slug}:${index ?? 0}:${f.updatedAt}:${siteName}`, async () => (index ? toPreviewJpeg(await renderGreeting(await pictureCard(slug, Number(index) - 1, lang), 'card')) : renderFestivalPicture(f.greeting, f.scene, f.palette, lang)));
+    const image = await cachedPicture(`i:${lang}:${slug}:${index ?? 0}:${f.updatedAt}:${siteName}`, async () => (index ? toPreviewJpeg(await renderGreeting(await pictureCard(slug, Number(index) - 1, lang), 'card')) : renderFestivalPicture(f.greeting, f.scene, f.palette, lang)));
     res.type('jpeg').set('cache-control', 'public, max-age=86400').send(image);
   });
   app.get('/og/calendar/:year{/:month}.jpg', images, async (req, res) => {
@@ -104,12 +105,12 @@ export function createApp() {
     const { siteName } = await getSettings();
     const title = month ? new Intl.DateTimeFormat(`${lang}-IN-u-nu-latn`, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(year, month - 1, 15)) : String(year);
     const label = lang === 'en' ? 'Festival calendar' : (UI[lang]?.['Festival calendar'] ?? 'Festival calendar');
-    res.type('jpeg').set('cache-control', hour).send(await cachedImage(`c:${lang}:${year}:${month}:${siteName}`, () => renderPageImage(`${label} ${title}`, siteName, 'lights', 'marigold', lang)));
+    res.type('jpeg').set('cache-control', hour).send(await cachedPicture(`c:${lang}:${year}:${month}:${siteName}`, () => renderPageImage(`${label} ${title}`, siteName, 'lights', 'marigold', lang)));
   });
   app.get('/og/site.jpg', images, async (req, res) => {
     const s = await getSettings();
     const lang = pictureLang(req.query.lang);
-    res.type('jpeg').set('cache-control', hour).send(await cachedImage(`s:${lang}:${s.siteName}`, () => renderPageImage(s.siteName, UI[lang]?.['Greeting cards'] ?? 'Festivals, wishes and greeting cards', 'lights', 'marigold', lang)));
+    res.type('jpeg').set('cache-control', hour).send(await cachedPicture(`s:${lang}:${s.siteName}`, () => renderPageImage(s.siteName, UI[lang]?.['Greeting cards'] ?? 'Festivals, wishes and greeting cards', 'lights', 'marigold', lang)));
   });
   app.get(`/${indexNowKey}.txt`, (_req, res) => void res.type('text/plain').send(indexNowKey));
   app.get('/robots.txt', async (_req, res) => void res.type('text/plain').send(await robots()));
@@ -117,15 +118,3 @@ export function createApp() {
   return app;
 }
 export const finish = (app: express.Express) => app.use(errorHandler);
-
-const pictures = new Map<string, Promise<Buffer>>();
-function cachedImage(key: string, make: () => Promise<Buffer>) {
-  let hit = pictures.get(key);
-  if (!hit) {
-    if (pictures.size > 400) pictures.delete(pictures.keys().next().value!);
-    hit = make();
-    hit.catch(() => pictures.delete(key));
-    pictures.set(key, hit);
-  }
-  return hit;
-}

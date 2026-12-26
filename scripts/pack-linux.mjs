@@ -1,44 +1,50 @@
-// Makes release/utsavwish-linux.zip: the finished site with its Linux packages, for hosts that cannot build it.
-// Unpack it in the app's folder on the server. It holds no settings: those stay in the host's panel.
+// Fills hosting/ with the finished site for Linux hosts that cannot install or build anything: pull and restart is enough.
+// Run before every push that changes the site: npm run pack:linux. It holds no settings. Uploaded photos (hosting/uploads) are never touched.
+import { build } from 'esbuild';
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
 const root = path.join(import.meta.dirname, '..');
-const read = (f) => JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
 const run = (cmd, cwd) => execSync(cmd, { cwd, stdio: 'inherit' });
 if (!process.argv.includes('--no-build')) run('npm run build', root);
-
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'utsavwish-linux-'));
-for (const d of ['apps/server/dist', 'apps/web/dist']) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true, filter: (f) => !f.endsWith('.map') });
 
-// The same package versions as in development, without the tools for building and testing.
-const lock = read('package-lock.json').packages;
-const names = ['apps/server', 'apps/web', 'packages/calendar', 'packages/content', 'packages/shared', 'packages/templates'].flatMap((d) => Object.keys(read(`${d}/package.json`).dependencies ?? {}));
-const dependencies = Object.fromEntries([...new Set(names)].filter((n) => !n.startsWith('@sendwish/')).sort().map((n) => [n, lock[`node_modules/${n}`].version]));
-const { name, version, engines, overrides } = read('package.json');
-// One worker thread instead of four: small hosting plans limit the number of threads.
-const start = 'node --v8-pool-size=1 apps/server/dist/index.js';
-fs.writeFileSync(path.join(out, 'package.json'), JSON.stringify({ name, version, private: true, type: 'module', engines, scripts: { start }, dependencies, overrides }, null, 2) + '\n');
-fs.writeFileSync(path.join(out, 'apps/web/package.json'), '{ "type": "module" }\n');
-run('npm install --os=linux --cpu=x64 --libc=glibc --ignore-scripts --no-bin-links --no-audit --no-fund', out);
+// Libraries go into the bundles, except those that bring their own binary files.
+const outside = ['@resvg/resvg-js', 'harfbuzzjs', 'sharp', 'wawoff2'];
+const common = {
+  bundle: true, platform: 'node', target: 'node22', format: 'esm', minifySyntax: true, legalComments: 'none', logLevel: 'warning', external: [...outside, 'vite', 'pg-native'],
+  define: { 'process.env.NODE_ENV': '"production"' },
+  banner: { js: "import { createRequire as __createRequire } from 'node:module'; import { fileURLToPath as __fileURLToPath } from 'node:url'; const require = __createRequire(import.meta.url); const __filename = __fileURLToPath(import.meta.url); const __dirname = __fileURLToPath(new URL('.', import.meta.url));" },
+};
+await build({ ...common, entryPoints: [path.join(root, 'apps/server/dist/index.js')], outfile: path.join(out, 'apps/server/dist/index.js') });
+await build({ ...common, entryPoints: [path.join(root, 'apps/web/dist/server/entry-server.js')], outdir: path.join(out, 'apps/web/dist/server'), splitting: true, chunkNames: 'chunks/[name]-[hash]' });
+fs.cpSync(path.join(root, 'apps/web/dist/client'), path.join(out, 'apps/web/dist/client'), { recursive: true });
 
-// Of the fonts, the server reads only the upright woff2 files. Browsers get theirs from apps/web/dist.
-const fonts = path.join(out, 'node_modules/@fontsource');
-for (const font of fs.readdirSync(fonts)) {
-  const files = path.join(fonts, font, 'files');
-  for (const f of fs.readdirSync(files)) if (!/-(400|500|600)-normal\.woff2$/.test(f)) fs.rmSync(path.join(files, f));
+// The remaining packages, in the versions used in development.
+const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8')).packages;
+const dependencies = Object.fromEntries(outside.map((n) => [n, lock[`node_modules/${n}`].version]));
+fs.writeFileSync(path.join(out, 'package.json'), `${JSON.stringify({ name: 'utsavwish-hosting', private: true, type: 'module', dependencies }, null, 2)}\n`);
+run('npm install --os=linux --cpu=x64 --libc=glibc --ignore-scripts --no-bin-links --no-audit --no-fund --no-package-lock', out);
+
+// Browsers get their fonts from apps/web/dist. The server reads only the files named in fonts.ts, for pictures.
+const source = fs.readFileSync(path.join(root, 'apps/server/src/lib/fonts.ts'), 'utf8');
+const fonts = [...[...source.matchAll(/'([\w-]+)\/files\/([\w-]+)'/g)].map(([, id, file]) => [id, file]), ...[...source.matchAll(/noto\('([\w-]+)', '([\w-]+)'\)/g)].map(([, id, script]) => [id, `${id}-${script}-500-normal`])];
+for (const [id, file] of fonts) for (const f of ['package.json', 'LICENSE', `files/${file}.woff2`]) fs.cpSync(path.join(root, 'node_modules/@fontsource', id, f), path.join(out, 'node_modules/@fontsource', id, f));
+
+const list = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name))) : []);
+const files = list(out).filter((f) => !/\.(d\.[cm]?ts|map)$|node_modules[\\/]\.package-lock\.json$/.test(f));
+const native = files.filter((f) => /\.(node|dll|dylib|exe)$|\.so(\.|$)/.test(f));
+if (native.length < 3 || native.some((f) => /win32|darwin|\.(dll|exe|dylib)$/.test(f))) throw new Error(`Wrong files for Linux: ${native.join(', ')}`);
+if (files.some((f) => /^\.env/.test(path.basename(f)))) throw new Error('A settings file got into the package');
+
+// Take over what changed, and remove finished files of the last version that are no longer part of it.
+const target = path.join(root, 'hosting');
+const now = new Set(files);
+for (const part of ['apps', 'node_modules']) for (const f of list(path.join(target, part))) if (!now.has(path.join(part, f))) fs.unlinkSync(path.join(target, part, f));
+for (const f of files) {
+  fs.mkdirSync(path.dirname(path.join(target, f)), { recursive: true });
+  fs.copyFileSync(path.join(out, f), path.join(target, f));
 }
-
-const native = fs.readdirSync(out, { recursive: true }).map(String).filter((f) => /\.(node|dll|dylib|exe)$|\.so(\.|$)/.test(f));
-if (native.some((f) => /win32|darwin|\.(dll|exe|dylib)$/.test(f))) throw new Error(`Files for another system: ${native.join(', ')}`);
-if (fs.readdirSync(out, { recursive: true }).some((f) => /^\.env/.test(path.basename(String(f))))) throw new Error('A settings file got into the package');
-console.log(`Linux files: ${native.map((f) => path.basename(f)).join(', ')}`);
-
-const zip = path.join(root, 'release/utsavwish-linux.zip');
-fs.mkdirSync(path.dirname(zip), { recursive: true });
-const tar = process.platform === 'win32' ? `"${process.env.SystemRoot}\\System32\\tar.exe" -a -cf` : 'zip -qr';
-run(`${tar} "${zip}" apps node_modules package.json package-lock.json`, out);
-console.log(`Ready: ${zip} (${Math.round(fs.statSync(zip).size / 1048576)} MB)`);
-console.log(`Unpacked copy: ${out}`);
+console.log(`Ready: hosting/ with ${files.length} files, ${Math.round(files.reduce((n, f) => n + fs.statSync(path.join(target, f)).size, 0) / 1048576)} MB. Linux files: ${native.map((f) => path.basename(f)).join(', ')}`);

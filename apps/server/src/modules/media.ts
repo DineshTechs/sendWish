@@ -2,6 +2,7 @@ import multer from 'multer';
 import sharp, { type OutputInfo } from 'sharp';
 import { db } from '../lib/db';
 import { HttpError } from '../lib/http';
+import { inTurn } from '../lib/pictures';
 import { newToken } from '../lib/security';
 import { storage } from '../lib/storage';
 
@@ -17,7 +18,7 @@ export async function saveImage(file: Express.Multer.File | undefined, kind: 'ph
     const image = sharp(file.buffer, { limitInputPixels: 50_000_000, failOn: 'error' });
     const { format } = await image.metadata();
     if (!['jpeg', 'png', 'webp', 'heif'].includes(format ?? '')) throw new Error('format');
-    out = await image.rotate().resize(side, side, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
+    out = await inTurn(() => image.rotate().resize(side, side, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true }));
   } catch {
     throw new HttpError(400, 'Use a JPEG, PNG, WebP or AVIF picture', 'invalid', { file: 'This file could not be read as a picture' });
   }

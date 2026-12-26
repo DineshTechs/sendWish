@@ -96,16 +96,16 @@ Use the "Session pooler" address (port 5432, not 6543) and end it with `?uselibp
 
 On a Node.js hosting plan, check that it offers Node.js 22.22 or newer, that the app keeps running when nobody visits (reminders depend on it), and whether `uploads/` survives a deploy.
 
-### On a small hosting plan that cannot build
+### On a small hosting plan that cannot build (MilesWeb)
 
-Shared Node.js plans often limit threads, and the build then stops with "pthread_create: Resource temporarily unavailable". Do the heavy work on your own computer instead:
+Shared Node.js plans often limit threads and memory, and installing or building then stops with "pthread_create: Resource temporarily unavailable". The folder `hosting/` in the repository therefore holds the finished site with its packages for Linux (x64, glibc). Nothing is installed or built on the server.
 
-1. Fill in `.env.production` and run `npm run db:production`. It creates the tables, the launch content and the administrator. It only adds, and is safe to repeat.
-2. Run `npm run pack:linux`. It makes `release/utsavwish-linux.zip`: the built site with its packages for Linux (x64, glibc), and no settings.
-3. Unpack the zip in the app's folder on the server and replace existing files. Do not run `npm install` or a build there.
-4. Enter the settings in the panel, with `UV_THREADPOOL_SIZE=2` added, and start with `node --v8-pool-size=1 apps/server/dist/index.js`. Starting through `npm start` works too, but keeps a second Node.js process running.
-
-Repeat the steps for every new version. On Supabase, also turn off the Data API in the project settings: the site does not use it, and it can offer the tables on the web.
+- Update the server: `git pull`, then restart the app.
+- Start command, from the repository folder: `node --v8-pool-size=1 --max-semi-space-size=4 --max-old-space-size=320 hosting/apps/server/dist/index.js`. `npm start` works too, but keeps a second Node.js process running and uses more memory.
+- Settings: in the panel, with `UV_THREADPOOL_SIZE=2` added.
+- Photos are stored in `hosting/uploads`, which git ignores, so a pull keeps them. Do not run `git clean -x`.
+- **After every change to the site, run `npm run pack:linux` and commit `hosting/` together with the change.** Otherwise the server keeps the old version.
+- Database: fill in `.env.production` on your own computer and run `npm run db:production`, before the pull, whenever an update changes the tables or adds content. It only adds, and is safe to repeat. On Supabase, turn off the Data API in the project settings: the site does not use it, and it can offer the tables on the web.
 
 ## 4. CDN
 

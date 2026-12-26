@@ -9,6 +9,7 @@ import { config } from '../lib/config';
 import { day, db } from '../lib/db';
 import { HttpError, notFound, pageOf, parse, str } from '../lib/http';
 import { log } from '../lib/log';
+import { inTurn } from '../lib/pictures';
 import { dailyHash, hashPassword, limit, monthlyHash, verifyPassword } from '../lib/security';
 import { endSession, googleFinish, googleStart, requireUser, sendVerification, signIn, signUp, startSession, verifyEmail } from './accounts';
 import { admin } from './admin.routes';
@@ -186,11 +187,11 @@ const imageLimit = limit(60, 10);
 const fileName = (title: string) => `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'greeting'}`;
 api.get('/greetings/:token/card.png', imageLimit, async (req, res) => {
   const g = toView(await findOpen(token(req)));
-  res.set('cache-control', 'private, no-store').attachment(`${fileName(g.title)}.png`).send(await renderGreeting(g, 'card'));
+  res.set('cache-control', 'private, no-store').attachment(`${fileName(g.title)}.png`).send(await inTurn(() => renderGreeting(g, 'card')));
 });
 api.get('/greetings/:token/card.pdf', imageLimit, async (req, res) => {
   const g = toView(await findOpen(token(req)));
-  res.set('cache-control', 'private, no-store').attachment(`${fileName(g.title)}.pdf`).send(await toPdf(await renderGreeting(g, 'card'), g.title));
+  res.set('cache-control', 'private, no-store').attachment(`${fileName(g.title)}.pdf`).send(await inTurn(async () => toPdf(await renderGreeting(g, 'card'), g.title)));
 });
 api.get('/greetings/:token/qr.svg', imageLimit, async (req, res) => {
   const g = await findOpen(token(req));

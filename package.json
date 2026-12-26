@@ -20,7 +20,7 @@
     "db:production": "node --env-file=.env.production scripts/db-production.mjs",
     "pack:linux": "node scripts/pack-linux.mjs",
     "build": "npm run db:generate && npm run build -w @sendwish/web && npm run build -w @sendwish/server",
-    "start": "node apps/server/dist/index.js",
+    "start": "node scripts/start.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "test": "vitest run",
