@@ -10,4 +10,10 @@ export async function cached<T>(key: string, seconds: number, load: () => Promis
   store.set(key, { value, expires: Date.now() + seconds * 1000 });
   return value;
 }
-export const clearCache = () => store.clear();
+let cleared = 0;
+export const clearCache = () => {
+  store.clear();
+  cleared++;
+};
+/** Changes whenever the cache is cleared, so other stores can tell that their copies are old. */
+export const generation = () => cleared;

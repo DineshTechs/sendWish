@@ -1,12 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { promisify } from 'node:util';
+import { brotliDecompress } from 'node:zlib';
 import express, { type Express, type Request as Req } from 'express';
 import { config, INTERNAL_KEY, isProd, ROOT } from './lib/config';
 import { log } from './lib/log';
+import { cookiesFor, lookOf, pageKey, readyPage } from './lib/pages';
 import { getLanguages } from './modules/site';
 import { splitLang, withLang } from '@sendwish/shared';
 
 const WEB = path.join(ROOT, 'apps/web');
+const decompress = promisify(brotliDecompress);
 interface Rendered { status: number; redirect?: string; html: string; head: string; state: string; attributes: string }
 type Render = (request: Request, onError: (e: unknown) => void) => Promise<Rendered>;
 
@@ -28,7 +32,7 @@ export function languageFor(req: Pick<Req, 'get' | 'cookies'>, enabled: string[]
   return wanted.filter((w) => w.q > 0 && enabled.includes(w.code)).sort((a, b) => b.q - a.q || a.i - b.i)[0]?.code ?? 'en';
 }
 
-const toWeb = (req: Req) => new Request(new URL(req.originalUrl.replace(/^\/{2,}/, '/'), config.PUBLIC_URL), { headers: { cookie: req.get('cookie') ?? '' } });
+const toWeb = (req: Req) => new Request(new URL(req.originalUrl.replace(/^\/{2,}/, '/'), config.PUBLIC_URL), { headers: { cookie: cookiesFor(lookOf(req.cookies)) } });
 
 /** Adds the server-rendered pages. In development Vite compiles them on the fly. */
 export async function addPages(app: Express) {
@@ -67,14 +71,27 @@ export async function addPages(app: Express) {
         const best = languageFor(req, (await getLanguages()).map((l) => l.code));
         if (best !== 'en') return void res.set('cache-control', 'private, no-store').redirect(302, withLang(plain, best) + req.originalUrl.slice(req.path.length));
       }
+      // Functions as replacements, so "$" in a message is not treated as a pattern.
+      const fill = (template: string, r: Rendered) => template.replace('<html lang="en">', () => `<html ${r.attributes}>`).replace('<!--head-->', () => r.head).replace('<!--app-->', () => r.html).replace('<!--state-->', () => r.state);
       const { template, render } = await page(req.originalUrl);
-      const r = await render(toWeb(req), report);
+      const key = isProd ? pageKey(req.originalUrl, lookOf(req.cookies)) : null;
+      let made: Rendered | undefined;
+      if (key) {
+        const body = await readyPage(key, async () => {
+          made = await render(toWeb(req), report);
+          return made.status === 200 && !made.redirect ? fill(template, made) : null;
+        });
+        if (body) {
+          res.set('cache-control', 'private, no-cache').vary('Accept-Encoding').type('html');
+          if (req.acceptsEncodings('br')) return void res.set('content-encoding', 'br').send(body);
+          return void res.send(await decompress(body));
+        }
+      }
+      const r = made ?? (await render(toWeb(req), report));
       if (r.redirect) return void res.redirect(r.status, r.redirect);
       const greeting = /^(\/[a-z]{2})?\/(g|manage)\//.test(req.path);
       if (greeting) res.set('referrer-policy', 'origin');
-      // Functions as replacements, so "$" in a message is not treated as a pattern.
-      const html = template.replace('<html lang="en">', () => `<html ${r.attributes}>`).replace('<!--head-->', () => r.head).replace('<!--app-->', () => r.html).replace('<!--state-->', () => r.state);
-      res.status(r.status).set('cache-control', greeting ? 'private, no-store' : 'private, no-cache').type('html').send(html);
+      res.status(r.status).set('cache-control', greeting ? 'private, no-store' : 'private, no-cache').type('html').send(fill(template, r));
     } catch (e) {
       report(e);
       res.status(500).type('html').send('<!doctype html><meta charset="utf-8"><title>Something went wrong</title><meta name="viewport" content="width=device-width"><body style="font:1.1rem system-ui;padding:3rem;max-width:40rem;margin:auto"><h1>Something went wrong</h1><p>Please try again in a moment.</p>');

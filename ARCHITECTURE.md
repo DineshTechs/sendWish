@@ -79,3 +79,7 @@ Validated input on every route, parameterised queries through Prisma, scrypt pas
 ## Versions
 
 Prisma is pinned to 7.x: version 8 of the CLI has no matching `@prisma/client` release. TypeScript is pinned to 6.x because the lint tooling does not support 7 yet.
+
+## Ready copies of public pages
+
+`apps/server/src/lib/pages.ts` keeps finished public pages in memory, compressed, up to 20 MB. A copy serves everyone for a minute. After that visitors still get it at once while a new one is made in the background, for at most ten minutes. The key is the address, the chosen colours and the chosen place, and these are the only two cookies a page is ever made with. Greetings, accounts, search, the admin area and any address with a question mark are made for each visit. Every admin change throws all copies away (`clearCache`). Changes made straight in the database, such as `npm run db:production`, show after a few minutes or a restart.

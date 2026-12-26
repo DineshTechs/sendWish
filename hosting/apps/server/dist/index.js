@@ -8344,10 +8344,10 @@ var require_binaryParsers = __commonJS({
       bits < firstBits && (mask = 255 << 8 - bits & 255, firstBits = bits), offset && (mask = mask >> offset % 8);
       var result = 0;
       offset % 8 + bits >= 8 && (result = callback2(0, inv(data[offsetBytes]) & mask, firstBits));
-      for (var bytes2 = bits + offset >> 3, i5 = offsetBytes + 1; i5 < bytes2; i5++)
+      for (var bytes3 = bits + offset >> 3, i5 = offsetBytes + 1; i5 < bytes3; i5++)
         result = callback2(result, inv(data[i5]), 8);
       var lastBits = (bits + offset) % 8;
-      return lastBits > 0 && (result = callback2(result, inv(data[bytes2]) >> 8 - lastBits, lastBits)), result;
+      return lastBits > 0 && (result = callback2(result, inv(data[bytes3]) >> 8 - lastBits, lastBits)), result;
     }, parseFloatFromBits = function(data, precisionBits, exponentBits) {
       var bias = Math.pow(2, exponentBits - 1) - 1, sign5 = parseBits(data, 1), exponent = parseBits(data, exponentBits, 1);
       if (exponent === 0)
@@ -9749,9 +9749,9 @@ var require_parser = __commonJS({
         } else
           this.buffer = buffer, this.bufferOffset = 0, this.bufferLength = buffer.byteLength;
       }
-      handlePacket(offset, code, length, bytes2) {
+      handlePacket(offset, code, length, bytes3) {
         let { reader } = this;
-        reader.setBuffer(offset, bytes2);
+        reader.setBuffer(offset, bytes3);
         let message;
         switch (code) {
           case 50:
@@ -10786,7 +10786,7 @@ var require_pg_pool = __commonJS({
     function throwOnDoubleRelease() {
       throw new Error("Release called on client which has already been released to the pool.");
     }
-    function promisify2(Promise2, callback2) {
+    function promisify4(Promise2, callback2) {
       if (callback2)
         return { callback: callback2, result: void 0 };
       let rej, res, cb = function(err, client) {
@@ -10870,7 +10870,7 @@ var require_pg_pool = __commonJS({
           let err = new Error("Cannot use a pool after calling end on the pool");
           return cb ? cb(err) : this.Promise.reject(err);
         }
-        let response = promisify2(this.Promise, cb), result = response.result;
+        let response = promisify4(this.Promise, cb), result = response.result;
         if (this._isFull() || this._idle.length) {
           if (this._idle.length && process.nextTick(() => this._pulseQueue()), !this.options.connectionTimeoutMillis)
             return this._pendingQueue.push(new PendingItem(response.callback)), result;
@@ -10955,13 +10955,13 @@ var require_pg_pool = __commonJS({
       }
       query(text2, values, cb) {
         if (typeof text2 == "function") {
-          let response2 = promisify2(this.Promise, text2);
+          let response2 = promisify4(this.Promise, text2);
           return setImmediate(function() {
             return response2.callback(new Error("Passing a function as the first parameter to pool.query is not supported"));
           }), response2.result;
         }
         typeof values == "function" && (cb = values, values = void 0);
-        let response = promisify2(this.Promise, cb);
+        let response = promisify4(this.Promise, cb);
         return cb = response.callback, this.connect((err, client) => {
           if (err)
             return cb(err);
@@ -10985,7 +10985,7 @@ var require_pg_pool = __commonJS({
           return cb ? cb(err) : this.Promise.reject(err);
         }
         this.ending = !0;
-        let promised = promisify2(this.Promise, cb);
+        let promised = promisify4(this.Promise, cb);
         return this._endCallback = promised.callback, this._pulseQueue(), promised.result;
       }
       get waitingCount() {
@@ -11846,7 +11846,7 @@ var require_safe_buffer = __commonJS({
 var require_bytes = __commonJS({
   "node_modules/bytes/index.js"(exports, module) {
     "use strict";
-    module.exports = bytes2;
+    module.exports = bytes3;
     module.exports.format = format2;
     module.exports.parse = parse7;
     var formatThousandsRegExp = /\B(?=(\d{3})+(?!\d))/g, formatDecimalsRegExp = /(?:\.0*|(\.[^0]+)0+)$/, map5 = {
@@ -11857,7 +11857,7 @@ var require_bytes = __commonJS({
       tb: Math.pow(1024, 4),
       pb: Math.pow(1024, 5)
     }, parseRegExp = /^((-|\+)?(\d+(?:\.\d+)?)) *(kb|mb|gb|tb|pb)$/i;
-    function bytes2(value, options) {
+    function bytes3(value, options) {
       return typeof value == "string" ? parse7(value) : typeof value == "number" ? format2(value, options) : null;
     }
     function format2(value, options) {
@@ -21723,7 +21723,7 @@ var require_vary = __commonJS({
 var require_compression = __commonJS({
   "node_modules/compression/index.js"(exports, module) {
     "use strict";
-    var Negotiator = require_negotiator(), Buffer4 = require_safe_buffer().Buffer, bytes2 = require_bytes(), compressible = require_compressible(), debug5 = require_src()("compression"), destroy = require_destroy(), onHeaders = require_on_headers(), vary = require_vary(), zlib3 = __require("zlib");
+    var Negotiator = require_negotiator(), Buffer4 = require_safe_buffer().Buffer, bytes3 = require_bytes(), compressible = require_compressible(), debug5 = require_src()("compression"), destroy = require_destroy(), onHeaders = require_on_headers(), vary = require_vary(), zlib3 = __require("zlib");
     module.exports = compression2;
     module.exports.filter = shouldCompress;
     var hasBrotliSupport = "createBrotliCompress" in zlib3, cacheControlNoTransformRegExp = /(?:^|,)\s*?no-transform\s*?(?:,|$)/i, SUPPORTED_ENCODING = hasBrotliSupport ? ["br", "gzip", "deflate", "identity"] : ["gzip", "deflate", "identity"], PREFERRED_ENCODING = hasBrotliSupport ? ["br", "gzip"] : ["gzip"], encodingSupported = ["gzip", "deflate", "identity", "br"];
@@ -21734,7 +21734,7 @@ var require_compression = __commonJS({
         var brotliParams = {};
         brotliParams[zlib3.constants.BROTLI_PARAM_QUALITY] = 4, optsBrotli.params = Object.assign(brotliParams, optsBrotli.params);
       }
-      var filter = opts.filter || shouldCompress, threshold = bytes2.parse(opts.threshold), enforceEncoding = opts.enforceEncoding || "identity";
+      var filter = opts.filter || shouldCompress, threshold = bytes3.parse(opts.threshold), enforceEncoding = opts.enforceEncoding || "identity";
       return threshold == null && (threshold = 1024), function(req, res, next) {
         var ended = !1, length, listeners = [], stream, closed = !1, _end = res.end, _on = res.on, _write = res.write;
         res.flush = function() {
@@ -24238,13 +24238,13 @@ var require_dbcs_codec = __commonJS({
     DBCSCodec.prototype.encoder = DBCSEncoder;
     DBCSCodec.prototype.decoder = DBCSDecoder;
     DBCSCodec.prototype._getDecodeTrieNode = function(addr) {
-      for (var bytes2 = []; addr > 0; addr >>>= 8)
-        bytes2.push(addr & 255);
-      bytes2.length == 0 && bytes2.push(0);
-      for (var node2 = this.decodeTables[0], i6 = bytes2.length - 1; i6 > 0; i6--) {
-        var val = node2[bytes2[i6]];
+      for (var bytes3 = []; addr > 0; addr >>>= 8)
+        bytes3.push(addr & 255);
+      bytes3.length == 0 && bytes3.push(0);
+      for (var node2 = this.decodeTables[0], i6 = bytes3.length - 1; i6 > 0; i6--) {
+        var val = node2[bytes3[i6]];
         if (val == UNASSIGNED)
-          node2[bytes2[i6]] = NODE_START - this.decodeTables.length, this.decodeTables.push(node2 = UNASSIGNED_NODE.slice(0));
+          node2[bytes3[i6]] = NODE_START - this.decodeTables.length, this.decodeTables.push(node2 = UNASSIGNED_NODE.slice(0));
         else if (val <= NODE_START)
           node2 = this.decodeTables[NODE_START - val];
         else
@@ -26132,7 +26132,7 @@ var require_unpipe = __commonJS({
 var require_raw_body = __commonJS({
   "node_modules/raw-body/index.js"(exports, module) {
     "use strict";
-    var asyncHooks = tryRequireAsyncHooks(), bytes2 = require_bytes(), createError = require_http_errors(), iconv = require_lib3(), unpipe = require_unpipe();
+    var asyncHooks = tryRequireAsyncHooks(), bytes3 = require_bytes(), createError = require_http_errors(), iconv = require_lib3(), unpipe = require_unpipe();
     module.exports = getRawBody;
     var ICONV_ENCODING_MESSAGE_REGEXP = /^Encoding not recognized: /;
     function getDecoder(encoding) {
@@ -26158,7 +26158,7 @@ var require_raw_body = __commonJS({
         throw new TypeError("argument callback must be a function");
       if (!done && !global.Promise)
         throw new TypeError("argument callback is required");
-      var encoding = opts.encoding !== !0 ? opts.encoding : "utf-8", limit3 = bytes2.parse(opts.limit), length = opts.length != null && !isNaN(opts.length) ? parseInt(opts.length, 10) : null;
+      var encoding = opts.encoding !== !0 ? opts.encoding : "utf-8", limit3 = bytes3.parse(opts.limit), length = opts.length != null && !isNaN(opts.length) ? parseInt(opts.length, 10) : null;
       return done ? readStream(stream, encoding, length, limit3, wrap3(done)) : new Promise(function(resolve2, reject) {
         readStream(stream, encoding, length, limit3, function(err, buf) {
           if (err) return reject(err);
@@ -26808,7 +26808,7 @@ var require_read = __commonJS({
 var require_utils3 = __commonJS({
   "node_modules/body-parser/lib/utils.js"(exports, module) {
     "use strict";
-    var bytes2 = require_bytes(), typeis = require_type_is();
+    var bytes3 = require_bytes(), typeis = require_type_is();
     module.exports = {
       normalizeOptions,
       passthrough
@@ -26821,7 +26821,7 @@ var require_utils3 = __commonJS({
     function normalizeOptions(options, defaultType) {
       if (!defaultType)
         throw new TypeError("defaultType must be provided");
-      let inflate = options?.inflate !== !1, limit3 = typeof options?.limit > "u" || options?.limit === null ? 102400 : bytes2.parse(options.limit), type = options?.type || defaultType, verify = options?.verify || !1, defaultCharset = options?.defaultCharset || "utf-8";
+      let inflate = options?.inflate !== !1, limit3 = typeof options?.limit > "u" || options?.limit === null ? 102400 : bytes3.parse(options.limit), type = options?.type || defaultType, verify = options?.verify || !1, defaultCharset = options?.defaultCharset || "utf-8";
       if (limit3 === null)
         throw new TypeError(`option limit "${String(options.limit)}" is invalid`);
       if (verify !== !1 && typeof verify != "function")
@@ -30733,10 +30733,10 @@ var require_ipaddr = __commonJS({
             match[0].length > bestMatchLength && (bestMatchIndex = match.index, bestMatchLength = match[0].length);
           return bestMatchLength < 0 ? string4 : string4.substring(0, bestMatchIndex) + "::" + string4.substring(bestMatchIndex + bestMatchLength);
         }, IPv6.prototype.toByteArray = function() {
-          var bytes2, k6, len, part, ref;
-          for (bytes2 = [], ref = this.parts, k6 = 0, len = ref.length; k6 < len; k6++)
-            part = ref[k6], bytes2.push(part >> 8), bytes2.push(part & 255);
-          return bytes2;
+          var bytes3, k6, len, part, ref;
+          for (bytes3 = [], ref = this.parts, k6 = 0, len = ref.length; k6 < len; k6++)
+            part = ref[k6], bytes3.push(part >> 8), bytes3.push(part & 255);
+          return bytes3;
         }, IPv6.prototype.toNormalizedString = function() {
           var addr, part, suffix;
           return addr = (function() {
@@ -30938,12 +30938,12 @@ var require_ipaddr = __commonJS({
             throw e5 = error110, new Error("ipaddr: the address has neither IPv6 nor IPv4 CIDR format");
           }
         }
-      }, ipaddr.fromByteArray = function(bytes2) {
+      }, ipaddr.fromByteArray = function(bytes3) {
         var length;
-        if (length = bytes2.length, length === 4)
-          return new ipaddr.IPv4(bytes2);
+        if (length = bytes3.length, length === 4)
+          return new ipaddr.IPv4(bytes3);
         if (length === 16)
-          return new ipaddr.IPv6(bytes2);
+          return new ipaddr.IPv6(bytes3);
         throw new Error("ipaddr: the binary input is neither an IPv6 nor IPv4 address");
       }, ipaddr.process = function(string4) {
         var addr;
@@ -34275,8 +34275,8 @@ var require_send = __commonJS({
         }
       }
       if (len = Math.max(0, len - offset), options.end !== void 0) {
-        var bytes2 = options.end - offset + 1;
-        len > bytes2 && (len = bytes2);
+        var bytes3 = options.end - offset + 1;
+        len > bytes3 && (len = bytes3);
       }
       if (this._acceptRanges && BYTES_RANGE_REGEXP.test(ranges)) {
         if (ranges = parseRange(len, ranges, {
@@ -38498,11 +38498,11 @@ var require_common7 = __commonJS({
         throw new address_error_1.AddressError("Invalid subnet mask.");
       return firstZero;
     }
-    function assertByteArray(bytes2, byteCount, family, minimum) {
-      if (bytes2.length !== byteCount)
+    function assertByteArray(bytes3, byteCount, family, minimum) {
+      if (bytes3.length !== byteCount)
         throw new address_error_1.AddressError(`${family} addresses require exactly ${byteCount} bytes`);
-      for (let i5 = 0; i5 < bytes2.length; i5++)
-        if (!Number.isInteger(bytes2[i5]) || bytes2[i5] < minimum || bytes2[i5] > 255)
+      for (let i5 = 0; i5 < bytes3.length; i5++)
+        if (!Number.isInteger(bytes3[i5]) || bytes3[i5] < minimum || bytes3[i5] > 255)
           throw new address_error_1.AddressError(`All bytes must be integers between ${minimum} and 255`);
     }
     function numberToPaddedHex(number4) {
@@ -38586,16 +38586,16 @@ var require_ipv4 = __commonJS({
     };
     Object.defineProperty(exports, "__esModule", { value: !0 });
     exports.Address4 = void 0;
-    var common = __importStar2(require_common7()), constants = __importStar2(require_constants2()), address_error_1 = require_address_error(), isCorrect4 = common.isCorrect(constants.BITS), Address4 = class _Address4 {
+    var common = __importStar2(require_common7()), constants2 = __importStar2(require_constants2()), address_error_1 = require_address_error(), isCorrect4 = common.isCorrect(constants2.BITS), Address4 = class _Address4 {
       constructor(address) {
-        this.addressMinusSuffix = "", this.groups = constants.GROUPS, this.parsedAddress = [], this.parsedSubnet = "", this.subnet = "/32", this.subnetMask = 32, this.v4 = !0, this.isCorrect = isCorrect4, this.isInSubnet = common.isInSubnet, this.isHostInSubnet = common.isHostInSubnet, this.address = address;
-        let subnet = constants.RE_SUBNET_STRING.exec(address);
+        this.addressMinusSuffix = "", this.groups = constants2.GROUPS, this.parsedAddress = [], this.parsedSubnet = "", this.subnet = "/32", this.subnetMask = 32, this.v4 = !0, this.isCorrect = isCorrect4, this.isInSubnet = common.isInSubnet, this.isHostInSubnet = common.isHostInSubnet, this.address = address;
+        let subnet = constants2.RE_SUBNET_STRING.exec(address);
         if (subnet) {
-          if (this.parsedSubnet = subnet[0].replace("/", ""), this.subnetMask = parseInt(this.parsedSubnet, 10), this.subnet = `/${this.subnetMask}`, this.subnetMask < 0 || this.subnetMask > constants.BITS)
+          if (this.parsedSubnet = subnet[0].replace("/", ""), this.subnetMask = parseInt(this.parsedSubnet, 10), this.subnet = `/${this.subnetMask}`, this.subnetMask < 0 || this.subnetMask > constants2.BITS)
             throw new address_error_1.AddressError("Invalid subnet mask.");
-          address = address.replace(constants.RE_SUBNET_STRING, "");
+          address = address.replace(constants2.RE_SUBNET_STRING, "");
         }
-        let longest = constants.GROUPS * 4 - 1;
+        let longest = constants2.GROUPS * 4 - 1;
         if (address.length > longest)
           throw new address_error_1.AddressError(`IPv4 addresses are at most ${longest} characters.`);
         this.addressMinusSuffix = address, this.parsedAddress = this.parse(address);
@@ -38624,7 +38624,7 @@ var require_ipv4 = __commonJS({
         let groups = address.split(".");
         if (groups.some((group4) => /^0\d/.test(group4)))
           throw new address_error_1.AddressError("IPv4 addresses can't have leading zeroes.");
-        if (!address.match(constants.RE_ADDRESS))
+        if (!address.match(constants2.RE_ADDRESS))
           throw new address_error_1.AddressError("Invalid IPv4 address.");
         return groups;
       }
@@ -38646,7 +38646,7 @@ var require_ipv4 = __commonJS({
        * address.subnetMask; // 24
        */
       static fromAddressAndMask(address, mask) {
-        let bits = common.prefixLengthFromMask(new _Address4(mask).bigInt(), constants.BITS);
+        let bits = common.prefixLengthFromMask(new _Address4(mask).bigInt(), constants2.BITS);
         return new _Address4(`${address}/${bits}`);
       }
       /**
@@ -38659,7 +38659,7 @@ var require_ipv4 = __commonJS({
        * address.subnetMask; // 24
        */
       static fromAddressAndWildcardMask(address, wildcardMask) {
-        let wildcard = new _Address4(wildcardMask).bigInt(), allOnes = (BigInt(1) << BigInt(constants.BITS)) - BigInt(1), mask = wildcard ^ allOnes, bits = common.prefixLengthFromMask(mask, constants.BITS);
+        let wildcard = new _Address4(wildcardMask).bigInt(), allOnes = (BigInt(1) << BigInt(constants2.BITS)) - BigInt(1), mask = wildcard ^ allOnes, bits = common.prefixLengthFromMask(mask, constants2.BITS);
         return new _Address4(`${address}/${bits}`);
       }
       /**
@@ -38677,7 +38677,7 @@ var require_ipv4 = __commonJS({
        */
       static fromWildcard(input2) {
         let groups = input2.split(".");
-        if (groups.length !== constants.GROUPS)
+        if (groups.length !== constants2.GROUPS)
           throw new address_error_1.AddressError("Wildcard pattern must have 4 octets");
         let firstWildcard = -1;
         for (let i5 = 0; i5 < groups.length; i5++)
@@ -38685,7 +38685,7 @@ var require_ipv4 = __commonJS({
             firstWildcard === -1 && (firstWildcard = i5);
           else if (firstWildcard !== -1)
             throw new address_error_1.AddressError("Wildcard `*` must only appear in trailing octets (e.g. `192.168.0.*`)");
-        let trailing = firstWildcard === -1 ? 0 : groups.length - firstWildcard, replaced = groups.map((g6) => g6 === "*" ? "0" : g6), subnetBits = constants.BITS - trailing * 8;
+        let trailing = firstWildcard === -1 ? 0 : groups.length - firstWildcard, replaced = groups.map((g6) => g6 === "*" ? "0" : g6), subnetBits = constants2.BITS - trailing * 8;
         return new _Address4(`${replaced.join(".")}/${subnetBits}`);
       }
       /**
@@ -38728,7 +38728,7 @@ var require_ipv4 = __commonJS({
        * address.correctForm(); // '192.0.2.42'
        */
       static fromArpa(arpaFormAddress) {
-        let longest = constants.GROUPS * 4 - 1 + 3 + 14;
+        let longest = constants2.GROUPS * 4 - 1 + 3 + 14;
         if (arpaFormAddress.length > longest)
           throw new address_error_1.AddressError(`in-addr.arpa names are at most ${longest} characters.`);
         let address = arpaFormAddress.replace(/(\.in-addr\.arpa)?\.?$/i, "").split(".").reverse().join(".");
@@ -38756,7 +38756,7 @@ var require_ipv4 = __commonJS({
        */
       toGroup6() {
         let output2 = [], i5;
-        for (i5 = 0; i5 < constants.GROUPS; i5 += 2)
+        for (i5 = 0; i5 < constants2.GROUPS; i5 += 2)
           output2.push(`${common.stringToPaddedHex(this.parsedAddress[i5])}${common.stringToPaddedHex(this.parsedAddress[i5 + 1])}`);
         return output2.join(":");
       }
@@ -38772,7 +38772,7 @@ var require_ipv4 = __commonJS({
        * @returns {bigint}
        */
       _startAddress() {
-        return BigInt(`0b${this.mask() + "0".repeat(constants.BITS - this.subnetMask)}`);
+        return BigInt(`0b${this.mask() + "0".repeat(constants2.BITS - this.subnetMask)}`);
       }
       /**
        * The first address in the range given by this address' subnet.
@@ -38802,7 +38802,7 @@ var require_ipv4 = __commonJS({
        * new Address4('10.0.0.0/24').offset(1).correctForm(); // '10.0.0.1'
        */
       offset(n4) {
-        return _Address4.fromBigInt(common.offsetBigInt(this.bigInt(), n4, constants.BITS, "IPv4")).withSubnetMask(this.subnetMask);
+        return _Address4.fromBigInt(common.offsetBigInt(this.bigInt(), n4, constants2.BITS, "IPv4")).withSubnetMask(this.subnetMask);
       }
       /**
        * Returns the network that follows this address's network: the address after
@@ -38813,7 +38813,7 @@ var require_ipv4 = __commonJS({
        * new Address4('10.0.0.0/24').nextNetwork().networkForm(); // '10.0.1.0/24'
        */
       nextNetwork() {
-        return _Address4.fromBigInt(common.offsetBigInt(this._endAddress(), 1, constants.BITS, "IPv4")).withSubnetMask(this.subnetMask);
+        return _Address4.fromBigInt(common.offsetBigInt(this._endAddress(), 1, constants2.BITS, "IPv4")).withSubnetMask(this.subnetMask);
       }
       withSubnetMask(subnetMask) {
         return new _Address4(`${this.correctForm()}/${subnetMask}`);
@@ -38823,7 +38823,7 @@ var require_ipv4 = __commonJS({
        * @returns {bigint}
        */
       _endAddress() {
-        return BigInt(`0b${this.mask() + "1".repeat(constants.BITS - this.subnetMask)}`);
+        return BigInt(`0b${this.mask() + "1".repeat(constants2.BITS - this.subnetMask)}`);
       }
       /**
        * The last address in the range given by this address' subnet
@@ -38848,7 +38848,7 @@ var require_ipv4 = __commonJS({
        * @returns {Address4}
        */
       subnetMaskAddress() {
-        return _Address4.fromBigInt(BigInt(`0b${"1".repeat(this.subnetMask)}${"0".repeat(constants.BITS - this.subnetMask)}`));
+        return _Address4.fromBigInt(BigInt(`0b${"1".repeat(this.subnetMask)}${"0".repeat(constants2.BITS - this.subnetMask)}`));
       }
       /**
        * The Cisco-style wildcard mask, e.g. `0.0.0.255` for a `/24`. This is
@@ -38857,7 +38857,7 @@ var require_ipv4 = __commonJS({
        * @returns {Address4}
        */
       wildcardMask() {
-        return _Address4.fromBigInt(BigInt(`0b${"0".repeat(this.subnetMask)}${"1".repeat(constants.BITS - this.subnetMask)}`));
+        return _Address4.fromBigInt(BigInt(`0b${"0".repeat(this.subnetMask)}${"1".repeat(constants2.BITS - this.subnetMask)}`));
       }
       /**
        * The network address in CIDR string form, e.g. `192.168.1.0/24` for
@@ -38889,8 +38889,8 @@ var require_ipv4 = __commonJS({
        * @param {Array<number>} bytes - an array of 4 bytes (0-255)
        * @returns {Address4}
        */
-      static fromByteArray(bytes2) {
-        return common.assertByteArray(bytes2, 4, "IPv4", 0), this.fromUnsignedByteArray(bytes2);
+      static fromByteArray(bytes3) {
+        return common.assertByteArray(bytes3, 4, "IPv4", 0), this.fromUnsignedByteArray(bytes3);
       }
       /**
        * Convert an unsigned byte array to an Address4 object. Throws
@@ -38902,10 +38902,10 @@ var require_ipv4 = __commonJS({
        * @param {Array<number>} bytes - an array of 4 unsigned bytes (0-255)
        * @returns {Address4}
        */
-      static fromUnsignedByteArray(bytes2) {
-        if (bytes2.length !== 4)
+      static fromUnsignedByteArray(bytes3) {
+        if (bytes3.length !== 4)
           throw new address_error_1.AddressError("IPv4 addresses require exactly 4 bytes");
-        let address = bytes2.join(".");
+        let address = bytes3.join(".");
         return new _Address4(address);
       }
       /**
@@ -39026,7 +39026,7 @@ var require_ipv4 = __commonJS({
        * @returns {string}
        */
       binaryZeroPad() {
-        return this._binaryZeroPad === void 0 && (this._binaryZeroPad = this.bigInt().toString(2).padStart(constants.BITS, "0")), this._binaryZeroPad;
+        return this._binaryZeroPad === void 0 && (this._binaryZeroPad = this.bigInt().toString(2).padStart(constants2.BITS, "0")), this._binaryZeroPad;
       }
       /**
        * Groups an IPv4 address for inclusion at the end of an IPv6 address.
@@ -39039,7 +39039,7 @@ var require_ipv4 = __commonJS({
        */
       groupForV6() {
         let segments = this.parsedAddress;
-        return this.correctForm().replace(constants.RE_ADDRESS, `<span class="hover-group group-v4 group-6">${segments.slice(0, 2).join(".")}</span>.<span class="hover-group group-v4 group-7">${segments.slice(2, 4).join(".")}</span>`);
+        return this.correctForm().replace(constants2.RE_ADDRESS, `<span class="hover-group group-v4 group-6">${segments.slice(0, 2).join(".")}</span>.<span class="hover-group group-v4 group-7">${segments.slice(2, 4).join(".")}</span>`);
       }
     };
     exports.Address4 = Address4;
@@ -39051,7 +39051,7 @@ var require_ipv4 = __commonJS({
       new Address4("192.0.2.0/24"),
       new Address4("198.51.100.0/24"),
       new Address4("203.0.113.0/24")
-    ], BENCHMARKING_V4 = new Address4("198.18.0.0/15"), RESERVED_V4 = new Address4("240.0.0.0/4"), SPECIAL_PURPOSE_V4 = constants.SPECIAL_PURPOSE.map(([cidr, , reachable]) => ({
+    ], BENCHMARKING_V4 = new Address4("198.18.0.0/15"), RESERVED_V4 = new Address4("240.0.0.0/4"), SPECIAL_PURPOSE_V4 = constants2.SPECIAL_PURPOSE.map(([cidr, , reachable]) => ({
       subnet: new Address4(cidr),
       reachable
     }));
@@ -39933,10 +39933,10 @@ var require_ipv6 = __commonJS({
        * @returns {Array}
        */
       toByteArray() {
-        let value = this.bigInt().toString(16).padStart(constants6.BITS / 4, "0"), bytes2 = [];
+        let value = this.bigInt().toString(16).padStart(constants6.BITS / 4, "0"), bytes3 = [];
         for (let i5 = 0, length = value.length; i5 < length; i5 += 2)
-          bytes2.push(parseInt(value.substring(i5, i5 + 2), 16));
-        return bytes2;
+          bytes3.push(parseInt(value.substring(i5, i5 + 2), 16));
+        return bytes3;
       }
       /**
        * Return an unsigned byte array.
@@ -39958,8 +39958,8 @@ var require_ipv6 = __commonJS({
        * To convert from a Node.js `Buffer`, spread it: `Address6.fromByteArray([...buf])`.
        * @returns {Address6}
        */
-      static fromByteArray(bytes2) {
-        return common.assertByteArray(bytes2, 16, "IPv6", -128), this.fromUnsignedByteArray(bytes2.map(unsignByte));
+      static fromByteArray(bytes3) {
+        return common.assertByteArray(bytes3, 16, "IPv6", -128), this.fromUnsignedByteArray(bytes3.map(unsignByte));
       }
       /**
        * Convert an unsigned byte array to an Address6 object.
@@ -39969,11 +39969,11 @@ var require_ipv6 = __commonJS({
        * To convert from a Node.js `Buffer`, spread it: `Address6.fromUnsignedByteArray([...buf])`.
        * @returns {Address6}
        */
-      static fromUnsignedByteArray(bytes2) {
-        common.assertByteArray(bytes2, 16, "IPv6", 0);
+      static fromUnsignedByteArray(bytes3) {
+        common.assertByteArray(bytes3, 16, "IPv6", 0);
         let BYTE_MAX = BigInt("256"), result = BigInt("0"), multiplier = BigInt("1");
-        for (let i5 = bytes2.length - 1; i5 >= 0; i5--)
-          result += multiplier * BigInt(bytes2[i5].toString(10)), multiplier *= BYTE_MAX;
+        for (let i5 = bytes3.length - 1; i5 >= 0; i5--)
+          result += multiplier * BigInt(bytes3[i5].toString(10)), multiplier *= BYTE_MAX;
         return _Address6.fromBigInt(result);
       }
       /**
@@ -42087,15 +42087,15 @@ var require_crc = __commonJS({
 var require_parser2 = __commonJS({
   "node_modules/pngjs/lib/parser.js"(exports, module) {
     "use strict";
-    var constants = require_constants4(), CrcCalculator = require_crc(), Parser3 = module.exports = function(options, dependencies) {
-      this._options = options, options.checkCRC = options.checkCRC !== !1, this._hasIHDR = !1, this._hasIEND = !1, this._emittedHeadersFinished = !1, this._palette = [], this._colorType = 0, this._chunks = {}, this._chunks[constants.TYPE_IHDR] = this._handleIHDR.bind(this), this._chunks[constants.TYPE_IEND] = this._handleIEND.bind(this), this._chunks[constants.TYPE_IDAT] = this._handleIDAT.bind(this), this._chunks[constants.TYPE_PLTE] = this._handlePLTE.bind(this), this._chunks[constants.TYPE_tRNS] = this._handleTRNS.bind(this), this._chunks[constants.TYPE_gAMA] = this._handleGAMA.bind(this), this.read = dependencies.read, this.error = dependencies.error, this.metadata = dependencies.metadata, this.gamma = dependencies.gamma, this.transColor = dependencies.transColor, this.palette = dependencies.palette, this.parsed = dependencies.parsed, this.inflateData = dependencies.inflateData, this.finished = dependencies.finished, this.simpleTransparency = dependencies.simpleTransparency, this.headersFinished = dependencies.headersFinished || function() {
+    var constants2 = require_constants4(), CrcCalculator = require_crc(), Parser3 = module.exports = function(options, dependencies) {
+      this._options = options, options.checkCRC = options.checkCRC !== !1, this._hasIHDR = !1, this._hasIEND = !1, this._emittedHeadersFinished = !1, this._palette = [], this._colorType = 0, this._chunks = {}, this._chunks[constants2.TYPE_IHDR] = this._handleIHDR.bind(this), this._chunks[constants2.TYPE_IEND] = this._handleIEND.bind(this), this._chunks[constants2.TYPE_IDAT] = this._handleIDAT.bind(this), this._chunks[constants2.TYPE_PLTE] = this._handlePLTE.bind(this), this._chunks[constants2.TYPE_tRNS] = this._handleTRNS.bind(this), this._chunks[constants2.TYPE_gAMA] = this._handleGAMA.bind(this), this.read = dependencies.read, this.error = dependencies.error, this.metadata = dependencies.metadata, this.gamma = dependencies.gamma, this.transColor = dependencies.transColor, this.palette = dependencies.palette, this.parsed = dependencies.parsed, this.inflateData = dependencies.inflateData, this.finished = dependencies.finished, this.simpleTransparency = dependencies.simpleTransparency, this.headersFinished = dependencies.headersFinished || function() {
       };
     };
     Parser3.prototype.start = function() {
-      this.read(constants.PNG_SIGNATURE.length, this._parseSignature.bind(this));
+      this.read(constants2.PNG_SIGNATURE.length, this._parseSignature.bind(this));
     };
     Parser3.prototype._parseSignature = function(data) {
-      let signature = constants.PNG_SIGNATURE;
+      let signature = constants2.PNG_SIGNATURE;
       for (let i5 = 0; i5 < signature.length; i5++)
         if (data[i5] !== signature[i5]) {
           this.error(new Error("Invalid file signature"));
@@ -42108,7 +42108,7 @@ var require_parser2 = __commonJS({
       for (let i5 = 4; i5 < 8; i5++)
         name4 += String.fromCharCode(data[i5]);
       let ancillary = !!(data[4] & 32);
-      if (!this._hasIHDR && type !== constants.TYPE_IHDR) {
+      if (!this._hasIHDR && type !== constants2.TYPE_IHDR) {
         this.error(new Error("Expected IHDR on beggining"));
         return;
       }
@@ -42144,7 +42144,7 @@ var require_parser2 = __commonJS({
         this.error(new Error("Unsupported bit depth " + depth));
         return;
       }
-      if (!(colorType in constants.COLORTYPE_TO_BPP_MAP)) {
+      if (!(colorType in constants2.COLORTYPE_TO_BPP_MAP)) {
         this.error(new Error("Unsupported color type"));
         return;
       }
@@ -42161,15 +42161,15 @@ var require_parser2 = __commonJS({
         return;
       }
       this._colorType = colorType;
-      let bpp = constants.COLORTYPE_TO_BPP_MAP[this._colorType];
+      let bpp = constants2.COLORTYPE_TO_BPP_MAP[this._colorType];
       this._hasIHDR = !0, this.metadata({
         width,
         height,
         depth,
         interlace: !!interlace,
-        palette: !!(colorType & constants.COLORTYPE_PALETTE),
-        color: !!(colorType & constants.COLORTYPE_COLOR),
-        alpha: !!(colorType & constants.COLORTYPE_ALPHA),
+        palette: !!(colorType & constants2.COLORTYPE_PALETTE),
+        color: !!(colorType & constants2.COLORTYPE_COLOR),
+        alpha: !!(colorType & constants2.COLORTYPE_ALPHA),
         bpp,
         colorType
       }), this._handleChunkEnd();
@@ -42188,7 +42188,7 @@ var require_parser2 = __commonJS({
       this.simpleTransparency(), this.read(length, this._parseTRNS.bind(this));
     };
     Parser3.prototype._parseTRNS = function(data) {
-      if (this._crc.write(data), this._colorType === constants.COLORTYPE_PALETTE_COLOR) {
+      if (this._crc.write(data), this._colorType === constants2.COLORTYPE_PALETTE_COLOR) {
         if (this._palette.length === 0) {
           this.error(new Error("Transparency chunk must be after palette"));
           return;
@@ -42201,7 +42201,7 @@ var require_parser2 = __commonJS({
           this._palette[i5][3] = data[i5];
         this.palette(this._palette);
       }
-      this._colorType === constants.COLORTYPE_GRAYSCALE && this.transColor([data.readUInt16BE(0)]), this._colorType === constants.COLORTYPE_COLOR && this.transColor([
+      this._colorType === constants2.COLORTYPE_GRAYSCALE && this.transColor([data.readUInt16BE(0)]), this._colorType === constants2.COLORTYPE_COLOR && this.transColor([
         data.readUInt16BE(0),
         data.readUInt16BE(2),
         data.readUInt16BE(4)
@@ -42211,13 +42211,13 @@ var require_parser2 = __commonJS({
       this.read(length, this._parseGAMA.bind(this));
     };
     Parser3.prototype._parseGAMA = function(data) {
-      this._crc.write(data), this.gamma(data.readUInt32BE(0) / constants.GAMMA_DIVISION), this._handleChunkEnd();
+      this._crc.write(data), this.gamma(data.readUInt32BE(0) / constants2.GAMMA_DIVISION), this._handleChunkEnd();
     };
     Parser3.prototype._handleIDAT = function(length) {
       this._emittedHeadersFinished || (this._emittedHeadersFinished = !0, this.headersFinished()), this.read(-length, this._parseIDAT.bind(this, length));
     };
     Parser3.prototype._parseIDAT = function(length, data) {
-      if (this._crc.write(data), this._colorType === constants.COLORTYPE_PALETTE_COLOR && this._palette.length === 0)
+      if (this._crc.write(data), this._colorType === constants2.COLORTYPE_PALETTE_COLOR && this._palette.length === 0)
         throw new Error("Expected palette not found");
       this.inflateData(data);
       let leftOverLength = length - data.length;
@@ -42522,9 +42522,9 @@ var require_parser_async = __commonJS({
 var require_bitpacker = __commonJS({
   "node_modules/pngjs/lib/bitpacker.js"(exports, module) {
     "use strict";
-    var constants = require_constants4();
+    var constants2 = require_constants4();
     module.exports = function(dataIn, width, height, options) {
-      let outHasAlpha = [constants.COLORTYPE_COLOR_ALPHA, constants.COLORTYPE_ALPHA].indexOf(
+      let outHasAlpha = [constants2.COLORTYPE_COLOR_ALPHA, constants2.COLORTYPE_ALPHA].indexOf(
         options.colorType
       ) !== -1;
       if (options.colorType === options.inputColorType) {
@@ -42540,25 +42540,25 @@ var require_bitpacker = __commonJS({
         if (options.bitDepth === 8 || options.bitDepth === 16 && bigEndian)
           return dataIn;
       }
-      let data = options.bitDepth !== 16 ? dataIn : new Uint16Array(dataIn.buffer), maxValue = 255, inBpp = constants.COLORTYPE_TO_BPP_MAP[options.inputColorType];
+      let data = options.bitDepth !== 16 ? dataIn : new Uint16Array(dataIn.buffer), maxValue = 255, inBpp = constants2.COLORTYPE_TO_BPP_MAP[options.inputColorType];
       inBpp === 4 && !options.inputHasAlpha && (inBpp = 3);
-      let outBpp = constants.COLORTYPE_TO_BPP_MAP[options.colorType];
+      let outBpp = constants2.COLORTYPE_TO_BPP_MAP[options.colorType];
       options.bitDepth === 16 && (maxValue = 65535, outBpp *= 2);
       let outData = Buffer.alloc(width * height * outBpp), inIndex = 0, outIndex = 0, bgColor = options.bgColor || {};
       bgColor.red === void 0 && (bgColor.red = maxValue), bgColor.green === void 0 && (bgColor.green = maxValue), bgColor.blue === void 0 && (bgColor.blue = maxValue);
       function getRGBA() {
         let red2, green2, blue2, alpha = maxValue;
         switch (options.inputColorType) {
-          case constants.COLORTYPE_COLOR_ALPHA:
+          case constants2.COLORTYPE_COLOR_ALPHA:
             alpha = data[inIndex + 3], red2 = data[inIndex], green2 = data[inIndex + 1], blue2 = data[inIndex + 2];
             break;
-          case constants.COLORTYPE_COLOR:
+          case constants2.COLORTYPE_COLOR:
             red2 = data[inIndex], green2 = data[inIndex + 1], blue2 = data[inIndex + 2];
             break;
-          case constants.COLORTYPE_ALPHA:
+          case constants2.COLORTYPE_ALPHA:
             alpha = data[inIndex + 1], red2 = data[inIndex], green2 = red2, blue2 = red2;
             break;
-          case constants.COLORTYPE_GRAYSCALE:
+          case constants2.COLORTYPE_GRAYSCALE:
             red2 = data[inIndex], green2 = red2, blue2 = red2;
             break;
           default:
@@ -42581,12 +42581,12 @@ var require_bitpacker = __commonJS({
         for (let x2 = 0; x2 < width; x2++) {
           let rgba = getRGBA(data, inIndex);
           switch (options.colorType) {
-            case constants.COLORTYPE_COLOR_ALPHA:
-            case constants.COLORTYPE_COLOR:
+            case constants2.COLORTYPE_COLOR_ALPHA:
+            case constants2.COLORTYPE_COLOR:
               options.bitDepth === 8 ? (outData[outIndex] = rgba.red, outData[outIndex + 1] = rgba.green, outData[outIndex + 2] = rgba.blue, outHasAlpha && (outData[outIndex + 3] = rgba.alpha)) : (outData.writeUInt16BE(rgba.red, outIndex), outData.writeUInt16BE(rgba.green, outIndex + 2), outData.writeUInt16BE(rgba.blue, outIndex + 4), outHasAlpha && outData.writeUInt16BE(rgba.alpha, outIndex + 6));
               break;
-            case constants.COLORTYPE_ALPHA:
-            case constants.COLORTYPE_GRAYSCALE: {
+            case constants2.COLORTYPE_ALPHA:
+            case constants2.COLORTYPE_GRAYSCALE: {
               let grayscale = (rgba.red + rgba.green + rgba.blue) / 3;
               options.bitDepth === 8 ? (outData[outIndex] = grayscale, outHasAlpha && (outData[outIndex + 1] = rgba.alpha)) : (outData.writeUInt16BE(grayscale, outIndex), outHasAlpha && outData.writeUInt16BE(rgba.alpha, outIndex + 2));
               break;
@@ -42714,21 +42714,21 @@ var require_filter_pack = __commonJS({
 var require_packer = __commonJS({
   "node_modules/pngjs/lib/packer.js"(exports, module) {
     "use strict";
-    var constants = require_constants4(), CrcStream = require_crc(), bitPacker = require_bitpacker(), filter = require_filter_pack(), zlib3 = __require("zlib"), Packer = module.exports = function(options) {
-      if (this._options = options, options.deflateChunkSize = options.deflateChunkSize || 32 * 1024, options.deflateLevel = options.deflateLevel != null ? options.deflateLevel : 9, options.deflateStrategy = options.deflateStrategy != null ? options.deflateStrategy : 3, options.inputHasAlpha = options.inputHasAlpha != null ? options.inputHasAlpha : !0, options.deflateFactory = options.deflateFactory || zlib3.createDeflate, options.bitDepth = options.bitDepth || 8, options.colorType = typeof options.colorType == "number" ? options.colorType : constants.COLORTYPE_COLOR_ALPHA, options.inputColorType = typeof options.inputColorType == "number" ? options.inputColorType : constants.COLORTYPE_COLOR_ALPHA, [
-        constants.COLORTYPE_GRAYSCALE,
-        constants.COLORTYPE_COLOR,
-        constants.COLORTYPE_COLOR_ALPHA,
-        constants.COLORTYPE_ALPHA
+    var constants2 = require_constants4(), CrcStream = require_crc(), bitPacker = require_bitpacker(), filter = require_filter_pack(), zlib3 = __require("zlib"), Packer = module.exports = function(options) {
+      if (this._options = options, options.deflateChunkSize = options.deflateChunkSize || 32 * 1024, options.deflateLevel = options.deflateLevel != null ? options.deflateLevel : 9, options.deflateStrategy = options.deflateStrategy != null ? options.deflateStrategy : 3, options.inputHasAlpha = options.inputHasAlpha != null ? options.inputHasAlpha : !0, options.deflateFactory = options.deflateFactory || zlib3.createDeflate, options.bitDepth = options.bitDepth || 8, options.colorType = typeof options.colorType == "number" ? options.colorType : constants2.COLORTYPE_COLOR_ALPHA, options.inputColorType = typeof options.inputColorType == "number" ? options.inputColorType : constants2.COLORTYPE_COLOR_ALPHA, [
+        constants2.COLORTYPE_GRAYSCALE,
+        constants2.COLORTYPE_COLOR,
+        constants2.COLORTYPE_COLOR_ALPHA,
+        constants2.COLORTYPE_ALPHA
       ].indexOf(options.colorType) === -1)
         throw new Error(
           "option color type:" + options.colorType + " is not supported at present"
         );
       if ([
-        constants.COLORTYPE_GRAYSCALE,
-        constants.COLORTYPE_COLOR,
-        constants.COLORTYPE_COLOR_ALPHA,
-        constants.COLORTYPE_ALPHA
+        constants2.COLORTYPE_GRAYSCALE,
+        constants2.COLORTYPE_COLOR,
+        constants2.COLORTYPE_COLOR_ALPHA,
+        constants2.COLORTYPE_ALPHA
       ].indexOf(options.inputColorType) === -1)
         throw new Error(
           "option input color type:" + options.inputColorType + " is not supported at present"
@@ -42749,7 +42749,7 @@ var require_packer = __commonJS({
       return this._options.deflateFactory(this.getDeflateOptions());
     };
     Packer.prototype.filterData = function(data, width, height) {
-      let packedData = bitPacker(data, width, height, this._options), bpp = constants.COLORTYPE_TO_BPP_MAP[this._options.colorType];
+      let packedData = bitPacker(data, width, height, this._options), bpp = constants2.COLORTYPE_TO_BPP_MAP[this._options.colorType];
       return filter(packedData, width, height, this._options, bpp);
     };
     Packer.prototype._packChunk = function(type, data) {
@@ -42761,17 +42761,17 @@ var require_packer = __commonJS({
     };
     Packer.prototype.packGAMA = function(gamma) {
       let buf = Buffer.alloc(4);
-      return buf.writeUInt32BE(Math.floor(gamma * constants.GAMMA_DIVISION), 0), this._packChunk(constants.TYPE_gAMA, buf);
+      return buf.writeUInt32BE(Math.floor(gamma * constants2.GAMMA_DIVISION), 0), this._packChunk(constants2.TYPE_gAMA, buf);
     };
     Packer.prototype.packIHDR = function(width, height) {
       let buf = Buffer.alloc(13);
-      return buf.writeUInt32BE(width, 0), buf.writeUInt32BE(height, 4), buf[8] = this._options.bitDepth, buf[9] = this._options.colorType, buf[10] = 0, buf[11] = 0, buf[12] = 0, this._packChunk(constants.TYPE_IHDR, buf);
+      return buf.writeUInt32BE(width, 0), buf.writeUInt32BE(height, 4), buf[8] = this._options.bitDepth, buf[9] = this._options.colorType, buf[10] = 0, buf[11] = 0, buf[12] = 0, this._packChunk(constants2.TYPE_IHDR, buf);
     };
     Packer.prototype.packIDAT = function(data) {
-      return this._packChunk(constants.TYPE_IDAT, data);
+      return this._packChunk(constants2.TYPE_IDAT, data);
     };
     Packer.prototype.packIEND = function() {
-      return this._packChunk(constants.TYPE_IEND, null);
+      return this._packChunk(constants2.TYPE_IEND, null);
     };
   }
 });
@@ -42780,14 +42780,14 @@ var require_packer = __commonJS({
 var require_packer_async = __commonJS({
   "node_modules/pngjs/lib/packer-async.js"(exports, module) {
     "use strict";
-    var util3 = __require("util"), Stream2 = __require("stream"), constants = require_constants4(), Packer = require_packer(), PackerAsync = module.exports = function(opt) {
+    var util3 = __require("util"), Stream2 = __require("stream"), constants2 = require_constants4(), Packer = require_packer(), PackerAsync = module.exports = function(opt) {
       Stream2.call(this);
       let options = opt || {};
       this._packer = new Packer(options), this._deflate = this._packer.createDeflate(), this.readable = !0;
     };
     util3.inherits(PackerAsync, Stream2);
     PackerAsync.prototype.pack = function(data, width, height, gamma) {
-      this.emit("data", Buffer.from(constants.PNG_SIGNATURE)), this.emit("data", this._packer.packIHDR(width, height)), gamma && this.emit("data", this._packer.packGAMA(gamma));
+      this.emit("data", Buffer.from(constants2.PNG_SIGNATURE)), this.emit("data", this._packer.packIHDR(width, height)), gamma && this.emit("data", this._packer.packGAMA(gamma));
       let filteredData = this._packer.filterData(data, width, height);
       this._deflate.on("error", this.emit.bind(this, "error")), this._deflate.on(
         "data",
@@ -43013,14 +43013,14 @@ var require_packer_sync = __commonJS({
     "use strict";
     var hasSyncZlib = !0, zlib3 = __require("zlib");
     zlib3.deflateSync || (hasSyncZlib = !1);
-    var constants = require_constants4(), Packer = require_packer();
+    var constants2 = require_constants4(), Packer = require_packer();
     module.exports = function(metaData, opt) {
       if (!hasSyncZlib)
         throw new Error(
           "To use the sync capability of this library in old node versions, please pin pngjs to v2.3.0"
         );
       let options = opt || {}, packer = new Packer(options), chunks = [];
-      chunks.push(Buffer.from(constants.PNG_SIGNATURE)), chunks.push(packer.packIHDR(metaData.width, metaData.height)), metaData.gamma && chunks.push(packer.packGAMA(metaData.gamma));
+      chunks.push(Buffer.from(constants2.PNG_SIGNATURE)), chunks.push(packer.packIHDR(metaData.width, metaData.height)), metaData.gamma && chunks.push(packer.packGAMA(metaData.gamma));
       let filteredData = packer.filterData(
         metaData.data,
         metaData.width,
@@ -56472,18 +56472,18 @@ var require_base64 = __commonJS({
     for (i5 = 0; i5 < chars2.length; i5++)
       lookup[chars2.charCodeAt(i5)] = i5;
     var i5;
-    exports.encodeToBase64 = function(bytes2) {
-      for (var base643 = "", len = bytes2.length, i6 = 0; i6 < len; i6 += 3)
-        base643 += chars2[bytes2[i6] >> 2], base643 += chars2[(bytes2[i6] & 3) << 4 | bytes2[i6 + 1] >> 4], base643 += chars2[(bytes2[i6 + 1] & 15) << 2 | bytes2[i6 + 2] >> 6], base643 += chars2[bytes2[i6 + 2] & 63];
+    exports.encodeToBase64 = function(bytes3) {
+      for (var base643 = "", len = bytes3.length, i6 = 0; i6 < len; i6 += 3)
+        base643 += chars2[bytes3[i6] >> 2], base643 += chars2[(bytes3[i6] & 3) << 4 | bytes3[i6 + 1] >> 4], base643 += chars2[(bytes3[i6 + 1] & 15) << 2 | bytes3[i6 + 2] >> 6], base643 += chars2[bytes3[i6 + 2] & 63];
       return len % 3 === 2 ? base643 = base643.substring(0, base643.length - 1) + "=" : len % 3 === 1 && (base643 = base643.substring(0, base643.length - 2) + "=="), base643;
     };
     exports.decodeFromBase64 = function(base643) {
       var bufferLength = base643.length * 0.75, len = base643.length, i6, p5 = 0, encoded1, encoded2, encoded3, encoded4;
       base643[base643.length - 1] === "=" && (bufferLength--, base643[base643.length - 2] === "=" && bufferLength--);
-      var bytes2 = new Uint8Array(bufferLength);
+      var bytes3 = new Uint8Array(bufferLength);
       for (i6 = 0; i6 < len; i6 += 4)
-        encoded1 = lookup[base643.charCodeAt(i6)], encoded2 = lookup[base643.charCodeAt(i6 + 1)], encoded3 = lookup[base643.charCodeAt(i6 + 2)], encoded4 = lookup[base643.charCodeAt(i6 + 3)], bytes2[p5++] = encoded1 << 2 | encoded2 >> 4, bytes2[p5++] = (encoded2 & 15) << 4 | encoded3 >> 2, bytes2[p5++] = (encoded3 & 3) << 6 | encoded4 & 63;
-      return bytes2;
+        encoded1 = lookup[base643.charCodeAt(i6)], encoded2 = lookup[base643.charCodeAt(i6 + 1)], encoded3 = lookup[base643.charCodeAt(i6 + 2)], encoded4 = lookup[base643.charCodeAt(i6 + 3)], bytes3[p5++] = encoded1 << 2 | encoded2 >> 4, bytes3[p5++] = (encoded2 & 15) << 4 | encoded3 >> 2, bytes3[p5++] = (encoded3 & 3) << 6 | encoded4 & 63;
+      return bytes3;
     };
     var DATA_URI_PREFIX_REGEX = /^(data)?:?([\w\/\+]+)?;?(charset=[\w-]+|base64)?.*,/i;
     exports.decodeFromBase64DataUri = function(dataUri) {
@@ -56806,15 +56806,15 @@ var require_unicode = __commonJS({
       if (byteOrder === ByteOrder.BigEndian)
         return first << 8 | second;
       throw new Error("Invalid byteOrder: " + byteOrder);
-    }, readBOM = function(bytes2) {
-      return hasUtf16BigEndianBOM(bytes2) ? ByteOrder.BigEndian : hasUtf16LittleEndianBOM(bytes2) ? ByteOrder.LittleEndian : ByteOrder.BigEndian;
-    }, hasUtf16BigEndianBOM = function(bytes2) {
-      return bytes2[0] === 254 && bytes2[1] === 255;
-    }, hasUtf16LittleEndianBOM = function(bytes2) {
-      return bytes2[0] === 255 && bytes2[1] === 254;
+    }, readBOM = function(bytes3) {
+      return hasUtf16BigEndianBOM(bytes3) ? ByteOrder.BigEndian : hasUtf16LittleEndianBOM(bytes3) ? ByteOrder.LittleEndian : ByteOrder.BigEndian;
+    }, hasUtf16BigEndianBOM = function(bytes3) {
+      return bytes3[0] === 254 && bytes3[1] === 255;
+    }, hasUtf16LittleEndianBOM = function(bytes3) {
+      return bytes3[0] === 255 && bytes3[1] === 254;
     };
-    exports.hasUtf16BOM = function(bytes2) {
-      return hasUtf16BigEndianBOM(bytes2) || hasUtf16LittleEndianBOM(bytes2);
+    exports.hasUtf16BOM = function(bytes3) {
+      return hasUtf16BigEndianBOM(bytes3) || hasUtf16LittleEndianBOM(bytes3);
     };
   }
 });
@@ -56843,9 +56843,9 @@ var require_numbers = __commonJS({
       return Math.ceil(n4.toString(2).length / 8);
     };
     exports.bytesFor = function(n4) {
-      for (var bytes2 = new Uint8Array(exports.sizeInBytes(n4)), i5 = 1; i5 <= bytes2.length; i5++)
-        bytes2[i5 - 1] = n4 >> (bytes2.length - i5) * 8;
-      return bytes2;
+      for (var bytes3 = new Uint8Array(exports.sizeInBytes(n4)), i5 = 1; i5 <= bytes3.length; i5++)
+        bytes3[i5 - 1] = n4 >> (bytes3.length - i5) * 8;
+      return bytes3;
     };
   }
 });
@@ -57951,7 +57951,7 @@ var require_inftrees = __commonJS({
       64
     ];
     module.exports = function(type, lens, lens_index, codes, table, table_index, work, opts) {
-      var bits = opts.bits, len = 0, sym = 0, min = 0, max = 0, root5 = 0, curr = 0, drop = 0, left = 0, used = 0, huff = 0, incr, fill, low, mask, next, base = null, base_index = 0, end, count = new utils.Buf16(MAXBITS + 1), offs = new utils.Buf16(MAXBITS + 1), extra = null, extra_index = 0, here_bits, here_op, here_val;
+      var bits = opts.bits, len = 0, sym = 0, min = 0, max = 0, root5 = 0, curr = 0, drop2 = 0, left = 0, used = 0, huff = 0, incr, fill, low, mask, next, base = null, base_index = 0, end, count = new utils.Buf16(MAXBITS + 1), offs = new utils.Buf16(MAXBITS + 1), extra = null, extra_index = 0, here_bits, here_op, here_val;
       for (len = 0; len <= MAXBITS; len++)
         count[len] = 0;
       for (sym = 0; sym < codes; sym++)
@@ -57971,12 +57971,12 @@ var require_inftrees = __commonJS({
         offs[len + 1] = offs[len] + count[len];
       for (sym = 0; sym < codes; sym++)
         lens[lens_index + sym] !== 0 && (work[offs[lens[lens_index + sym]]++] = sym);
-      if (type === CODES ? (base = extra = work, end = 19) : type === LENS ? (base = lbase, base_index -= 257, extra = lext, extra_index -= 257, end = 256) : (base = dbase, extra = dext, end = -1), huff = 0, sym = 0, len = min, next = table_index, curr = root5, drop = 0, low = -1, used = 1 << root5, mask = used - 1, type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS)
+      if (type === CODES ? (base = extra = work, end = 19) : type === LENS ? (base = lbase, base_index -= 257, extra = lext, extra_index -= 257, end = 256) : (base = dbase, extra = dext, end = -1), huff = 0, sym = 0, len = min, next = table_index, curr = root5, drop2 = 0, low = -1, used = 1 << root5, mask = used - 1, type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS)
         return 1;
       for (; ; ) {
-        here_bits = len - drop, work[sym] < end ? (here_op = 0, here_val = work[sym]) : work[sym] > end ? (here_op = extra[extra_index + work[sym]], here_val = base[base_index + work[sym]]) : (here_op = 96, here_val = 0), incr = 1 << len - drop, fill = 1 << curr, min = fill;
+        here_bits = len - drop2, work[sym] < end ? (here_op = 0, here_val = work[sym]) : work[sym] > end ? (here_op = extra[extra_index + work[sym]], here_val = base[base_index + work[sym]]) : (here_op = 96, here_val = 0), incr = 1 << len - drop2, fill = 1 << curr, min = fill;
         do
-          fill -= incr, table[next + (huff >> drop) + fill] = here_bits << 24 | here_op << 16 | here_val | 0;
+          fill -= incr, table[next + (huff >> drop2) + fill] = here_bits << 24 | here_op << 16 | here_val | 0;
         while (fill !== 0);
         for (incr = 1 << len - 1; huff & incr; )
           incr >>= 1;
@@ -57986,14 +57986,14 @@ var require_inftrees = __commonJS({
           len = lens[lens_index + work[sym]];
         }
         if (len > root5 && (huff & mask) !== low) {
-          for (drop === 0 && (drop = root5), next += min, curr = len - drop, left = 1 << curr; curr + drop < max && (left -= count[curr + drop], !(left <= 0)); )
+          for (drop2 === 0 && (drop2 = root5), next += min, curr = len - drop2, left = 1 << curr; curr + drop2 < max && (left -= count[curr + drop2], !(left <= 0)); )
             curr++, left <<= 1;
           if (used += 1 << curr, type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS)
             return 1;
           low = huff & mask, table[low] = root5 << 24 | curr << 16 | next - table_index | 0;
         }
       }
-      return huff !== 0 && (table[next + huff] = len - drop << 24 | 64 << 16 | 0), opts.bits = root5, 0;
+      return huff !== 0 && (table[next + huff] = len - drop2 << 24 | 64 << 16 | 0), opts.bits = root5, 0;
     };
   }
 });
@@ -58646,8 +58646,8 @@ var require_inflate2 = __commonJS({
 var require_pako = __commonJS({
   "node_modules/pako/index.js"(exports, module) {
     "use strict";
-    var assign2 = require_common8().assign, deflate = require_deflate2(), inflate = require_inflate2(), constants = require_constants5(), pako = {};
-    assign2(pako, deflate, inflate, constants);
+    var assign2 = require_common8().assign, deflate = require_deflate2(), inflate = require_inflate2(), constants2 = require_constants5(), pako = {};
+    assign2(pako, deflate, inflate, constants2);
     module.exports = pako;
   }
 });
@@ -58667,10 +58667,10 @@ var require_utils9 = __commonJS({
     exports.decodeFromBase64 = function(base643) {
       var bufferLength = base643.length * 0.75, len = base643.length, i6, p5 = 0, encoded1, encoded2, encoded3, encoded4;
       base643[base643.length - 1] === "=" && (bufferLength--, base643[base643.length - 2] === "=" && bufferLength--);
-      var bytes2 = new Uint8Array(bufferLength);
+      var bytes3 = new Uint8Array(bufferLength);
       for (i6 = 0; i6 < len; i6 += 4)
-        encoded1 = lookup[base643.charCodeAt(i6)], encoded2 = lookup[base643.charCodeAt(i6 + 1)], encoded3 = lookup[base643.charCodeAt(i6 + 2)], encoded4 = lookup[base643.charCodeAt(i6 + 3)], bytes2[p5++] = encoded1 << 2 | encoded2 >> 4, bytes2[p5++] = (encoded2 & 15) << 4 | encoded3 >> 2, bytes2[p5++] = (encoded3 & 3) << 6 | encoded4 & 63;
-      return bytes2;
+        encoded1 = lookup[base643.charCodeAt(i6)], encoded2 = lookup[base643.charCodeAt(i6 + 1)], encoded3 = lookup[base643.charCodeAt(i6 + 2)], encoded4 = lookup[base643.charCodeAt(i6 + 3)], bytes3[p5++] = encoded1 << 2 | encoded2 >> 4, bytes3[p5++] = (encoded2 & 15) << 4 | encoded3 >> 2, bytes3[p5++] = (encoded3 & 3) << 6 | encoded4 & 63;
+      return bytes3;
     };
     var arrayToString = function(array2) {
       for (var str2 = "", i6 = 0; i6 < array2.length; i6++)
@@ -59064,9 +59064,9 @@ var require_pdfDocEncoding = __commonJS({
     pdfDocEncodingToUnicode[159] = strings_1.toCharCode("\uFFFD");
     pdfDocEncodingToUnicode[160] = strings_1.toCharCode("\u20AC");
     pdfDocEncodingToUnicode[173] = strings_1.toCharCode("\uFFFD");
-    exports.pdfDocEncodingDecode = function(bytes2) {
-      for (var codePoints = new Array(bytes2.length), idx2 = 0, len = bytes2.length; idx2 < len; idx2++)
-        codePoints[idx2] = pdfDocEncodingToUnicode[bytes2[idx2]];
+    exports.pdfDocEncodingDecode = function(bytes3) {
+      for (var codePoints = new Array(bytes3.length), idx2 = 0, len = bytes3.length; idx2 < len; idx2++)
+        codePoints[idx2] = pdfDocEncodingToUnicode[bytes3[idx2]];
       return String.fromCodePoint.apply(String, codePoints);
     };
   }
@@ -59760,16 +59760,16 @@ var require_PDFName = __commonJS({
           return _this.encodedName = encodedName, _this;
         }
         return PDFName2.prototype.asBytes = function() {
-          for (var bytes2 = [], hex3 = "", escaped = !1, pushByte = function(byte2) {
-            byte2 !== void 0 && bytes2.push(byte2), escaped = !1;
+          for (var bytes3 = [], hex3 = "", escaped = !1, pushByte = function(byte2) {
+            byte2 !== void 0 && bytes3.push(byte2), escaped = !1;
           }, idx = 1, len = this.encodedName.length; idx < len; idx++) {
             var char = this.encodedName[idx], byte = utils_1.toCharCode(char), nextChar = this.encodedName[idx + 1];
             escaped ? byte >= CharCodes_1.default.Zero && byte <= CharCodes_1.default.Nine || byte >= CharCodes_1.default.a && byte <= CharCodes_1.default.f || byte >= CharCodes_1.default.A && byte <= CharCodes_1.default.F ? (hex3 += char, (hex3.length === 2 || !(nextChar >= "0" && nextChar <= "9" || nextChar >= "a" && nextChar <= "f" || nextChar >= "A" && nextChar <= "F")) && (pushByte(parseInt(hex3, 16)), hex3 = "")) : pushByte(byte) : byte === CharCodes_1.default.Hash ? escaped = !0 : pushByte(byte);
           }
-          return new Uint8Array(bytes2);
+          return new Uint8Array(bytes3);
         }, PDFName2.prototype.decodeText = function() {
-          var bytes2 = this.asBytes();
-          return String.fromCharCode.apply(String, Array.from(bytes2));
+          var bytes3 = this.asBytes();
+          return String.fromCharCode.apply(String, Array.from(bytes3));
         }, PDFName2.prototype.asString = function() {
           return this.encodedName;
         }, PDFName2.prototype.value = function() {
@@ -60952,14 +60952,14 @@ var require_PDFHexString = __commonJS({
           return _this.value = value, _this;
         }
         return PDFHexString2.prototype.asBytes = function() {
-          for (var hex3 = this.value + (this.value.length % 2 === 1 ? "0" : ""), hexLength = hex3.length, bytes2 = new Uint8Array(hex3.length / 2), hexOffset = 0, bytesOffset = 0; hexOffset < hexLength; ) {
+          for (var hex3 = this.value + (this.value.length % 2 === 1 ? "0" : ""), hexLength = hex3.length, bytes3 = new Uint8Array(hex3.length / 2), hexOffset = 0, bytesOffset = 0; hexOffset < hexLength; ) {
             var byte = parseInt(hex3.substring(hexOffset, hexOffset + 2), 16);
-            bytes2[bytesOffset] = byte, hexOffset += 2, bytesOffset += 1;
+            bytes3[bytesOffset] = byte, hexOffset += 2, bytesOffset += 1;
           }
-          return bytes2;
+          return bytes3;
         }, PDFHexString2.prototype.decodeText = function() {
-          var bytes2 = this.asBytes();
-          return utils_1.hasUtf16BOM(bytes2) ? utils_1.utf16Decode(bytes2) : utils_1.pdfDocEncodingDecode(bytes2);
+          var bytes3 = this.asBytes();
+          return utils_1.hasUtf16BOM(bytes3) ? utils_1.utf16Decode(bytes3) : utils_1.pdfDocEncodingDecode(bytes3);
         }, PDFHexString2.prototype.decodeDate = function() {
           var text2 = this.decodeText(), date6 = utils_1.parseDate(text2);
           if (!date6)
@@ -61139,16 +61139,16 @@ var require_PDFString = __commonJS({
           return _this.value = value, _this;
         }
         return PDFString2.prototype.asBytes = function() {
-          for (var bytes2 = [], octal = "", escaped = !1, pushByte = function(byte2) {
-            byte2 !== void 0 && bytes2.push(byte2), escaped = !1;
+          for (var bytes3 = [], octal = "", escaped = !1, pushByte = function(byte2) {
+            byte2 !== void 0 && bytes3.push(byte2), escaped = !1;
           }, idx = 0, len = this.value.length; idx < len; idx++) {
             var char = this.value[idx], byte = utils_1.toCharCode(char), nextChar = this.value[idx + 1];
             escaped ? byte === CharCodes_1.default.Newline || byte === CharCodes_1.default.CarriageReturn ? pushByte() : byte === CharCodes_1.default.n ? pushByte(CharCodes_1.default.Newline) : byte === CharCodes_1.default.r ? pushByte(CharCodes_1.default.CarriageReturn) : byte === CharCodes_1.default.t ? pushByte(CharCodes_1.default.Tab) : byte === CharCodes_1.default.b ? pushByte(CharCodes_1.default.Backspace) : byte === CharCodes_1.default.f ? pushByte(CharCodes_1.default.FormFeed) : byte === CharCodes_1.default.LeftParen ? pushByte(CharCodes_1.default.LeftParen) : byte === CharCodes_1.default.RightParen ? pushByte(CharCodes_1.default.RightParen) : byte === CharCodes_1.default.Backspace ? pushByte(CharCodes_1.default.BackSlash) : byte >= CharCodes_1.default.Zero && byte <= CharCodes_1.default.Seven ? (octal += char, (octal.length === 3 || !(nextChar >= "0" && nextChar <= "7")) && (pushByte(parseInt(octal, 8)), octal = "")) : pushByte(byte) : byte === CharCodes_1.default.BackSlash ? escaped = !0 : pushByte(byte);
           }
-          return new Uint8Array(bytes2);
+          return new Uint8Array(bytes3);
         }, PDFString2.prototype.decodeText = function() {
-          var bytes2 = this.asBytes();
-          return utils_1.hasUtf16BOM(bytes2) ? utils_1.utf16Decode(bytes2) : utils_1.pdfDocEncodingDecode(bytes2);
+          var bytes3 = this.asBytes();
+          return utils_1.hasUtf16BOM(bytes3) ? utils_1.utf16Decode(bytes3) : utils_1.pdfDocEncodingDecode(bytes3);
         }, PDFString2.prototype.decodeDate = function() {
           var text2 = this.decodeText(), date6 = utils_1.parseDate(text2);
           if (!date6)
@@ -61375,8 +61375,8 @@ var require_CustomFontSubsetEmbedder = __commonJS({
           var _this = this;
           return new Promise(function(resolve2, reject) {
             var parts2 = [];
-            _this.subset.encodeStream().on("data", function(bytes2) {
-              return parts2.push(bytes2);
+            _this.subset.encodeStream().on("data", function(bytes3) {
+              return parts2.push(bytes3);
             }).on("end", function() {
               return resolve2(utils_1.mergeUint8Arrays(parts2));
             }).on("error", function(err) {
@@ -61406,8 +61406,8 @@ var require_FileEmbedder = __commonJS({
         function FileEmbedder2(fileData, fileName2, options) {
           options === void 0 && (options = {}), this.fileData = fileData, this.fileName = fileName2, this.options = options;
         }
-        return FileEmbedder2.for = function(bytes2, fileName2, options) {
-          return options === void 0 && (options = {}), new FileEmbedder2(bytes2, fileName2, options);
+        return FileEmbedder2.for = function(bytes3, fileName2, options) {
+          return options === void 0 && (options = {}), new FileEmbedder2(bytes3, fileName2, options);
         }, FileEmbedder2.prototype.embedIntoContext = function(context, ref) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
             var _a4, mimeType, description, creationDate, modificationDate, afRelationship, embeddedFileStream, embeddedFileStreamRef, fileSpecDict;
@@ -62553,14 +62553,14 @@ var require_Stream = __commonJS({
           return (b0 << 24) + (b1 << 16) + (b22 << 8) + b32;
         }, Stream3.prototype.getBytes = function(length, forceClamped) {
           forceClamped === void 0 && (forceClamped = !1);
-          var bytes2 = this.bytes, pos = this.pos, strEnd = this.end;
+          var bytes3 = this.bytes, pos = this.pos, strEnd = this.end;
           if (length) {
             var end = pos + length;
             end > strEnd && (end = strEnd), this.pos = end;
-            var subarray = bytes2.subarray(pos, end);
+            var subarray = bytes3.subarray(pos, end);
             return forceClamped ? new Uint8ClampedArray(subarray) : subarray;
           } else {
-            var subarray = bytes2.subarray(pos, strEnd);
+            var subarray = bytes3.subarray(pos, strEnd);
             return forceClamped ? new Uint8ClampedArray(subarray) : subarray;
           }
         }, Stream3.prototype.peekByte = function() {
@@ -62568,8 +62568,8 @@ var require_Stream = __commonJS({
           return this.pos--, peekedByte;
         }, Stream3.prototype.peekBytes = function(length, forceClamped) {
           forceClamped === void 0 && (forceClamped = !1);
-          var bytes2 = this.getBytes(length, forceClamped);
-          return this.pos -= bytes2.length, bytes2;
+          var bytes3 = this.getBytes(length, forceClamped);
+          return this.pos -= bytes3.length, bytes3;
         }, Stream3.prototype.skip = function(n4) {
           n4 || (n4 = 1), this.pos += n4;
         }, Stream3.prototype.reset = function() {
@@ -62642,8 +62642,8 @@ var require_DecodeStream = __commonJS({
           return this.pos--, peekedByte;
         }, DecodeStream2.prototype.peekBytes = function(length, forceClamped) {
           forceClamped === void 0 && (forceClamped = !1);
-          var bytes2 = this.getBytes(length, forceClamped);
-          return this.pos -= bytes2.length, bytes2;
+          var bytes3 = this.getBytes(length, forceClamped);
+          return this.pos -= bytes3.length, bytes3;
         }, DecodeStream2.prototype.skip = function(n4) {
           n4 || (n4 = 1), this.pos += n4;
         }, DecodeStream2.prototype.reset = function() {
@@ -62745,13 +62745,13 @@ var require_AsciiHexStream = __commonJS({
           return _this.stream = stream, _this.firstDigit = -1, maybeLength && (maybeLength = 0.5 * maybeLength), _this;
         }
         return AsciiHexStream2.prototype.readBlock = function() {
-          var UPSTREAM_BLOCK_SIZE = 8e3, bytes2 = this.stream.getBytes(UPSTREAM_BLOCK_SIZE);
-          if (!bytes2.length) {
+          var UPSTREAM_BLOCK_SIZE = 8e3, bytes3 = this.stream.getBytes(UPSTREAM_BLOCK_SIZE);
+          if (!bytes3.length) {
             this.eof = !0;
             return;
           }
-          for (var maxDecodeLength = bytes2.length + 1 >> 1, buffer = this.ensureBuffer(this.bufferLength + maxDecodeLength), bufferLength = this.bufferLength, firstDigit = this.firstDigit, i5 = 0, ii = bytes2.length; i5 < ii; i5++) {
-            var ch = bytes2[i5], digit = void 0;
+          for (var maxDecodeLength = bytes3.length + 1 >> 1, buffer = this.ensureBuffer(this.bufferLength + maxDecodeLength), bufferLength = this.bufferLength, firstDigit = this.firstDigit, i5 = 0, ii = bytes3.length; i5 < ii; i5++) {
+            var ch = bytes3[i5], digit = void 0;
             if (ch >= 48 && ch <= 57)
               digit = ch & 15;
             else if (ch >= 65 && ch <= 70 || ch >= 97 && ch <= 102)
@@ -65175,8 +65175,8 @@ var require_BaseParser = __commonJS({
     var tslib_1 = (init_tslib_es6(), __toCommonJS(tslib_es6_exports)), errors_1 = require_errors2(), CharCodes_1 = tslib_1.__importDefault(require_CharCodes()), Numeric_1 = require_Numeric(), Whitespace_1 = require_Whitespace(), utils_1 = require_utils10(), Newline = CharCodes_1.default.Newline, CarriageReturn = CharCodes_1.default.CarriageReturn, BaseParser = (
       /** @class */
       (function() {
-        function BaseParser2(bytes2, capNumbers) {
-          capNumbers === void 0 && (capNumbers = !1), this.bytes = bytes2, this.capNumbers = capNumbers;
+        function BaseParser2(bytes3, capNumbers) {
+          capNumbers === void 0 && (capNumbers = !1), this.bytes = bytes3, this.capNumbers = capNumbers;
         }
         return BaseParser2.prototype.parseRawInt = function() {
           for (var value = ""; !this.bytes.done(); ) {
@@ -65256,8 +65256,8 @@ var require_ByteStream = __commonJS({
     var tslib_1 = (init_tslib_es6(), __toCommonJS(tslib_es6_exports)), errors_1 = require_errors2(), decode_1 = require_decode(), CharCodes_1 = tslib_1.__importDefault(require_CharCodes()), ByteStream = (
       /** @class */
       (function() {
-        function ByteStream2(bytes2) {
-          this.idx = 0, this.line = 0, this.column = 0, this.bytes = bytes2, this.length = this.bytes.length;
+        function ByteStream2(bytes3) {
+          this.idx = 0, this.line = 0, this.column = 0, this.bytes = bytes3, this.length = this.bytes.length;
         }
         return ByteStream2.prototype.moveTo = function(offset) {
           this.idx = offset;
@@ -65282,8 +65282,8 @@ var require_ByteStream = __commonJS({
           return this.bytes.slice(start, end);
         }, ByteStream2.prototype.position = function() {
           return { line: this.line, column: this.column, offset: this.idx };
-        }, ByteStream2.of = function(bytes2) {
-          return new ByteStream2(bytes2);
+        }, ByteStream2.of = function(bytes3) {
+          return new ByteStream2(bytes3);
         }, ByteStream2.fromPDFRawStream = function(rawStream) {
           return ByteStream2.of(decode_1.decodePDFRawStream(rawStream).decode());
         }, ByteStream2;
@@ -65474,8 +65474,8 @@ var require_PDFObjectParser = __commonJS({
           if (nestingLvl !== 0)
             throw new errors_1.PDFStreamParsingError(startPos);
           return end;
-        }, PDFObjectParser2.forBytes = function(bytes2, context, capNumbers) {
-          return new PDFObjectParser2(ByteStream_1.default.of(bytes2), context, capNumbers);
+        }, PDFObjectParser2.forBytes = function(bytes3, context, capNumbers) {
+          return new PDFObjectParser2(ByteStream_1.default.of(bytes3), context, capNumbers);
         }, PDFObjectParser2.forByteStream = function(byteStream, context, capNumbers) {
           return capNumbers === void 0 && (capNumbers = !1), new PDFObjectParser2(byteStream, context, capNumbers);
         }, PDFObjectParser2;
@@ -68788,11 +68788,11 @@ var require_PDFDocument = __commonJS({
         }
         return PDFDocument3.load = function(pdf, options) {
           return options === void 0 && (options = {}), tslib_1.__awaiter(this, void 0, void 0, function() {
-            var _a4, ignoreEncryption, _b, parseSpeed, _c5, throwOnInvalidObject, _d, updateMetadata, _e6, capNumbers, bytes2, context;
+            var _a4, ignoreEncryption, _b, parseSpeed, _c5, throwOnInvalidObject, _d, updateMetadata, _e6, capNumbers, bytes3, context;
             return tslib_1.__generator(this, function(_f) {
               switch (_f.label) {
                 case 0:
-                  return _a4 = options.ignoreEncryption, ignoreEncryption = _a4 === void 0 ? !1 : _a4, _b = options.parseSpeed, parseSpeed = _b === void 0 ? PDFDocumentOptions_1.ParseSpeeds.Slow : _b, _c5 = options.throwOnInvalidObject, throwOnInvalidObject = _c5 === void 0 ? !1 : _c5, _d = options.updateMetadata, updateMetadata = _d === void 0 ? !0 : _d, _e6 = options.capNumbers, capNumbers = _e6 === void 0 ? !1 : _e6, utils_1.assertIs(pdf, "pdf", ["string", Uint8Array, ArrayBuffer]), utils_1.assertIs(ignoreEncryption, "ignoreEncryption", ["boolean"]), utils_1.assertIs(parseSpeed, "parseSpeed", ["number"]), utils_1.assertIs(throwOnInvalidObject, "throwOnInvalidObject", ["boolean"]), bytes2 = utils_1.toUint8Array(pdf), [4, core_1.PDFParser.forBytesWithOptions(bytes2, parseSpeed, throwOnInvalidObject, capNumbers).parseDocument()];
+                  return _a4 = options.ignoreEncryption, ignoreEncryption = _a4 === void 0 ? !1 : _a4, _b = options.parseSpeed, parseSpeed = _b === void 0 ? PDFDocumentOptions_1.ParseSpeeds.Slow : _b, _c5 = options.throwOnInvalidObject, throwOnInvalidObject = _c5 === void 0 ? !1 : _c5, _d = options.updateMetadata, updateMetadata = _d === void 0 ? !0 : _d, _e6 = options.capNumbers, capNumbers = _e6 === void 0 ? !1 : _e6, utils_1.assertIs(pdf, "pdf", ["string", Uint8Array, ArrayBuffer]), utils_1.assertIs(ignoreEncryption, "ignoreEncryption", ["boolean"]), utils_1.assertIs(parseSpeed, "parseSpeed", ["number"]), utils_1.assertIs(throwOnInvalidObject, "throwOnInvalidObject", ["boolean"]), bytes3 = utils_1.toUint8Array(pdf), [4, core_1.PDFParser.forBytesWithOptions(bytes3, parseSpeed, throwOnInvalidObject, capNumbers).parseDocument()];
                 case 1:
                   return context = _f.sent(), [2, new PDFDocument3(context, ignoreEncryption, updateMetadata)];
               }
@@ -68942,11 +68942,11 @@ var require_PDFDocument = __commonJS({
           this.javaScripts.push(javaScript);
         }, PDFDocument3.prototype.attach = function(attachment, name4, options) {
           return options === void 0 && (options = {}), tslib_1.__awaiter(this, void 0, void 0, function() {
-            var bytes2, embedder, ref, embeddedFile;
+            var bytes3, embedder, ref, embeddedFile;
             return tslib_1.__generator(this, function(_a4) {
               return utils_1.assertIs(attachment, "attachment", ["string", Uint8Array, ArrayBuffer]), utils_1.assertIs(name4, "name", ["string"]), utils_1.assertOrUndefined(options.mimeType, "mimeType", ["string"]), utils_1.assertOrUndefined(options.description, "description", ["string"]), utils_1.assertOrUndefined(options.creationDate, "options.creationDate", [Date]), utils_1.assertOrUndefined(options.modificationDate, "options.modificationDate", [
                 Date
-              ]), utils_1.assertIsOneOfOrUndefined(options.afRelationship, "options.afRelationship", FileEmbedder_1.AFRelationship), bytes2 = utils_1.toUint8Array(attachment), embedder = FileEmbedder_1.default.for(bytes2, name4, options), ref = this.context.nextRef(), embeddedFile = PDFEmbeddedFile_1.default.of(ref, this, embedder), this.embeddedFiles.push(embeddedFile), [
+              ]), utils_1.assertIsOneOfOrUndefined(options.afRelationship, "options.afRelationship", FileEmbedder_1.AFRelationship), bytes3 = utils_1.toUint8Array(attachment), embedder = FileEmbedder_1.default.for(bytes3, name4, options), ref = this.context.nextRef(), embeddedFile = PDFEmbeddedFile_1.default.of(ref, this, embedder), this.embeddedFiles.push(embeddedFile), [
                 2
                 /*return*/
               ];
@@ -68954,17 +68954,17 @@ var require_PDFDocument = __commonJS({
           });
         }, PDFDocument3.prototype.embedFont = function(font, options) {
           return options === void 0 && (options = {}), tslib_1.__awaiter(this, void 0, void 0, function() {
-            var _a4, subset, customName, features, embedder, bytes2, fontkit, _b, ref, pdfFont;
+            var _a4, subset, customName, features, embedder, bytes3, fontkit, _b, ref, pdfFont;
             return tslib_1.__generator(this, function(_c5) {
               switch (_c5.label) {
                 case 0:
                   return _a4 = options.subset, subset = _a4 === void 0 ? !1 : _a4, customName = options.customName, features = options.features, utils_1.assertIs(font, "font", ["string", Uint8Array, ArrayBuffer]), utils_1.assertIs(subset, "subset", ["boolean"]), utils_1.isStandardFont(font) ? (embedder = core_1.StandardFontEmbedder.for(font, customName), [3, 7]) : [3, 1];
                 case 1:
-                  return utils_1.canBeConvertedToUint8Array(font) ? (bytes2 = utils_1.toUint8Array(font), fontkit = this.assertFontkit(), subset ? [4, core_1.CustomFontSubsetEmbedder.for(fontkit, bytes2, customName, features)] : [3, 3]) : [3, 6];
+                  return utils_1.canBeConvertedToUint8Array(font) ? (bytes3 = utils_1.toUint8Array(font), fontkit = this.assertFontkit(), subset ? [4, core_1.CustomFontSubsetEmbedder.for(fontkit, bytes3, customName, features)] : [3, 3]) : [3, 6];
                 case 2:
                   return _b = _c5.sent(), [3, 5];
                 case 3:
-                  return [4, core_1.CustomFontEmbedder.for(fontkit, bytes2, customName, features)];
+                  return [4, core_1.CustomFontEmbedder.for(fontkit, bytes3, customName, features)];
                 case 4:
                   _b = _c5.sent(), _c5.label = 5;
                 case 5:
@@ -68983,11 +68983,11 @@ var require_PDFDocument = __commonJS({
           return this.fonts.push(pdfFont), pdfFont;
         }, PDFDocument3.prototype.embedJpg = function(jpg) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
-            var bytes2, embedder, ref, pdfImage;
+            var bytes3, embedder, ref, pdfImage;
             return tslib_1.__generator(this, function(_a4) {
               switch (_a4.label) {
                 case 0:
-                  return utils_1.assertIs(jpg, "jpg", ["string", Uint8Array, ArrayBuffer]), bytes2 = utils_1.toUint8Array(jpg), [4, core_1.JpegEmbedder.for(bytes2)];
+                  return utils_1.assertIs(jpg, "jpg", ["string", Uint8Array, ArrayBuffer]), bytes3 = utils_1.toUint8Array(jpg), [4, core_1.JpegEmbedder.for(bytes3)];
                 case 1:
                   return embedder = _a4.sent(), ref = this.context.nextRef(), pdfImage = PDFImage_1.default.of(ref, this, embedder), this.images.push(pdfImage), [2, pdfImage];
               }
@@ -68995,11 +68995,11 @@ var require_PDFDocument = __commonJS({
           });
         }, PDFDocument3.prototype.embedPng = function(png) {
           return tslib_1.__awaiter(this, void 0, void 0, function() {
-            var bytes2, embedder, ref, pdfImage;
+            var bytes3, embedder, ref, pdfImage;
             return tslib_1.__generator(this, function(_a4) {
               switch (_a4.label) {
                 case 0:
-                  return utils_1.assertIs(png, "png", ["string", Uint8Array, ArrayBuffer]), bytes2 = utils_1.toUint8Array(png), [4, core_1.PngEmbedder.for(bytes2)];
+                  return utils_1.assertIs(png, "png", ["string", Uint8Array, ArrayBuffer]), bytes3 = utils_1.toUint8Array(png), [4, core_1.PngEmbedder.for(bytes3)];
                 case 1:
                   return embedder = _a4.sent(), ref = this.context.nextRef(), pdfImage = PDFImage_1.default.of(ref, this, embedder), this.images.push(pdfImage), [2, pdfImage];
               }
@@ -69099,13 +69099,13 @@ var require_PDFDocument = __commonJS({
           });
         }, PDFDocument3.prototype.saveAsBase64 = function(options) {
           return options === void 0 && (options = {}), tslib_1.__awaiter(this, void 0, void 0, function() {
-            var _a4, dataUri, otherOptions, bytes2, base643;
+            var _a4, dataUri, otherOptions, bytes3, base643;
             return tslib_1.__generator(this, function(_b) {
               switch (_b.label) {
                 case 0:
                   return _a4 = options.dataUri, dataUri = _a4 === void 0 ? !1 : _a4, otherOptions = tslib_1.__rest(options, ["dataUri"]), utils_1.assertIs(dataUri, "dataUri", ["boolean"]), [4, this.save(otherOptions)];
                 case 1:
-                  return bytes2 = _b.sent(), base643 = utils_1.encodeToBase64(bytes2), [2, dataUri ? "data:application/pdf;base64," + base643 : base643];
+                  return bytes3 = _b.sent(), base643 = utils_1.encodeToBase64(bytes3), [2, dataUri ? "data:application/pdf;base64," + base643 : base643];
               }
             });
           });
@@ -71471,11 +71471,11 @@ var require_buffer = __commonJS({
     DecoderBuffer.prototype.readUInt8 = function(fail) {
       return this.offset + 1 <= this.length ? this.base.readUInt8(this.offset++, !0) : this.error(fail || "DecoderBuffer overrun");
     };
-    DecoderBuffer.prototype.skip = function(bytes2, fail) {
-      if (!(this.offset + bytes2 <= this.length))
+    DecoderBuffer.prototype.skip = function(bytes3, fail) {
+      if (!(this.offset + bytes3 <= this.length))
         return this.error(fail || "DecoderBuffer overrun");
       let res = new DecoderBuffer(this.base);
-      return res._reporterState = this._reporterState, res.offset = this.offset, res.length = this.offset + bytes2, this.offset += bytes2, res;
+      return res._reporterState = this._reporterState, res.offset = this.offset, res.length = this.offset + bytes3, this.offset += bytes3, res;
     };
     DecoderBuffer.prototype.raw = function(save) {
       return this.base.slice(save ? save.offset : this.offset, this.length);
@@ -72399,8 +72399,8 @@ var require_base = __commonJS({
 var require_constants6 = __commonJS({
   "node_modules/asn1.js/lib/asn1/constants/index.js"(exports) {
     "use strict";
-    var constants = exports;
-    constants._reverse = function(map5) {
+    var constants2 = exports;
+    constants2._reverse = function(map5) {
       let res = {};
       return Object.keys(map5).forEach(function(key2) {
         (key2 | 0) == key2 && (key2 = key2 | 0);
@@ -72408,7 +72408,7 @@ var require_constants6 = __commonJS({
         res[value] = key2;
       }), res;
     };
-    constants.der = require_der();
+    constants2.der = require_der();
   }
 });
 
@@ -75970,8 +75970,8 @@ var externalDataInterceptor, init_externalDataInterceptor = __esm({
 // node_modules/@smithy/core/dist-es/submodules/config/node-config-provider/getSelectorName.js
 function getSelectorName(functionString) {
   try {
-    let constants = new Set(Array.from(functionString.match(/([A-Z_]){3,}/g) ?? []));
-    return constants.delete("CONFIG"), constants.delete("CONFIG_PREFIX_SEPARATOR"), constants.delete("ENV"), [...constants].join(", ");
+    let constants2 = new Set(Array.from(functionString.match(/([A-Z_]){3,}/g) ?? []));
+    return constants2.delete("CONFIG"), constants2.delete("CONFIG_PREFIX_SEPARATOR"), constants2.delete("ENV"), [...constants2].join(", ");
   } catch {
     return functionString;
   }
@@ -76577,8 +76577,8 @@ var CredentialRefreshLifecycle, init_CredentialRefreshLifecycle = __esm({
         if (this.refreshRateLimited())
           return this.cached;
         if (!this.mandatoryRefreshNeeded()) {
-          let refresh = () => this.refreshUnderLock(options, () => this.refreshNeeded());
-          return this.lastRefreshFailedUnrecoverably ? this.refreshUnlessInFlight(refresh, () => this.cached) : (this.refreshLock.isLocked || this.refreshLock.runExclusive(refresh).catch(() => {
+          let refresh2 = () => this.refreshUnderLock(options, () => this.refreshNeeded());
+          return this.lastRefreshFailedUnrecoverably ? this.refreshUnlessInFlight(refresh2, () => this.cached) : (this.refreshLock.isLocked || this.refreshLock.runExclusive(refresh2).catch(() => {
           }), this.cached);
         }
         return this.refreshLock.runExclusive(() => this.refreshUnderLock(options, () => this.mandatoryRefreshNeeded()));
@@ -76612,8 +76612,8 @@ var CredentialRefreshLifecycle, init_CredentialRefreshLifecycle = __esm({
       unrecoverableErrorCached() {
         return this.cachedError !== void 0 && Date.now() < this.cachedErrorExpiresAt;
       }
-      async refreshUnlessInFlight(refresh, useCached) {
-        return this.refreshLock.isLocked ? useCached() : this.refreshLock.runExclusive(refresh);
+      async refreshUnlessInFlight(refresh2, useCached) {
+        return this.refreshLock.isLocked ? useCached() : this.refreshLock.runExclusive(refresh2);
       }
       storeCredentials(credentials) {
         this.cached = credentials, this.rejectedAccessKeyIds.clear(), this.generation++;
@@ -77247,10 +77247,10 @@ function fromHex(encoded) {
   }
   return out;
 }
-function toHex(bytes2) {
+function toHex(bytes3) {
   let out = "";
-  for (let i5 = 0; i5 < bytes2.byteLength; i5++)
-    out += SHORT_TO_HEX[bytes2[i5]];
+  for (let i5 = 0; i5 < bytes3.byteLength; i5++)
+    out += SHORT_TO_HEX[bytes3[i5]];
   return out;
 }
 var SHORT_TO_HEX, HEX_TO_SHORT, init_hex_encoding = __esm({
@@ -77301,8 +77301,8 @@ var toUint8Array, init_toUint8Array = __esm({
 function concatBytes(arrays, length) {
   if (length === void 0) {
     length = 0;
-    for (let bytes2 of arrays)
-      length += bytes2.byteLength;
+    for (let bytes3 of arrays)
+      length += bytes3.byteLength;
   }
   let result = new Uint8Array(length), offset = 0;
   for (let buf of arrays)
@@ -78581,13 +78581,13 @@ var ByteArrayCollector, init_ByteArrayCollector = __esm({
       }
       flush() {
         if (this.byteArrays.length === 1) {
-          let bytes2 = this.byteArrays[0];
-          return this.reset(), bytes2;
+          let bytes3 = this.byteArrays[0];
+          return this.reset(), bytes3;
         }
         let aggregation = this.allocByteArray(this.byteLength), cursor = 0;
         for (let i5 = 0; i5 < this.byteArrays.length; ++i5) {
-          let bytes2 = this.byteArrays[i5];
-          aggregation.set(bytes2, cursor), cursor += bytes2.byteLength;
+          let bytes3 = this.byteArrays[i5];
+          aggregation.set(bytes3, cursor), cursor += bytes3.byteLength;
         }
         return this.reset(), aggregation;
       }
@@ -78729,10 +78729,10 @@ var toBytes, getAwsChunkedEncodingStream, init_getAwsChunkedEncodingStream_brows
               controller.close();
               return;
             }
-            let bytes2 = toBytes(value, encoder2);
-            if (bytes2.byteLength !== 0) {
-              hash2?.update(bytes2), controller.enqueue(encoder2.encode(`${bytes2.byteLength.toString(16)}\r
-`)), controller.enqueue(bytes2), controller.enqueue(encoder2.encode(`\r
+            let bytes3 = toBytes(value, encoder2);
+            if (bytes3.byteLength !== 0) {
+              hash2?.update(bytes3), controller.enqueue(encoder2.encode(`${bytes3.byteLength.toString(16)}\r
+`)), controller.enqueue(bytes3), controller.enqueue(encoder2.encode(`\r
 `));
               return;
             }
@@ -78790,16 +78790,16 @@ var init_getAwsChunkedEncodingStream = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/serde/util-stream/headStream.browser.js
-async function headStream(stream, bytes2) {
+async function headStream(stream, bytes3) {
   let byteLengthCounter = 0, chunks = [], reader = stream.getReader(), isDone = !1;
   for (; !isDone; ) {
     let { done, value } = await reader.read();
-    if (value && (chunks.push(value), byteLengthCounter += value?.byteLength ?? 0), byteLengthCounter >= bytes2)
+    if (value && (chunks.push(value), byteLengthCounter += value?.byteLength ?? 0), byteLengthCounter >= bytes3)
       break;
     isDone = done;
   }
   reader.releaseLock();
-  let collected = new Uint8Array(Math.min(bytes2, byteLengthCounter)), offset = 0;
+  let collected = new Uint8Array(Math.min(bytes3, byteLengthCounter)), offset = 0;
   for (let chunk of chunks) {
     if (chunk.byteLength > collected.byteLength - offset) {
       collected.set(chunk.subarray(0, collected.byteLength - offset), offset);
@@ -78822,13 +78822,13 @@ var headStream2, Collector, init_headStream = __esm({
     init_concatBytes();
     init_headStream_browser();
     init_stream_type_check();
-    headStream2 = (stream, bytes2) => isReadableStream(stream) ? headStream(stream, bytes2) : new Promise((resolve2, reject) => {
+    headStream2 = (stream, bytes3) => isReadableStream(stream) ? headStream(stream, bytes3) : new Promise((resolve2, reject) => {
       let collector = new Collector();
-      collector.limit = bytes2, stream.pipe(collector), stream.on("error", (err) => {
+      collector.limit = bytes3, stream.pipe(collector), stream.on("error", (err) => {
         collector.end(), reject(err);
       }), collector.on("error", reject), collector.on("finish", function() {
-        let bytes3 = concatBytes(this.buffers);
-        resolve2(bytes3);
+        let bytes4 = concatBytes(this.buffers);
+        resolve2(bytes4);
       });
     }), Collector = class extends Writable {
       buffers = [];
@@ -78942,8 +78942,8 @@ var streamCollector2, Collector2, init_stream_collector = __esm({
       nodeStream.pipe(collector), nodeStream.on("error", (err) => {
         collector.end(), reject(err);
       }), collector.on("error", reject), collector.on("finish", function() {
-        let bytes2 = concatBytes(this.bufferedBytes);
-        resolve2(bytes2);
+        let bytes3 = concatBytes(this.bufferedBytes);
+        resolve2(bytes3);
       });
     }), Collector2 = class extends Writable2 {
       bufferedBytes = [];
@@ -79849,10 +79849,10 @@ var init_checksum2 = __esm({
 });
 
 // node_modules/@smithy/core/dist-es/submodules/event-streams/eventstream-codec/Int64.js
-function negate(bytes2) {
+function negate(bytes3) {
   for (let i5 = 0; i5 < 8; i5++)
-    bytes2[i5] ^= 255;
-  for (let i5 = 7; i5 > -1 && (bytes2[i5]++, bytes2[i5] === 0); i5--)
+    bytes3[i5] ^= 255;
+  for (let i5 = 7; i5 > -1 && (bytes3[i5]++, bytes3[i5] === 0); i5--)
     ;
 }
 var Int64, init_Int64 = __esm({
@@ -79860,8 +79860,8 @@ var Int64, init_Int64 = __esm({
     init_serde();
     Int64 = class _Int64 {
       bytes;
-      constructor(bytes2) {
-        if (this.bytes = bytes2, bytes2.byteLength !== 8)
+      constructor(bytes3) {
+        if (this.bytes = bytes3, bytes3.byteLength !== 8)
           throw new Error("Int64 buffers must be exactly 8 bytes");
       }
       static fromNumber(number4) {
@@ -79869,14 +79869,14 @@ var Int64, init_Int64 = __esm({
           throw new Error(`${number4} must be finite to represent as an Int64`);
         if (number4 >= 2 ** 63 || number4 < -(2 ** 63))
           throw new Error(`${number4} is too large (or, if negative, too small) to represent as an Int64`);
-        let bytes2 = new Uint8Array(8);
+        let bytes3 = new Uint8Array(8);
         for (let i5 = 7, remaining = Math.abs(Math.round(number4)); i5 > -1 && remaining > 0; i5--, remaining /= 256)
-          bytes2[i5] = remaining;
-        return number4 < 0 && negate(bytes2), new _Int64(bytes2);
+          bytes3[i5] = remaining;
+        return number4 < 0 && negate(bytes3), new _Int64(bytes3);
       }
       valueOf() {
-        let bytes2 = this.bytes.slice(0), negative = bytes2[0] & 128;
-        return negative && negate(bytes2), parseInt(toHex(bytes2), 16) * (negative ? -1 : 1);
+        let bytes3 = this.bytes.slice(0), negative = bytes3[0] & 128;
+        return negative && negate(bytes3), parseInt(toHex(bytes3), 16) * (negative ? -1 : 1);
       }
       toString() {
         return String(this.valueOf());
@@ -79902,12 +79902,12 @@ var HeaderMarshaller, HEADER_VALUE_TYPE, BOOLEAN_TAG, BYTE_TAG, SHORT_TAG, INT_T
         for (let headerName in headers) {
           if (!hasOwn2(headers, headerName))
             continue;
-          let bytes2 = this.fromUtf8(headerName);
-          if (bytes2.byteLength > 255)
-            throw new Error(`@smithy/core/event-streams - header name exceeds 255 bytes: ${bytes2.byteLength}`);
-          chunks.push(Uint8Array.from([bytes2.byteLength]), bytes2, this.formatHeaderValue(headers[headerName]));
+          let bytes3 = this.fromUtf8(headerName);
+          if (bytes3.byteLength > 255)
+            throw new Error(`@smithy/core/event-streams - header name exceeds 255 bytes: ${bytes3.byteLength}`);
+          chunks.push(Uint8Array.from([bytes3.byteLength]), bytes3, this.formatHeaderValue(headers[headerName]));
         }
-        let out = new Uint8Array(chunks.reduce((carry, bytes2) => carry + bytes2.byteLength, 0)), position = 0;
+        let out = new Uint8Array(chunks.reduce((carry, bytes3) => carry + bytes3.byteLength, 0)), position = 0;
         for (let chunk of chunks)
           out.set(chunk, position), position += chunk.byteLength;
         return out;
@@ -79953,13 +79953,13 @@ var HeaderMarshaller, HEADER_VALUE_TYPE, BOOLEAN_TAG, BYTE_TAG, SHORT_TAG, INT_T
         }
       }
       parse(headers) {
-        let out = {}, position = 0, bytes2 = (length) => {
+        let out = {}, position = 0, bytes3 = (length) => {
           if (position + length > headers.byteLength)
             throw new Error("@smithy/core/event-streams - header extends past the end of the header section");
           return new Uint8Array(headers.buffer, headers.byteOffset + position, length);
         };
         for (; position < headers.byteLength; ) {
-          let nameLength = headers.getUint8(position++), name4 = this.toUtf8(bytes2(nameLength));
+          let nameLength = headers.getUint8(position++), name4 = this.toUtf8(bytes3(nameLength));
           switch (position += nameLength, headers.getUint8(position++)) {
             case 0:
               out[name4] = {
@@ -79994,31 +79994,31 @@ var HeaderMarshaller, HEADER_VALUE_TYPE, BOOLEAN_TAG, BYTE_TAG, SHORT_TAG, INT_T
             case 5:
               out[name4] = {
                 type: LONG_TAG,
-                value: new Int64(bytes2(8))
+                value: new Int64(bytes3(8))
               }, position += 8;
               break;
             case 6:
               let binaryLength = headers.getUint16(position, !1);
               position += 2, out[name4] = {
                 type: BINARY_TAG,
-                value: bytes2(binaryLength)
+                value: bytes3(binaryLength)
               }, position += binaryLength;
               break;
             case 7:
               let stringLength = headers.getUint16(position, !1);
               position += 2, out[name4] = {
                 type: STRING_TAG,
-                value: this.toUtf8(bytes2(stringLength))
+                value: this.toUtf8(bytes3(stringLength))
               }, position += stringLength;
               break;
             case 8:
               out[name4] = {
                 type: TIMESTAMP_TAG,
-                value: new Date(new Int64(bytes2(8)).valueOf())
+                value: new Date(new Int64(bytes3(8)).valueOf())
               }, position += 8;
               break;
             case 9:
-              let uuidBytes = bytes2(16);
+              let uuidBytes = bytes3(16);
               position += 16, out[name4] = {
                 type: UUID_TAG,
                 value: `${toHex(uuidBytes.subarray(0, 4))}-${toHex(uuidBytes.subarray(4, 6))}-${toHex(uuidBytes.subarray(6, 8))}-${toHex(uuidBytes.subarray(8, 10))}-${toHex(uuidBytes.subarray(10))}`
@@ -80132,8 +80132,8 @@ var MessageDecoderStream, init_MessageDecoderStream = __esm({
         return this.asyncIterator();
       }
       async *asyncIterator() {
-        for await (let bytes2 of this.options.inputStream)
-          yield this.options.decoder.decode(bytes2);
+        for await (let bytes3 of this.options.inputStream)
+          yield this.options.decoder.decode(bytes3);
       }
     };
   }
@@ -80396,8 +80396,8 @@ var resolveEventStreamSerdeConfig, init_EventStreamSerdeConfig = __esm({
 // node_modules/@smithy/core/dist-es/submodules/event-streams/EventStreamSerde.js
 function toInt64(value) {
   if (typeof value == "bigint") {
-    let bytes2 = new Uint8Array(8);
-    return new DataView(bytes2.buffer).setBigInt64(0, value), new Int64(bytes2);
+    let bytes3 = new Uint8Array(8);
+    return new DataView(bytes3.buffer).setBigInt64(0, value), new Int64(bytes3);
   }
   return Int64.fromNumber(value);
 }
@@ -80875,14 +80875,14 @@ var HttpBindingProtocol, init_HttpBindingProtocol = __esm({
       async deserializeResponse(operationSchema, context, response) {
         let deserializer = this.deserializer, directDeserializer = typeof deserializer.readCodec == "function" ? deserializer : void 0, ns = HttpBindingNormalizedSchema.of(operationSchema.output), responseBindings = ns.getHttpBindings().response, dataObject = {};
         if (response.statusCode >= 300) {
-          let bytes2 = await collectBody(response.body, context);
-          throw bytes2.byteLength > 0 && Object.assign(dataObject, await deserializer.read(15, bytes2)), await this.handleError(operationSchema, context, response, dataObject, this.deserializeMetadata(response)), new Error("@smithy/core/protocols - HTTP Protocol error handler failed to throw.");
+          let bytes3 = await collectBody(response.body, context);
+          throw bytes3.byteLength > 0 && Object.assign(dataObject, await deserializer.read(15, bytes3)), await this.handleError(operationSchema, context, response, dataObject, this.deserializeMetadata(response)), new Error("@smithy/core/protocols - HTTP Protocol error handler failed to throw.");
         }
         let nonHttpBindingMembers = await this.deserializeHttpMessage(ns, context, response, dataObject);
         if (nonHttpBindingMembers.length) {
-          let bytes2 = await collectBody(response.body, context);
-          if (bytes2.byteLength > 0) {
-            let dataFromBody = await (directDeserializer ? directDeserializer.readCodec(responseBindings.syntheticBodySchema, bytes2) : deserializer.read(responseBindings.syntheticBodySchema, bytes2));
+          let bytes3 = await collectBody(response.body, context);
+          if (bytes3.byteLength > 0) {
+            let dataFromBody = await (directDeserializer ? directDeserializer.readCodec(responseBindings.syntheticBodySchema, bytes3) : deserializer.read(responseBindings.syntheticBodySchema, bytes3));
             for (let member2 of nonHttpBindingMembers)
               dataFromBody[member2] != null && (dataObject[member2] = dataFromBody[member2]);
           }
@@ -80899,8 +80899,8 @@ var HttpBindingProtocol, init_HttpBindingProtocol = __esm({
               responseSchema: ns
             }) : dataObject[memberName] = sdkStreamMixin2(response.body);
           else if (response.body) {
-            let bytes2 = await collectBody(response.body, context);
-            bytes2.byteLength > 0 && (dataObject[memberName] = await (directDeserializer ? directDeserializer.readPayload(value, bytes2) : deserializer.read(memberSchema, bytes2)));
+            let bytes3 = await collectBody(response.body, context);
+            bytes3.byteLength > 0 && (dataObject[memberName] = await (directDeserializer ? directDeserializer.readPayload(value, bytes3) : deserializer.read(memberSchema, bytes3)));
           }
         }
         for (let header in headers) {
@@ -80976,8 +80976,8 @@ var RpcProtocol, init_RpcProtocol = __esm({
       async deserializeResponse(operationSchema, context, response) {
         let deserializer = this.deserializer, ns = NormalizedSchema.of(operationSchema.output), dataObject = {};
         if (this.isErrorResponse(response.statusCode)) {
-          let bytes2 = await collectBody(response.body, context);
-          throw bytes2.byteLength > 0 && Object.assign(dataObject, await deserializer.read(15, bytes2)), await this.handleError(operationSchema, context, response, dataObject, this.deserializeMetadata(response)), new Error("@smithy/core/protocols - RPC Protocol error handler failed to throw.");
+          let bytes3 = await collectBody(response.body, context);
+          throw bytes3.byteLength > 0 && Object.assign(dataObject, await deserializer.read(15, bytes3)), await this.handleError(operationSchema, context, response, dataObject, this.deserializeMetadata(response)), new Error("@smithy/core/protocols - RPC Protocol error handler failed to throw.");
         }
         for (let header in response.headers) {
           if (!hasOwn2(response.headers, header))
@@ -80993,8 +80993,8 @@ var RpcProtocol, init_RpcProtocol = __esm({
             initialResponseContainer: dataObject
           });
         else {
-          let bytes2 = await collectBody(response.body, context);
-          bytes2.byteLength > 0 && Object.assign(dataObject, await deserializer.read(ns, bytes2));
+          let bytes3 = await collectBody(response.body, context);
+          bytes3.byteLength > 0 && Object.assign(dataObject, await deserializer.read(ns, bytes3));
         }
         return dataObject.$metadata = this.deserializeMetadata(response), dataObject;
       }
@@ -81865,12 +81865,12 @@ var JsonBytesStringAdapter, warned, init_JsonBytesStringAdapter = __esm({
     init_serde();
     JsonBytesStringAdapter = class _JsonBytesStringAdapter extends Uint8Array {
       string = null;
-      static allocUnsafe(bytes2) {
+      static allocUnsafe(bytes3) {
         if (typeof Buffer == "function") {
-          let buffer = Buffer.allocUnsafe(bytes2);
+          let buffer = Buffer.allocUnsafe(bytes3);
           return new _JsonBytesStringAdapter(buffer.buffer, buffer.byteOffset, buffer.byteLength);
         }
-        return new _JsonBytesStringAdapter(bytes2);
+        return new _JsonBytesStringAdapter(bytes3);
       }
       toString() {
         return this.s();
@@ -87636,10 +87636,10 @@ var require_dist_cjs2 = __commonJS({
         for (let headerName in headers) {
           if (!hasOwn4(headers, headerName))
             continue;
-          let bytes2 = fromUtf83(headerName);
-          chunks.push(Uint8Array.from([bytes2.byteLength]), bytes2, this.formatHeaderValue(headers[headerName]));
+          let bytes3 = fromUtf83(headerName);
+          chunks.push(Uint8Array.from([bytes3.byteLength]), bytes3, this.formatHeaderValue(headers[headerName]));
         }
-        let out = new Uint8Array(chunks.reduce((carry, bytes2) => carry + bytes2.byteLength, 0)), position = 0;
+        let out = new Uint8Array(chunks.reduce((carry, bytes3) => carry + bytes3.byteLength, 0)), position = 0;
         for (let chunk of chunks)
           out.set(chunk, position), position += chunk.byteLength;
         return out;
@@ -87685,30 +87685,30 @@ var require_dist_cjs2 = __commonJS({
     })(HEADER_VALUE_TYPE2 || (HEADER_VALUE_TYPE2 = {}));
     var UUID_PATTERN2 = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/, Int642 = class _Int64 {
       bytes;
-      constructor(bytes2) {
-        if (this.bytes = bytes2, bytes2.byteLength !== 8)
+      constructor(bytes3) {
+        if (this.bytes = bytes3, bytes3.byteLength !== 8)
           throw new Error("Int64 buffers must be exactly 8 bytes");
       }
       static fromNumber(number4) {
         if (number4 > 9223372036854776e3 || number4 < -9223372036854776e3)
           throw new Error(`${number4} is too large (or, if negative, too small) to represent as an Int64`);
-        let bytes2 = new Uint8Array(8);
+        let bytes3 = new Uint8Array(8);
         for (let i5 = 7, remaining = Math.abs(Math.round(number4)); i5 > -1 && remaining > 0; i5--, remaining /= 256)
-          bytes2[i5] = remaining;
-        return number4 < 0 && negate2(bytes2), new _Int64(bytes2);
+          bytes3[i5] = remaining;
+        return number4 < 0 && negate2(bytes3), new _Int64(bytes3);
       }
       valueOf() {
-        let bytes2 = this.bytes.slice(0), negative = bytes2[0] & 128;
-        return negative && negate2(bytes2), parseInt(toHex2(bytes2), 16) * (negative ? -1 : 1);
+        let bytes3 = this.bytes.slice(0), negative = bytes3[0] & 128;
+        return negative && negate2(bytes3), parseInt(toHex2(bytes3), 16) * (negative ? -1 : 1);
       }
       toString() {
         return String(this.valueOf());
       }
     };
-    function negate2(bytes2) {
+    function negate2(bytes3) {
       for (let i5 = 0; i5 < 8; i5++)
-        bytes2[i5] ^= 255;
-      for (let i5 = 7; i5 > -1 && (bytes2[i5]++, bytes2[i5] === 0); i5--)
+        bytes3[i5] ^= 255;
+      for (let i5 = 7; i5 > -1 && (bytes3[i5]++, bytes3[i5] === 0); i5--)
         ;
     }
     var ALGORITHM_QUERY_PARAM = "X-Amz-Algorithm", CREDENTIAL_QUERY_PARAM = "X-Amz-Credential", AMZ_DATE_QUERY_PARAM = "X-Amz-Date", SIGNED_HEADERS_QUERY_PARAM = "X-Amz-SignedHeaders", EXPIRES_QUERY_PARAM = "X-Amz-Expires", SIGNATURE_QUERY_PARAM = "X-Amz-Signature", TOKEN_QUERY_PARAM = "X-Amz-Security-Token", REGION_SET_PARAM = "X-Amz-Region-Set", AUTH_HEADER = "authorization", AMZ_DATE_HEADER = AMZ_DATE_QUERY_PARAM.toLowerCase(), DATE_HEADER = "date", GENERATED_HEADERS = [AUTH_HEADER, AMZ_DATE_HEADER, DATE_HEADER], SIGNATURE_HEADER = SIGNATURE_QUERY_PARAM.toLowerCase(), SHA256_HEADER = "x-amz-content-sha256", TOKEN_HEADER = TOKEN_QUERY_PARAM.toLowerCase(), HOST_HEADER = "host", ALWAYS_UNSIGNABLE_HEADERS = {
@@ -88174,8 +88174,8 @@ var defaultErrorHandler2, defaultSuccessHandler2, s3ExpressHttpSigningMiddleware
 
 // node_modules/@aws-sdk/middleware-sdk-s3/dist-es/submodules/s3/to-stream/toStream.js
 import { Readable as Readable7 } from "node:stream";
-function toStream(bytes2) {
-  return Readable7.from(Buffer.from(bytes2));
+function toStream(bytes3) {
+  return Readable7.from(Buffer.from(bytes3));
 }
 var init_toStream = __esm({
   "node_modules/@aws-sdk/middleware-sdk-s3/dist-es/submodules/s3/to-stream/toStream.js"() {
@@ -88759,13 +88759,13 @@ var import_xml_builder, XmlShapeDeserializer, init_XmlShapeDeserializer = __esm(
       setSerdeContext(serdeContext) {
         this.serdeContext = serdeContext, this.stringDeserializer.setSerdeContext(serdeContext);
       }
-      read(schema2, bytes2, key2) {
+      read(schema2, bytes3, key2) {
         let ns = NormalizedSchema.of(schema2), memberSchemas = ns.getMemberSchemas();
         if (ns.isStructSchema() && ns.isMemberSchema() && !!Object.values(memberSchemas).find((memberNs) => !!memberNs.getMemberTraits().eventPayload)) {
           let output2 = {}, memberName = Object.keys(memberSchemas)[0];
-          return memberSchemas[memberName].isBlobSchema() ? output2[memberName] = bytes2 : output2[memberName] = this.read(memberSchemas[memberName], bytes2), output2;
+          return memberSchemas[memberName].isBlobSchema() ? output2[memberName] = bytes3 : output2[memberName] = this.read(memberSchemas[memberName], bytes3), output2;
         }
-        let xmlString = (this.serdeContext?.utf8Encoder ?? toUtf8)(bytes2), parsedObject = this.parseXml(xmlString);
+        let xmlString = (this.serdeContext?.utf8Encoder ?? toUtf8)(bytes3), parsedObject = this.parseXml(xmlString);
         return this.readSchema(schema2, key2 ? parsedObject[key2] : parsedObject);
       }
       readSchema(_schema, value) {
@@ -88988,15 +88988,15 @@ var AwsQueryProtocol, init_AwsQueryProtocol = __esm({
       async deserializeResponse(operationSchema, context, response) {
         let deserializer = this.deserializer, ns = NormalizedSchema.of(operationSchema.output), dataObject = {};
         if (response.statusCode >= 300) {
-          let bytes3 = await collectBody(response.body, context);
-          bytes3.byteLength > 0 && Object.assign(dataObject, await deserializer.read(15, bytes3)), await this.handleError(operationSchema, context, response, dataObject, this.deserializeMetadata(response));
+          let bytes4 = await collectBody(response.body, context);
+          bytes4.byteLength > 0 && Object.assign(dataObject, await deserializer.read(15, bytes4)), await this.handleError(operationSchema, context, response, dataObject, this.deserializeMetadata(response));
         }
         for (let header in response.headers) {
           let value = response.headers[header];
           delete response.headers[header], response.headers[header.toLowerCase()] = value;
         }
-        let shortName = operationSchema.name.split("#")[1] ?? operationSchema.name, awsQueryResultKey = ns.isStructSchema() && this.useNestedResult() ? shortName + "Result" : void 0, bytes2 = await collectBody(response.body, context);
-        return bytes2.byteLength > 0 && Object.assign(dataObject, await deserializer.read(ns, bytes2, awsQueryResultKey)), dataObject.$metadata = this.deserializeMetadata(response), dataObject;
+        let shortName = operationSchema.name.split("#")[1] ?? operationSchema.name, awsQueryResultKey = ns.isStructSchema() && this.useNestedResult() ? shortName + "Result" : void 0, bytes3 = await collectBody(response.body, context);
+        return bytes3.byteLength > 0 && Object.assign(dataObject, await deserializer.read(ns, bytes3, awsQueryResultKey)), dataObject.$metadata = this.deserializeMetadata(response), dataObject;
       }
       useNestedResult() {
         return !0;
@@ -89090,8 +89090,8 @@ var import_xml_builder2, XmlShapeSerializer, init_XmlShapeSerializer = __esm({
       }
       flush() {
         if (this.byteBuffer !== void 0) {
-          let bytes2 = this.byteBuffer;
-          return delete this.byteBuffer, bytes2;
+          let bytes3 = this.byteBuffer;
+          return delete this.byteBuffer, bytes3;
         }
         if (this.stringBuffer !== void 0) {
           let str2 = this.stringBuffer;
@@ -90886,7 +90886,7 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
       connect(url2) {
         return this.connectOptions === void 0 ? http22.connect(url2) : http22.connect(url2, this.connectOptions);
       }
-    }, { constants } = http22, NodeHttp2Handler = class _NodeHttp2Handler {
+    }, { constants: constants2 } = http22, NodeHttp2Handler = class _NodeHttp2Handler {
       config;
       configProvider;
       metadata = { handlerProtocol: "h2" };
@@ -90938,8 +90938,8 @@ or increase socketAcquisitionWarningTimeout=(millis) in the NodeHttpHandler conf
           queryString && (path9 += `?${queryString}`), request.fragment && (path9 += `#${request.fragment}`);
           let clientHttp2Stream = session.request({
             ...request.headers,
-            [constants.HTTP2_HEADER_PATH]: path9,
-            [constants.HTTP2_HEADER_METHOD]: method
+            [constants2.HTTP2_HEADER_PATH]: path9,
+            [constants2.HTTP2_HEADER_METHOD]: method
           });
           if (effectiveRequestTimeout ? clientHttp2Stream.setTimeout(effectiveRequestTimeout, () => {
             clientHttp2Stream.close();
@@ -92055,7 +92055,7 @@ var require_dist_cjs9 = __commonJS({
       if (Date.now() - lastRefreshAttemptTime < 30 * 1e3)
         return validateTokenExpiry(existingToken), existingToken;
       validateTokenKey("clientId", ssoToken.clientId, !0), validateTokenKey("clientSecret", ssoToken.clientSecret, !0), validateTokenKey("refreshToken", ssoToken.refreshToken, !0);
-      let refresh = (async () => {
+      let refresh2 = (async () => {
         try {
           lastRefreshAttemptTimes.set(ssoSessionName, Date.now());
           let newSsoOidcToken = await getNewSsoOidcToken(ssoToken, ssoRegion, init2, callerClientConfig);
@@ -92078,9 +92078,9 @@ var require_dist_cjs9 = __commonJS({
           return validateTokenExpiry(existingToken), existingToken;
         }
       })();
-      inFlightRefreshes.set(ssoSessionName, refresh);
+      inFlightRefreshes.set(ssoSessionName, refresh2);
       try {
-        return await refresh;
+        return await refresh2;
       } finally {
         inFlightRefreshes.delete(ssoSessionName);
       }
@@ -94864,7 +94864,7 @@ var require_dist_cjs11 = __commonJS({
 // node_modules/@aws-sdk/credential-provider-process/dist-cjs/index.js
 var require_dist_cjs12 = __commonJS({
   "node_modules/@aws-sdk/credential-provider-process/dist-cjs/index.js"(exports) {
-    var { externalDataInterceptor: externalDataInterceptor2, CredentialsProviderError: CredentialsProviderError2, parseKnownFiles: parseKnownFiles2, getProfileName: getProfileName2 } = (init_config2(), __toCommonJS(config_exports)), { exec } = __require("node:child_process"), { promisify: promisify2 } = __require("node:util"), { setCredentialFeature: setCredentialFeature2 } = (init_client3(), __toCommonJS(client_exports2)), getValidatedProcessCredentials = (profileName, data, profiles) => {
+    var { externalDataInterceptor: externalDataInterceptor2, CredentialsProviderError: CredentialsProviderError2, parseKnownFiles: parseKnownFiles2, getProfileName: getProfileName2 } = (init_config2(), __toCommonJS(config_exports)), { exec } = __require("node:child_process"), { promisify: promisify4 } = __require("node:util"), { setCredentialFeature: setCredentialFeature2 } = (init_client3(), __toCommonJS(client_exports2)), getValidatedProcessCredentials = (profileName, data, profiles) => {
       if (data.Version !== 1)
         throw Error(`Profile ${profileName} credential_process did not return Version 1.`);
       if (data.AccessKeyId === void 0 || data.SecretAccessKey === void 0)
@@ -94890,7 +94890,7 @@ var require_dist_cjs12 = __commonJS({
       if (profiles[profileName]) {
         let credentialProcess = profile.credential_process;
         if (credentialProcess !== void 0) {
-          let execPromise = promisify2(externalDataInterceptor2?.getTokenRecord?.().exec ?? exec);
+          let execPromise = promisify4(externalDataInterceptor2?.getTokenRecord?.().exec ?? exec);
           try {
             let { stdout } = await execPromise(credentialProcess), data;
             try {
@@ -104912,35 +104912,35 @@ function cleanEnum(obj) {
   return Object.entries(obj).filter(([k6, _]) => Number.isNaN(Number.parseInt(k6, 10))).map((el) => el[1]);
 }
 function base64ToUint8Array(base643) {
-  let binaryString = atob(base643), bytes2 = new Uint8Array(binaryString.length);
+  let binaryString = atob(base643), bytes3 = new Uint8Array(binaryString.length);
   for (let i5 = 0; i5 < binaryString.length; i5++)
-    bytes2[i5] = binaryString.charCodeAt(i5);
-  return bytes2;
+    bytes3[i5] = binaryString.charCodeAt(i5);
+  return bytes3;
 }
-function uint8ArrayToBase64(bytes2) {
+function uint8ArrayToBase64(bytes3) {
   let binaryString = "";
-  for (let i5 = 0; i5 < bytes2.length; i5++)
-    binaryString += String.fromCharCode(bytes2[i5]);
+  for (let i5 = 0; i5 < bytes3.length; i5++)
+    binaryString += String.fromCharCode(bytes3[i5]);
   return btoa(binaryString);
 }
 function base64urlToUint8Array(base64url3) {
   let base643 = base64url3.replace(/-/g, "+").replace(/_/g, "/"), padding = "=".repeat((4 - base643.length % 4) % 4);
   return base64ToUint8Array(base643 + padding);
 }
-function uint8ArrayToBase64url(bytes2) {
-  return uint8ArrayToBase64(bytes2).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+function uint8ArrayToBase64url(bytes3) {
+  return uint8ArrayToBase64(bytes3).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 }
 function hexToUint8Array(hex3) {
   let cleanHex = hex3.replace(/^0x/, "");
   if (cleanHex.length % 2 !== 0)
     throw new Error("Invalid hex string length");
-  let bytes2 = new Uint8Array(cleanHex.length / 2);
+  let bytes3 = new Uint8Array(cleanHex.length / 2);
   for (let i5 = 0; i5 < cleanHex.length; i5 += 2)
-    bytes2[i5 / 2] = Number.parseInt(cleanHex.slice(i5, i5 + 2), 16);
-  return bytes2;
+    bytes3[i5 / 2] = Number.parseInt(cleanHex.slice(i5, i5 + 2), 16);
+  return bytes3;
 }
-function uint8ArrayToHex(bytes2) {
-  return Array.from(bytes2).map((b6) => b6.toString(16).padStart(2, "0")).join("");
+function uint8ArrayToHex(bytes3) {
+  return Array.from(bytes3).map((b6) => b6.toString(16).padStart(2, "0")).join("");
 }
 var Class = class {
   constructor(..._args) {
@@ -132732,6 +132732,10 @@ var webPush = new WebPushLib(), setGCMAPIKey = webPush.setGCMAPIKey, setVapidDet
 var import_express5 = __toESM(require_express2(), 1);
 import fs32 from "node:fs";
 import path8 from "node:path";
+import { promisify as promisify3 } from "node:util";
+import { brotliDecompress } from "node:zlib";
+import { promisify as promisify2 } from "node:util";
+import { brotliCompress, constants } from "node:zlib";
 var __defProp3 = Object.defineProperty, __getOwnPropNames2 = Object.getOwnPropertyNames, __esm2 = (fn, res, err) => function() {
   if (err) throw err[0];
   try {
@@ -133964,7 +133968,7 @@ function cachedPicture(key2, make) {
   return making.set(key2, job), job;
 }
 init_config4();
-var scryptAsync = promisify(scrypt), COST = { N: 2 ** 15, r: 8, p: 3, maxmem: 128 * 1024 * 1024 }, newToken = (bytes2 = 16) => randomBytes(bytes2).toString("base64url"), sha256 = (s2) => createHash8("sha256").update(s2).digest("hex");
+var scryptAsync = promisify(scrypt), COST = { N: 2 ** 15, r: 8, p: 3, maxmem: 128 * 1024 * 1024 }, newToken = (bytes3 = 16) => randomBytes(bytes3).toString("base64url"), sha256 = (s2) => createHash8("sha256").update(s2).digest("hex");
 async function hashPassword(password) {
   let salt = randomBytes(16);
   return `scrypt$${salt.toString("base64url")}$${(await scryptAsync(password.normalize("NFKC"), salt, 32, COST)).toString("base64url")}`;
@@ -134203,7 +134207,9 @@ async function cached2(key2, seconds, load) {
   if (store.size >= MAX) for (let k6 of [...store.keys()].slice(0, MAX / 4)) store.delete(k6);
   return store.set(key2, { value, expires: Date.now() + seconds * 1e3 }), value;
 }
-var clearCache = () => store.clear();
+var cleared = 0, clearCache = () => {
+  store.clear(), cleared++;
+}, generation = () => cleared;
 init_db();
 var HOME_SECTIONS = ["today", "upcoming", "popular", "templates", "categories", "calendar", "knowledge", "messages"], link = external_exports.union([external_exports.literal(""), external_exports.url({ protocol: /^https$/ }).max(300)]), siteCode = external_exports.preprocess((v2) => typeof v2 == "string" ? /\bcontent\s*=\s*["']?([^"'\s>]+)/i.exec(v2)?.[1] ?? v2 : v2, external_exports.string().trim().max(100, "Paste the code only").regex(/^[\w-]*$/, "Paste the code only").default("")), seoSchema = external_exports.object({
   indexing: external_exports.boolean().default(!0),
@@ -134456,8 +134462,8 @@ var compact = (d5) => d5.replaceAll("-", ""), escape2 = (s2) => s2.replace(/[\\;
 function fold(line4) {
   let out = [], current = "", size = 0;
   for (let ch of line4) {
-    let bytes2 = new TextEncoder().encode(ch).length;
-    size + bytes2 > 74 && (out.push(current), current = " ", size = 1), current += ch, size += bytes2;
+    let bytes3 = new TextEncoder().encode(ch).length;
+    size + bytes3 > 74 && (out.push(current), current = " ", size = 1), current += ch, size += bytes3;
   }
   return [...out, current].join(`\r
 `);
@@ -163147,13 +163153,13 @@ function placeFrom(q4) {
   return { country: /^[A-Z]{2}$/.test(country) ? country : "IN", state: /^[A-Z]{2,3}$/.test(state2) ? state2 : "", tz: tz && isTimeZone(tz) ? tz : "Asia/Kolkata" };
 }
 var WISHES_TO_INDEX = 4, include = { category: !0, categories: !0, regions: !0, image: !0 }, loadFestivals = () => cached2("festivals", 300, async () => {
-  let [festivals, dates, ready3, wishes] = await Promise.all([
+  let [festivals, dates, ready4, wishes] = await Promise.all([
     db.festival.findMany({ where: { isPublished: !0 }, include, orderBy: [{ importance: "desc" }, { name: "asc" }] }),
     db.festivalDate.findMany(),
     db.translation.findMany({ where: { entityType: "festival", field: { in: ["name", "summary"] } }, select: { entityId: !0, lang: !0 } }),
     db.wish.groupBy({ by: ["festivalId", "lang"], where: { isPublished: !0 }, _count: !0 })
   ]), fields = /* @__PURE__ */ new Map();
-  for (let r5 of ready3) fields.set(`${r5.entityId}:${r5.lang}`, (fields.get(`${r5.entityId}:${r5.lang}`) ?? 0) + 1);
+  for (let r5 of ready4) fields.set(`${r5.entityId}:${r5.lang}`, (fields.get(`${r5.entityId}:${r5.lang}`) ?? 0) + 1);
   let byFestival = Map.groupBy(dates, (d5) => d5.festivalId);
   return festivals.map((f6) => {
     let langs = LANGUAGE_CODES.filter((l4) => fields.get(`${f6.id}:${l4}`) === 2);
@@ -164632,8 +164638,8 @@ var api = (0, import_express2.Router)(), langOf = (req) => LANGUAGE_CODES.includ
   res.set("cache-control", `public, max-age=${seconds}, stale-while-revalidate=300`);
 };
 api.get("/health", async (_req, res) => {
-  let ready3 = !!await db.festival.findFirst({ select: { id: !0 } });
-  res.status(ready3 ? 200 : 503).json({ ok: ready3 });
+  let ready4 = !!await db.festival.findFirst({ select: { id: !0 } });
+  res.status(ready4 ? 200 : 503).json({ ok: ready4 });
 });
 api.get("/site", async (req, res) => {
   res.json(await siteInfo(langOf(req)));
@@ -164993,7 +164999,35 @@ var finish = (app2) => app2.use(errorHandler);
 init_config4();
 init_db();
 init_config4();
-var WEB = path8.join(ROOT, "apps/web"), FROM_SEARCH = /^(https?:\/\/([\w-]+\.)*(google|bing|yahoo|duckduckgo|yandex|ecosia|brave)\.|android-app:\/\/com\.google)/;
+var PUBLIC = /^(\/[a-z]{2})?(\/|\/(festivals|festival-calendar|wishes|greeting-templates|articles)(\/[a-z0-9-]+){0,2}|\/(memes|create|about-festivals|about|privacy|terms|disclaimer|contact)|\/[a-z0-9-]+-wishes)?$/, THEME = /^(dark|light)$/, PLACE = /^[A-Z]{2}\|([A-Z]{2,3})?\|[\w/+-]{2,60}$/, lookOf = (cookies = {}) => {
+  let [theme, place2] = [String(cookies.sw_theme ?? ""), String(cookies.sw_prefs ?? "")];
+  return { theme: THEME.test(theme) ? theme : "", place: PLACE.test(place2) ? place2 : "" };
+}, cookiesFor = (l4) => [l4.theme && `sw_theme=${l4.theme}`, l4.place && `sw_prefs=${encodeURIComponent(l4.place)}`].filter(Boolean).join("; "), pageKey = (url2, l4) => PUBLIC.test(url2) ? `${url2} ${l4.theme} ${l4.place}` : null, FRESH = 6e4, USABLE = 10 * 6e4, MAX_BYTES2 = 20 * 1024 * 1024, compress2 = promisify2(brotliCompress), ready3 = /* @__PURE__ */ new Map(), making2 = /* @__PURE__ */ new Map(), bytes2 = 0;
+function drop(key2) {
+  bytes2 -= ready3.get(key2)?.body.length ?? 0, ready3.delete(key2);
+}
+function refresh(key2, make) {
+  let now = generation(), id3 = `${now} ${key2}`, job = making2.get(id3);
+  return job || (job = (async () => {
+    let html = await make();
+    if (html === null) return null;
+    let entry = { body: await compress2(html, { params: { [constants.BROTLI_PARAM_QUALITY]: 5, [constants.BROTLI_PARAM_SIZE_HINT]: Buffer.byteLength(html) } }), made: Date.now(), generation: now };
+    if (now === generation()) {
+      drop(key2), ready3.set(key2, entry), bytes2 += entry.body.length;
+      for (let old of ready3.keys()) if (bytes2 > MAX_BYTES2) drop(old);
+      else break;
+    }
+    return entry;
+  })().finally(() => making2.delete(id3)), making2.set(id3, job)), job;
+}
+async function readyPage(key2, make) {
+  let hit = ready3.get(key2), age = hit && hit.generation === generation() ? Date.now() - hit.made : 1 / 0;
+  if (hit && age < FRESH) return hit.body;
+  let next = refresh(key2, make);
+  return hit && age < USABLE ? (next.catch(() => {
+  }), hit.body) : (await next)?.body ?? null;
+}
+var WEB = path8.join(ROOT, "apps/web"), decompress = promisify3(brotliDecompress), FROM_SEARCH = /^(https?:\/\/([\w-]+\.)*(google|bing|yahoo|duckduckgo|yandex|ecosia|brave)\.|android-app:\/\/com\.google)/;
 function languageFor(req, enabled) {
   let chosen = req.cookies?.sw_lang;
   return enabled.includes(chosen) ? chosen : FROM_SEARCH.test(req.get("referer") ?? "") ? "en" : (req.get("accept-language") ?? "").slice(0, 500).split(",").map((part, i5) => {
@@ -165001,7 +165035,7 @@ function languageFor(req, enabled) {
     return { code: tag.split("-")[0], q: Number.isFinite(q4) ? q4 : 0, i: i5 };
   }).filter((w2) => w2.q > 0 && enabled.includes(w2.code)).sort((a6, b6) => b6.q - a6.q || a6.i - b6.i)[0]?.code ?? "en";
 }
-var toWeb = (req) => new Request(new URL(req.originalUrl.replace(/^\/{2,}/, "/"), config2.PUBLIC_URL), { headers: { cookie: req.get("cookie") ?? "" } });
+var toWeb = (req) => new Request(new URL(req.originalUrl.replace(/^\/{2,}/, "/"), config2.PUBLIC_URL), { headers: { cookie: cookiesFor(lookOf(req.cookies)) } });
 async function addPages(app2) {
   process.env.SW_API_ORIGIN = `http://127.0.0.1:${config2.PORT}`, process.env.SW_API_KEY = INTERNAL_KEY;
   let page2, fix = () => {
@@ -165033,12 +165067,16 @@ async function addPages(app2) {
         let best = languageFor(req, (await getLanguages()).map((l4) => l4.code));
         if (best !== "en") return void res.set("cache-control", "private, no-store").redirect(302, withLang(plain2, best) + req.originalUrl.slice(req.path.length));
       }
-      let { template, render } = await page2(req.originalUrl), r5 = await render(toWeb(req), report2);
+      let fill = (template2, r22) => template2.replace('<html lang="en">', () => `<html ${r22.attributes}>`).replace("<!--head-->", () => r22.head).replace("<!--app-->", () => r22.html).replace("<!--state-->", () => r22.state), { template, render } = await page2(req.originalUrl), key2 = isProd ? pageKey(req.originalUrl, lookOf(req.cookies)) : null, made;
+      if (key2) {
+        let body = await readyPage(key2, async () => (made = await render(toWeb(req), report2), made.status === 200 && !made.redirect ? fill(template, made) : null));
+        if (body)
+          return res.set("cache-control", "private, no-cache").vary("Accept-Encoding").type("html"), req.acceptsEncodings("br") ? void res.set("content-encoding", "br").send(body) : void res.send(await decompress(body));
+      }
+      let r5 = made ?? await render(toWeb(req), report2);
       if (r5.redirect) return void res.redirect(r5.status, r5.redirect);
       let greeting = /^(\/[a-z]{2})?\/(g|manage)\//.test(req.path);
-      greeting && res.set("referrer-policy", "origin");
-      let html = template.replace('<html lang="en">', () => `<html ${r5.attributes}>`).replace("<!--head-->", () => r5.head).replace("<!--app-->", () => r5.html).replace("<!--state-->", () => r5.state);
-      res.status(r5.status).set("cache-control", greeting ? "private, no-store" : "private, no-cache").type("html").send(html);
+      greeting && res.set("referrer-policy", "origin"), res.status(r5.status).set("cache-control", greeting ? "private, no-store" : "private, no-cache").type("html").send(fill(template, r5));
     } catch (e5) {
       report2(e5), res.status(500).type("html").send('<!doctype html><meta charset="utf-8"><title>Something went wrong</title><meta name="viewport" content="width=device-width"><body style="font:1.1rem system-ui;padding:3rem;max-width:40rem;margin:auto"><h1>Something went wrong</h1><p>Please try again in a moment.</p>');
     }
