@@ -120,8 +120,9 @@ describe('library', () => {
     expect(entry(`/festival-calendar/${year}`)).toBeTruthy();
     expect(entry(`/hi/festival-calendar/${year + 1}/february`)).toBeTruthy();
     // A page whose main text exists only in English is not offered in other languages.
-    expect(entry('/festivals/boxing-day')).toBeTruthy();
-    expect(entry('/ur/festivals/boxing-day')).toBe('');
+    expect(entry('/articles/how-to-write-a-wish')).toBeTruthy();
+    expect(entry('/ur/articles/how-to-write-a-wish')).toBe('');
+    expect(entry('/ur/festivals/boxing-day')).toBeTruthy();
     expect((await http().get('/robots.txt').expect(200)).text).toContain('Disallow: /admin');
   });
 });
