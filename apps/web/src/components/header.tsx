@@ -36,7 +36,7 @@ export function LanguageSelect({ className, small }: { className?: string; small
       <select value={lang} onChange={(e) => {
         setLanguage(e.target.value);
         window.location.assign(withLang(splitLang(pathname).path, e.target.value) + search);
-      }} className={cn('min-h-11 max-w-32 bg-transparent px-1.5 outline-none xl:max-w-24 2xl:max-w-32 [&>option]:bg-surface', small && 'absolute inset-0 size-full max-w-none cursor-pointer opacity-0')}>
+      }} className={cn('min-h-11 max-w-32 bg-transparent px-1.5 outline-none xl:max-w-28 2xl:max-w-32 [&>option]:bg-surface', small && 'absolute inset-0 size-full max-w-none cursor-pointer opacity-0')}>
         {site.languages.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.nativeName}</option>)}
       </select>
     </label>
