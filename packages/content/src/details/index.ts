@@ -47,6 +47,12 @@ import kn3 from './kn-3';
 import kn4 from './kn-4';
 import kn5 from './kn-5';
 import knWords from './kn-words';
+import ml1 from './ml-1';
+import ml2 from './ml-2';
+import ml3 from './ml-3';
+import ml4 from './ml-4';
+import ml5 from './ml-5';
+import mlWords from './ml-words';
 
 /**
  * The full text of the festival pages by language, translated from the English text in "festivals".
@@ -54,7 +60,7 @@ import knWords from './kn-words';
  * S summary, D introduction, M how the date is found, and the sections of the page.
  * All await review by a native speaker.
  */
-const FILES: Record<string, string[]> = { hi: [hi1, hi2, hi3, hi4, hi5], bn: [bn1, bn2, bn3, bn4, bn5], mr: [mr1, mr2, mr3, mr4, mr5], gu: [gu1, gu2, gu3, gu4, gu5], pa: [pa1, pa2, pa3, pa4, pa5], ta: [ta1, ta2, ta3, ta4, ta5], te: [te1, te2, te3, te4, te5], kn: [kn1, kn2, kn3, kn4, kn5] };
+const FILES: Record<string, string[]> = { hi: [hi1, hi2, hi3, hi4, hi5], bn: [bn1, bn2, bn3, bn4, bn5], mr: [mr1, mr2, mr3, mr4, mr5], gu: [gu1, gu2, gu3, gu4, gu5], pa: [pa1, pa2, pa3, pa4, pa5], ta: [ta1, ta2, ta3, ta4, ta5], te: [te1, te2, te3, te4, te5], kn: [kn1, kn2, kn3, kn4, kn5], ml: [ml1, ml2, ml3, ml4, ml5] };
 /** Languages in which every festival page is complete. */
 export const FULL_LANGUAGES = Object.keys(FILES);
 
@@ -81,5 +87,5 @@ for (const [lang, files] of Object.entries(FILES)) {
 }
 
 /** Local names and notes in the "By region" list, by their English wording: "English=translation". */
-const WORDS: Record<string, Record<string, string>> = Object.fromEntries(Object.entries({ hi: hiWords, bn: bnWords, mr: mrWords, gu: guWords, pa: paWords, ta: taWords, te: teWords, kn: knWords }).map(([lang, file]) => [lang, Object.fromEntries(file.trim().split('\n').map((l) => l.split('=') as [string, string]))]));
+const WORDS: Record<string, Record<string, string>> = Object.fromEntries(Object.entries({ hi: hiWords, bn: bnWords, mr: mrWords, gu: guWords, pa: paWords, ta: taWords, te: teWords, kn: knWords, ml: mlWords }).map(([lang, file]) => [lang, Object.fromEntries(file.trim().split('\n').map((l) => l.split('=') as [string, string]))]));
 export const regionText = <T extends string | null>(text: T, lang: string): T | string => (text && WORDS[lang]?.[text]) || text;
