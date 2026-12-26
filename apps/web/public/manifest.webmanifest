@@ -1,6 +1,6 @@
 {
-  "name": "SendWish: festival wishes and greeting cards",
-  "short_name": "SendWish",
+  "name": "UtsavWish: festival wishes and greeting cards",
+  "short_name": "UtsavWish",
   "description": "Make festival greeting cards with your name and send them on WhatsApp.",
   "id": "/",
   "start_url": "/?from=app",

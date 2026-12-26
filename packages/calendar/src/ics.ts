@@ -35,7 +35,7 @@ function fold(line: string): string {
 /** All-day events, so they never shift between time zones. reminderDays adds an alert that many days before. */
 export function buildIcs(events: CalendarEvent[], options: { name?: string; now?: Date; reminderDays?: number } = {}): string {
   const stamp = (options.now ?? new Date()).toISOString().replace(/[-:]|\.\d{3}/g, '');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SendWish//Festival Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//UtsavWish//Festival Calendar//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   if (options.name) lines.push(`X-WR-CALNAME:${escape(options.name)}`);
   for (const e of events) {
     lines.push(

@@ -1,4 +1,4 @@
-/** One wish per line: "categories|text". A leading "hi;" marks Hindi. All texts are original to SendWish. */
+/** One wish per line: "categories|text". A leading "hi;" marks Hindi. All texts are original to UtsavWish. */
 export const MAJOR_WISHES: Record<string, string> = {
   diwali: `
 short sms status|May every lamp you light tonight find its way back to you as happiness. Happy Diwali!

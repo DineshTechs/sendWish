@@ -17,7 +17,7 @@ export const seoSchema = z.object({
 });
 
 export const settingsSchema = z.object({
-  siteName: z.string().trim().min(1).max(40).default('SendWish'),
+  siteName: z.string().trim().min(1).max(40).default('UtsavWish'),
   tagline: z.string().trim().max(160).default('Festival dates, stories and greeting cards you can make your own'),
   contactEmail: z.union([z.literal(''), z.email()]).default(''),
   social: z.object({ facebook: link.default(''), instagram: link.default(''), x: link.default(''), youtube: link.default('') }).prefault({}),

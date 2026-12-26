@@ -1,6 +1,6 @@
-# SendWish architecture
+# UtsavWish architecture
 
-SendWish is a festival encyclopedia, a calendar and a greeting-card maker. Its core is one loop:
+UtsavWish is a festival encyclopedia, a calendar and a greeting-card maker. Its core is one loop:
 **create a greeting, share the link, let the recipient make it theirs, share again**.
 
 ## Scheduled wishes

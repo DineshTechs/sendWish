@@ -6,7 +6,7 @@ import { drawText, style, widthOf } from '../src/lib/fonts';
 describe('text in pictures', () => {
   it.each(LANGUAGES.map((l) => [l.code, l.font] as const))('draws every letter of %s', async (code, family) => {
     const s = await style(family, 'Mukta');
-    const text = `${translate(code, 'home.title')} ${translate(code, 'share.invite')} ${translate(code, 'greeting.from')} SendWish 123`;
+    const text = `${translate(code, 'home.title')} ${translate(code, 'share.invite')} ${translate(code, 'greeting.from')} UtsavWish 123`;
     const missing = [...text].filter((c) => !/[\s\u200c\u200d]/.test(c) && !s.faces.some((f) => f.letters.has(c.codePointAt(0)!)));
     expect(missing).toEqual([]);
     expect(widthOf(text, s)).toBeGreaterThan(5);

@@ -230,7 +230,6 @@ function skyline(p: Palette) {
 }
 
 export type MotifId = keyof typeof MOTIFS;
-export const MOTIF_IDS = Object.keys(MOTIFS) as MotifId[];
 
 /** Hanging garland and small ornaments used by frames and backdrops. */
 export const ornaments = { marigoldHead, leafShape, blossom, star, petalRing, polar, n, times, circle, line, path, rect, at };

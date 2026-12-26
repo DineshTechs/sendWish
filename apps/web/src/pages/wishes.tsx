@@ -28,7 +28,7 @@ export default function Wishes() {
   const d = useLoaderData() as Data;
   return (
     <>
-      <PageHead title={t('Wishes and messages')} lead={t('Written for SendWish. Copy one, change a word or two, or put it on a card with your name.')} crumbs={[[t('nav.home'), '/'], [t('nav.wishes')]]}>
+      <PageHead title={t('Wishes and messages')} lead={t('Written for UtsavWish. Copy one, change a word or two, or put it on a card with your name.')} crumbs={[[t('nav.home'), '/'], [t('nav.wishes')]]}>
         <ul className="mt-5 flex flex-wrap gap-2">{d.festivals.filter((f) => !f.anyDay).slice(0, 12).map((f) => <li key={f.slug}><Link to={f.wishesPath} className="inline-block rounded-full border border-line px-4 py-1.5 hover:border-accent hover:text-accent">{f.name}</Link></li>)}</ul>
         <h2 className="mt-7 text-xl">{t('For any day')}</h2>
         <ul className="mt-3 flex flex-wrap gap-2">{d.festivals.filter((f) => f.anyDay).map((f) => <li key={f.slug}><Link to={f.wishesPath} className="inline-block rounded-full border border-line px-4 py-1.5 hover:border-accent hover:text-accent">{f.name}</Link></li>)}</ul>

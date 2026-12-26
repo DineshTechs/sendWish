@@ -10,7 +10,7 @@ export function Footer() {
   const social = Object.entries(site.social).filter(([, url]) => url);
   const names: Record<string, string> = { facebook: 'Facebook', instagram: 'Instagram', x: 'X', youtube: 'YouTube' };
   const groups: [string, [string, string][]][] = [
-    [t('Celebrate'), [['/festivals', t('nav.festivals')], ['/festival-calendar', t('nav.calendar')], ['/wishes', t('nav.wishes')], ['/greeting-templates', t('nav.templates')], ['/create', t('nav.create')]]],
+    [t('Celebrate'), [['/festivals', t('nav.festivals')], ['/festival-calendar', t('nav.calendar')], ['/wishes', t('nav.wishes')], ['/greeting-templates', t('nav.templates')], ['/memes', t('Memes')], ['/create', t('nav.create')]]],
     [t('Learn'), [['/about-festivals', t('nav.about')], ['/articles', t('Articles')], ['/about', t('About {name}', { name: site.siteName })], ['/contact', t('Contact')]]],
     [t('Rules'), [['/privacy', t('Privacy policy')], ['/terms', t('Terms and conditions')], ['/disclaimer', t('Disclaimer')]]],
   ];

@@ -53,6 +53,8 @@ export interface TemplateItem {
   festival: { slug: string; name: string; greeting: string } | null;
   design: Design;
   backgroundUrl: string | null;
+  /** The words of a meme card: above the picture and below it. */
+  caption: { title: string; message: string } | null;
   sample: string;
   uses: number;
 }
@@ -99,7 +101,7 @@ export interface HomeData {
 export interface WishGroup { festival: FestivalCard; total: number; wishes: WishItem[] }
 
 /** Main pages whose title and description can be changed in the admin area. */
-export const SEO_PAGES = ['/', '/festivals', '/festival-calendar', '/wishes', '/greeting-templates', '/create', '/about-festivals', '/articles'] as const;
+export const SEO_PAGES = ['/', '/festivals', '/festival-calendar', '/wishes', '/greeting-templates', '/memes', '/create', '/about-festivals', '/articles'] as const;
 export interface PageSeo { title: string; description: string }
 export interface SiteInfo {
   siteName: string;

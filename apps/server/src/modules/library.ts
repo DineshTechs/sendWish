@@ -1,3 +1,4 @@
+import { memeCaption } from '@sendwish/content';
 import type { Paged, TemplateItem, WishGroup, WishItem } from '@sendwish/shared';
 import { cached } from '../lib/cache';
 import { db, Prisma } from '../lib/db';
@@ -112,7 +113,7 @@ type TemplateRow = Prisma.GreetingTemplateGetPayload<{ include: ReturnType<typeo
 const toTemplate = (t: TemplateRow, names: Map<string, string>, uiLang: string): TemplateItem => ({
   slug: t.slug, name: t.name, type: t.type, style: { slug: t.category.slug, name: t.category.name },
   festival: t.festival && { slug: t.festival.slug, name: names.get(`${t.festival.id}:name`) ?? t.festival.name, greeting: names.get(`${t.festival.id}:greeting`) ?? t.festival.greeting },
-  design: t.design as unknown as TemplateItem['design'], backgroundUrl: t.background ? storage.url(t.background.key) : null, sample: (t.festival?.wishes.find((w) => w.lang === uiLang) ?? t.festival?.wishes[0])?.text ?? '', uses: t.useCount,
+  design: t.design as unknown as TemplateItem['design'], backgroundUrl: t.background ? storage.url(t.background.key) : null, sample: (t.festival?.wishes.find((w) => w.lang === uiLang) ?? t.festival?.wishes[0])?.text ?? '', uses: t.useCount, caption: memeCaption(t.slug, uiLang),
 });
 
 export async function listTemplates(o: { festival?: string; style?: string; featured?: boolean; lang?: string; slugs?: string[]; skip: number; take: number; page: number; uiLang: string }): Promise<Paged<TemplateItem>> {
@@ -128,7 +129,7 @@ export async function listTemplates(o: { festival?: string; style?: string; feat
 /** One of the ready pictures of a festival: a card design with a short message and no sender. */
 export async function pictureCard(slug: string, index: number, lang: string) {
   const f = await db.festival.findFirst({ where: { slug, isPublished: true }, select: { id: true, name: true, greeting: true } });
-  const t = f && (await db.greetingTemplate.findFirst({ where: { festivalId: f.id, isActive: true }, include: { background: true }, orderBy: [{ sortOrder: 'asc' }, { slug: 'asc' }], skip: index }));
+  const t = f && (await db.greetingTemplate.findFirst({ where: { festivalId: f.id, isActive: true, category: { slug: { not: 'meme' } } }, include: { background: true }, orderBy: [{ sortOrder: 'asc' }, { slug: 'asc' }], skip: index }));
   if (!f || !t) throw notFound('Picture');
   const short = (l: string) => db.wish.findMany({ where: { festivalId: f.id, isPublished: true, lang: l }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], select: { text: true } });
   const own = await short(lang);

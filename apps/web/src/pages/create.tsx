@@ -7,7 +7,7 @@ import { PageHead } from '@/components/bits';
 import { Button } from '@/components/ui/button';
 import { Chips } from '@/components/ui/form';
 import { GreetingCard } from '@/greeting/card';
-import { clearDraft, missing, newDraft, readDraft, saveDraft, STEPS, toCard, toRequest, withFestival, withTemplate, type Draft } from '@/greeting/creator-state';
+import { clearDraft, isCaption, missing, newDraft, readDraft, saveDraft, STEPS, toCard, toRequest, withFestival, withTemplate, type Draft } from '@/greeting/creator-state';
 import { MessageStep, OccasionStep, StepTabs, StyleStep, TemplateStep } from '@/greeting/creator-steps';
 import { Effects } from '@/greeting/effects';
 import { NamesForm, Trap } from '@/greeting/names-form';
@@ -47,6 +47,9 @@ export default function Create() {
   const [step, setStep] = useState(begin);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  // Pressed before the page is ready, a submit button would reload the page and lose the chosen card.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [made, setMade] = useState<CreatedGreeting | null>(null);
   const [shown, setOpen] = useState<boolean | null>(null);
   // On a phone the preview waits until there is a card to look at.
@@ -81,6 +84,15 @@ export default function Create() {
     api<FestivalCard>(`/festivals/${d.festival}`, { query: { lang: d.lang } }).then((f) => live && setD((x) => (x.ownTitle ? x : { ...x, title: f.greeting })), () => {});
     return () => void (live = false);
   }, [d.festival, d.lang, d.ownTitle]);
+
+  // So do the words of a meme.
+  const meme = isCaption(d) ? d.template : null;
+  useEffect(() => {
+    if (!meme) return;
+    let live = true;
+    api<TemplateItem>(`/templates/${meme}`, { query: { lang: d.lang } }).then(({ caption }) => live && caption && setD((x) => (isCaption(x) && x.template === meme && caption.title !== x.title ? { ...x, ...caption, caption } : x)), () => {});
+    return () => void (live = false);
+  }, [meme, d.lang]);
 
   const gaps = missing(d);
   const go = (to: number) => {
@@ -166,7 +178,7 @@ export default function Create() {
             {step === 1 && <TemplateStep d={d} first={first} onPick={(x) => setD((old) => withTemplate(old, x))} />}
             {step === 2 && <MessageStep d={d} set={set} errors={errors} />}
             {step === 3 && <NamesForm value={d} onChange={(v) => set({ senderName: v.senderName, senderPhone: v.senderPhone, showPhone: v.showPhone, recipientName: v.recipientName })} errors={errors} />}
-            {step === 4 && <StyleStep d={d} set={set} errors={errors} />}
+            {step === 4 && <StyleStep d={d} set={set} errors={errors} own={festivals.find((f) => f.slug === d.festival)?.scene} />}
             {last && (
               <div className="space-y-6">
                 <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[auto_1fr]">
@@ -180,7 +192,7 @@ export default function Create() {
             <Trap onChange={(v) => (trap.current = v)} />
             <div className="sticky bottom-0 z-10 mt-7 flex gap-3 border-t border-line bg-bg py-3">
               {step > 0 && <Button variant="outline" size="lg" onClick={() => setStep(step - 1)}>{t('common.back')}</Button>}
-              <Button type="submit" size="lg" className="flex-1" disabled={busy}>{busy && <Loader2 className="animate-spin" />}{last ? t('forward.submit') : t('common.next')}</Button>
+              <Button type={ready ? 'submit' : 'button'} size="lg" className="flex-1" disabled={busy}>{busy && <Loader2 className="animate-spin" />}{last ? t('forward.submit') : t('common.next')}</Button>
             </div>
           </form>
         </div>

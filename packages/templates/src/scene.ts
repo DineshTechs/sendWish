@@ -1,8 +1,12 @@
-import { mandala, MOTIFS, ornaments, type MotifId } from './motifs';
+import { CHARACTERS } from './characters';
+import { mandala, MOTIFS, ornaments, type Motif } from './motifs';
 import { getPalette, type Palette } from './palettes';
 
-export type LayoutId = 'spread' | 'centered' | 'card' | 'wreath' | 'minimal' | 'band' | 'arch';
-export const LAYOUTS: LayoutId[] = ['spread', 'centered', 'card', 'wreath', 'minimal', 'band', 'arch'];
+export type LayoutId = 'spread' | 'centered' | 'card' | 'wreath' | 'minimal' | 'band' | 'arch' | 'meme';
+export const LAYOUTS: LayoutId[] = ['spread', 'centered', 'card', 'wreath', 'minimal', 'band', 'arch', 'meme'];
+
+const DRAWINGS: Record<string, Motif> = { ...MOTIFS, ...CHARACTERS };
+export const MOTIF_IDS = Object.keys(DRAWINGS);
 
 export interface Box { x: number; y: number; w: number; h: number }
 export interface SceneInput {
@@ -27,6 +31,11 @@ function random(seed: string) {
   };
 }
 
+/** Meme cards on a tall canvas: a caption above the picture and one below it, as fractions of the height. */
+export const MEME = { top: 0.235, bottom: 0.7 };
+/** The picture of a meme card, which a photo can fill. */
+export const memePicture = (landscape: boolean): Box => (landscape ? { x: 0.5, y: 0, w: 0.5, h: 1 } : { x: 0, y: MEME.top, w: 1, h: MEME.bottom - MEME.top });
+
 /** Where the text goes, as fractions of the canvas. The browser and the image renderer share this. */
 export function textBox(layout: LayoutId, landscape: boolean): Box & { align: 'start' | 'center' } {
   if (landscape) {
@@ -37,6 +46,7 @@ export function textBox(layout: LayoutId, landscape: boolean): Box & { align: 's
       case 'card': return { x: 0.46, y: 0.14, w: 0.44, h: 0.72, align: 'center' };
       case 'wreath': return { x: 0.32, y: 0.2, w: 0.36, h: 0.6, align: 'center' };
       case 'arch': return { x: 0.335, y: 0.22, w: 0.33, h: 0.68, align: 'center' };
+      case 'meme': return { x: 0.04, y: 0.1, w: 0.42, h: 0.78, align: 'center' };
       case 'centered': return { x: 0.22, y: 0.2, w: 0.56, h: 0.64, align: 'center' };
     }
   }
@@ -47,12 +57,13 @@ export function textBox(layout: LayoutId, landscape: boolean): Box & { align: 's
     case 'card': return { x: 0.13, y: 0.42, w: 0.74, h: 0.44, align: 'center' };
     case 'wreath': return { x: 0.15, y: 0.25, w: 0.7, h: 0.5, align: 'center' };
     case 'arch': return { x: 0.16, y: 0.24, w: 0.68, h: 0.4, align: 'center' };
+    case 'meme': return { x: 0.06, y: 0.01, w: 0.88, h: 0.945, align: 'center' };
     case 'centered': return { x: 0.13, y: 0.2, w: 0.74, h: 0.44, align: 'center' };
   }
 }
 
 /** Text sits on a light surface when the card itself is light or the layout has a paper panel. */
-export const isLightSurface = (layout: LayoutId, tone: 'dark' | 'light') => tone === 'light' || layout === 'card' || layout === 'arch';
+export const isLightSurface = (layout: LayoutId, tone: 'dark' | 'light') => tone === 'light' || layout === 'card' || layout === 'arch' || layout === 'meme';
 
 function garland(w: number, p: Palette, size: number) {
   const swags = Math.max(2, Math.round(w / (size * 13)));
@@ -89,7 +100,7 @@ function thinFrame(w: number, h: number, m: number, stroke: string, width: numbe
 /** Inner SVG markup for a greeting background. Safe to inline: it never contains user input. */
 export function drawScene(input: SceneInput, w: number, h: number, id = 's'): string {
   const p = getPalette(input.palette);
-  const motif = (MOTIFS[input.scene as MotifId] ?? MOTIFS.lights)(p, `${id}m`);
+  const motif = (DRAWINGS[input.scene] ?? MOTIFS.lights)(p, `${id}m`);
   const rand = random(`${input.scene}${input.palette}${input.layout}`);
   const landscape = w > h * 1.05;
   const u = Math.min(w, h);
@@ -127,6 +138,16 @@ export function drawScene(input: SceneInput, w: number, h: number, id = 's'): st
         ? path(`M${n(w * 0.66)} 0H${w}V${h}H${n(w * 0.6)}Z`, fill) + path(`M${n(w * 0.645)} 0H${n(w * 0.66)}L${n(w * 0.6)} ${h}H${n(w * 0.585)}Z`, p.a) + place(motif, w * 0.82, h * 0.52, h * 0.29)
         : path(`M0 0H${w}V${n(h * 0.33)}L0 ${n(h * 0.37)}Z`, fill) + path(`M0 ${n(h * 0.37)}L${w} ${n(h * 0.33)}V${n(h * 0.34)}L0 ${n(h * 0.38)}Z`, p.a) + place(motif, w * 0.5, h * 0.185, Math.min(w * 0.33, h * 0.155)));
     }
+    case 'meme': {
+      const box = memePicture(landscape);
+      const [cx, cy, r] = [(box.x + box.w / 2) * w, (box.y + box.h / 2) * h, Math.min(box.w * w, box.h * h) * 0.47];
+      const far = Math.hypot(w, h);
+      const rays = input.bare ? '' : `<g opacity=".16">${times(12, (i) => { const [a, b] = polar(far, i * 30), [c, d] = polar(far, i * 30 + 15); return path(`M${n(cx)} ${n(cy)}L${n(cx + a)} ${n(cy + b)}L${n(cx + c)} ${n(cy + d)}Z`, p.a); })}</g>`;
+      const edge = u * 0.008;
+      return back + rays + place(motif, cx, cy, r) + (landscape
+        ? rect(0, 0, box.x * w, h, p.paper) + rect(box.x * w - edge, 0, edge, h, p.a)
+        : rect(0, 0, w, MEME.top * h, p.paper) + rect(0, MEME.top * h - edge, w, edge, p.a) + rect(0, MEME.bottom * h, w, h - MEME.bottom * h, p.paper) + rect(0, MEME.bottom * h, w, edge, p.a));
+    }
     case 'arch': {
       const aw = landscape ? h * 0.82 : w * 0.86, x = (w - aw) / 2, top = h * (landscape ? 0.05 : 0.09), foot = landscape ? h : h * 0.7, r = aw / 2;
       const shape = (g: number) => `M${n(x + g)} ${n(foot)}V${n(top + r * 0.9)}C${n(x + g)} ${n(top + r * 0.42)} ${n(x + aw * 0.3)} ${n(top + r * 0.34)} ${n(w / 2)} ${n(top + g)}C${n(x + aw * 0.7)} ${n(top + r * 0.34)} ${n(x + aw - g)} ${n(top + r * 0.42)} ${n(x + aw - g)} ${n(top + r * 0.9)}V${n(foot)}Z`;
@@ -139,6 +160,6 @@ export function drawScene(input: SceneInput, w: number, h: number, id = 's'): st
 /** Motif alone on a festival-coloured tile, for list cards and icons. */
 export function drawTile(scene: string, palette: string, w: number, h: number, id: string): string {
   const p = getPalette(palette);
-  const motif = (MOTIFS[scene as MotifId] ?? MOTIFS.lights)(p, `${id}m`);
+  const motif = (DRAWINGS[scene] ?? MOTIFS.lights)(p, `${id}m`);
   return backdrop(w, h, p, 'dark', random(scene + palette), id) + place(motif, w / 2, h * 0.53, Math.min(w, h) * 0.4);
 }

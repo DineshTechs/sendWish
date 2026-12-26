@@ -41,7 +41,7 @@ Keep it running with systemd:
 
 ```ini
 [Unit]
-Description=SendWish
+Description=UtsavWish
 After=network.target
 
 [Service]

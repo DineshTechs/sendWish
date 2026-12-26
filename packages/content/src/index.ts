@@ -1,6 +1,8 @@
 export * from './festivals';
 export * from './wishes';
 export * from './templates';
+export { FUNNY_WISHES } from './humour';
+export { MEMES, MEME_CAPTIONS, memeCaption } from './memes';
 export * from './ui';
 export * from './pages';
 export * from './local';

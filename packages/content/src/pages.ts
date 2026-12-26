@@ -2,7 +2,7 @@ export interface PageSeed { slug: string; type: 'ARTICLE' | 'STATIC'; title: str
 
 /** Markdown subset: ## headings, paragraphs, - lists, **bold**, [links](/path). */
 export const PAGES: PageSeed[] = [
-  { slug: 'about', type: 'STATIC', title: 'About SendWish', summary: 'What SendWish is and how it works.', body: `SendWish helps you find out what is being celebrated, why it matters and how to say something kind about it.
+  { slug: 'about', type: 'STATIC', title: 'About UtsavWish', summary: 'What UtsavWish is and how it works.', body: `UtsavWish helps you find out what is being celebrated, why it matters and how to say something kind about it.
 
 ## Cards that travel
 
@@ -14,7 +14,7 @@ Each festival page lists its sources. Dates that follow the Moon are calculated 
 
 ## Artwork, music and messages
 
-The illustrations, melodies and messages are made for SendWish. A few lines are traditional prayers or greetings that belong to everyone.` },
+The illustrations, melodies and messages are made for UtsavWish. A few lines are traditional prayers or greetings that belong to everyone.` },
   { slug: 'contact', type: 'STATIC', title: 'Contact', summary: 'How to reach us.', body: `## A mistake on a festival page
 
 Tell us the festival, the sentence and, if you can, a source that we can check.
@@ -26,7 +26,7 @@ Open the greeting and choose **Report this greeting**. Reports go straight to ou
 ## Your own greeting
 
 The link you received when you created a greeting includes a private page where you can take it down at any time.` },
-  { slug: 'privacy', type: 'STATIC', title: 'Privacy policy', summary: 'What SendWish stores, what it does not store, and your choices.', body: `This page describes how the website works. The operator should have it reviewed by a legal adviser before launch.
+  { slug: 'privacy', type: 'STATIC', title: 'Privacy policy', summary: 'What UtsavWish stores, what it does not store, and your choices.', body: `This page describes how the website works. The operator should have it reviewed by a legal adviser before launch.
 
 ## What we store when you create a greeting
 
@@ -58,9 +58,9 @@ Scheduling needs an account. We store the greeting, the date and time, and your 
 - If you ask us to email the card, we store the address of the recipient until it is sent, cancelled or has failed, and then delete it. We keep only a scrambled code of it, so that the person can still tell us to stop.
 - If you turn on reminders, we store the address that your browser gives us for notifications. The notification travels through the service of your browser's maker, such as Google, Apple, Microsoft or Mozilla, in encrypted form. Signing out on that device removes it.
 - Every email that we send for someone else has a link to stop these emails.` },
-  { slug: 'terms', type: 'STATIC', title: 'Terms and conditions', summary: 'The rules for using SendWish.', body: `This page describes the intended rules. The operator should have it reviewed by a legal adviser before launch.
+  { slug: 'terms', type: 'STATIC', title: 'Terms and conditions', summary: 'The rules for using UtsavWish.', body: `This page describes the intended rules. The operator should have it reviewed by a legal adviser before launch.
 
-## Using SendWish
+## Using UtsavWish
 
 You may create, personalize and share greetings for personal use and to greet your customers and colleagues.
 
@@ -75,7 +75,7 @@ We can remove greetings and block accounts that break these rules.
 
 ## Content
 
-You keep the rights to the words and photos that you add. The artwork, music and message library belong to SendWish.` },
+You keep the rights to the words and photos that you add. The artwork, music and message library belong to UtsavWish.` },
   { slug: 'disclaimer', type: 'STATIC', title: 'Disclaimer', summary: 'About dates, traditions and sources.', body: `## Dates
 
 Many festivals follow lunar or regional calendars, and communities do not always agree on the day. We label each date as exact, calculated, expected or verified. For religious observance, please follow your local temple, mosque, church, gurdwara or community authority.

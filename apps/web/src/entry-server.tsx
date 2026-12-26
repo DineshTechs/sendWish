@@ -45,5 +45,5 @@ export async function render(request: Request, onError: (e: unknown) => void): P
   );
   // A browser set to English may translate a Hindi page back by itself. The visitor chose the language, so it stays.
   const state = JSON.stringify({ loaderData: context.loaderData, errors }).replaceAll('<', '\\u003c');
-  return { status: context.statusCode, html, head: `${fonts}${lang === 'en' ? '' : '<meta name="google" content="notranslate" />'}\n    ${sink.html || '<title data-head>SendWish</title><meta name="robots" content="noindex" />'}`, state: `<script id="state" type="application/json">${state}</script>`, attributes: `${attributesFor(request, lang)}${lang === 'en' ? '' : ' translate="no"'}` };
+  return { status: context.statusCode, html, head: `${fonts}${lang === 'en' ? '' : '<meta name="google" content="notranslate" />'}\n    ${sink.html || '<title data-head>UtsavWish</title><meta name="robots" content="noindex" />'}`, state: `<script id="state" type="application/json">${state}</script>`, attributes: `${attributesFor(request, lang)}${lang === 'en' ? '' : ' translate="no"'}` };
 }

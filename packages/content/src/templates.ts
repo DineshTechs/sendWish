@@ -1,11 +1,12 @@
 import { SOLEMN, soundsFor, type Design } from '@sendwish/shared';
 import { FESTIVALS } from './festivals';
+import { MEMES } from './memes';
 
 export const TEMPLATE_STYLES = [
   { slug: 'traditional', name: 'Traditional' }, { slug: 'premium', name: 'Premium' }, { slug: 'minimal', name: 'Minimal' }, { slug: 'modern', name: 'Modern' }, { slug: 'royal', name: 'Royal' },
-  { slug: 'floral', name: 'Floral' }, { slug: 'animated', name: 'Animated' }, { slug: 'religious', name: 'Religious' }, { slug: 'corporate', name: 'Corporate' }, { slug: 'funny', name: 'Funny' },
+  { slug: 'floral', name: 'Floral' }, { slug: 'animated', name: 'Animated' }, { slug: 'religious', name: 'Religious' }, { slug: 'corporate', name: 'Corporate' }, { slug: 'funny', name: 'Funny' }, { slug: 'meme', name: 'Meme' },
 ] as const;
-type Style = (typeof TEMPLATE_STYLES)[number]['slug'];
+type Style = Exclude<(typeof TEMPLATE_STYLES)[number]['slug'], 'meme'>;
 
 /** A style is a set of design defaults. A festival adds its scene, palette and effect. */
 const STYLES: Record<Style, Pick<Design, 'layout' | 'tone' | 'font' | 'animation'> & { opening?: Design['opening']; effect?: Design['effect']; type: 'STATIC' | 'ANIMATED' | 'INTERACTIVE' | 'FULLSCREEN'; label: string }> = {
@@ -28,9 +29,19 @@ const EFFECT: Record<string, Design['effect']> = {
 
 const SECOND_PALETTE: Record<string, string> = { diwali: 'peacock', holi: 'rani', 'raksha-bandhan': 'saffron', navratri: 'crimson', dussehra: 'marigold', 'ganesh-chaturthi': 'saffron', janmashtami: 'midnight', 'eid-ul-fitr': 'midnight', 'eid-ul-adha': 'emerald', christmas: 'crimson', 'new-year': 'marigold', 'independence-day-india': 'saffron', 'republic-day-india': 'tricolour', 'makar-sankranti': 'harvest', 'guru-nanak-jayanti': 'saffron', birthday: 'lilac' };
 
-export interface TemplateSeed { slug: string; name: string; festival: string; style: Style; type: string; design: Design; featured: boolean; order: number }
+export interface TemplateSeed { slug: string; name: string; festival: string; style: Style | 'meme'; type: string; design: Design; featured: boolean; order: number }
 
-export const TEMPLATES: TemplateSeed[] = FESTIVALS.flatMap((f, index) => {
+/** One card for each joke and each occasion it suits. */
+export const MEME_TEMPLATES: TemplateSeed[] = MEMES.flatMap((m) => m.occasions.map((slug, i) => {
+  const f = FESTIVALS.find((x) => x.slug === slug)!;
+  return {
+    slug: `${slug}-meme-${m.id}`, name: `${f.name.replace(/ \(.*\)/, '')} Meme`, festival: slug, style: 'meme' as const, type: 'STATIC',
+    design: { scene: `meme-${m.scene}`, palette: m.palette, layout: 'meme' as const, tone: 'dark' as const, font: 'rozha' as const, animation: 'rise' as const, effect: 'none' as const, opening: 'none' as const, textColour: null, background: null, music: false, sound: soundsFor(slug, f.scene)[0]! },
+    featured: false, order: 20 + i,
+  };
+}));
+
+const CARDS: TemplateSeed[] = FESTIVALS.flatMap((f, index) => {
   const solemn = SOLEMN.has(f.slug);
   const holy = f.kind === undefined && f.category !== 'international';
   const styles: Style[] = solemn
@@ -53,3 +64,4 @@ export const TEMPLATES: TemplateSeed[] = FESTIVALS.flatMap((f, index) => {
     };
   });
 });
+export const TEMPLATES: TemplateSeed[] = [...CARDS, ...MEME_TEMPLATES];

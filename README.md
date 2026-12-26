@@ -1,4 +1,4 @@
-# SendWish
+# UtsavWish
 
 Festival dates and stories, a library of wishes, and greeting cards that every recipient can make their own and pass on.
 

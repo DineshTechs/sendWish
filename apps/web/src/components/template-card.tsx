@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { Button } from './ui/button';
 
 const TYPES: Record<string, string> = { STATIC: 'Still', ANIMATED: 'Animated', INTERACTIVE: 'Opens like a letter', FULLSCREEN: 'Full screen', IMAGE: 'Photo' };
-export const templateContent = (t: TemplateItem, say: Translate, lang: string) => ({ title: t.festival?.greeting ?? say('Best wishes'), message: t.sample || say('Your message goes here.'), senderName: say('forward.name'), lang, design: t.design, backgroundUrl: t.backgroundUrl });
+export const templateContent = (t: TemplateItem, say: Translate, lang: string) => ({ title: t.caption?.title ?? t.festival?.greeting ?? say('Best wishes'), message: t.caption?.message || t.sample || say('Your message goes here.'), senderName: say('forward.name'), lang, design: t.design, backgroundUrl: t.backgroundUrl });
 
 export function TemplateCard({ t }: { t: TemplateItem }) {
   const tr = useT();

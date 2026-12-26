@@ -14,7 +14,7 @@ const server = app.listen(config.PORT, config.HOST, (error) => {
     log.error({ err: error }, 'The server could not start');
     process.exit(1);
   }
-  log.info(`SendWish is running at ${config.PUBLIC_URL} (port ${config.PORT}, ${config.NODE_ENV})`);
+  log.info(`UtsavWish is running at ${config.PUBLIC_URL} (port ${config.PORT}, ${config.NODE_ENV})`);
 });
 startJobs();
 startSchedule();

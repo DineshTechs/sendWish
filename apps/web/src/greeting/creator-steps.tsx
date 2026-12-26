@@ -1,5 +1,5 @@
-import { ANIMATIONS, EFFECTS, FONTS, languageInfo, LAYOUT_IDS, SOUND_NAMES, soundsFor, type FestivalCard, type Paged, type SoundId, type TemplateItem, type WishItem } from '@sendwish/shared';
-import { cardColours, contrast, PALETTES } from '@sendwish/templates';
+import { ANIMATIONS, EFFECTS, FONTS, languageInfo, LAYOUT_IDS, SOLEMN, SOUND_NAMES, soundsFor, type FestivalCard, type Paged, type SoundId, type TemplateItem, type WishItem } from '@sendwish/shared';
+import { cardColours, CHARACTER_IDS, CHARACTER_NAMES, contrast, PALETTES } from '@sendwish/templates';
 import { ImagePlus, Loader2, Shuffle, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -10,7 +10,7 @@ import { api, type ApiError } from '@/lib/api';
 import { DateText, fontOf, useLocale, useSite, useT, type Translate } from '@/lib/i18n';
 import { cn, tile } from '@/lib/utils';
 import { GreetingCard } from './card';
-import type { Draft } from './creator-state';
+import { isCaption, type Draft } from './creator-state';
 import { playMusic, stopMusic } from './music';
 
 interface StepProps { d: Draft; set: (change: Partial<Draft>) => void; errors: Record<string, string> }
@@ -61,7 +61,7 @@ export function TemplateStep({ d, onPick, first }: { d: Draft; onPick: (t: Templ
         {items.map((t) => (
           <label key={t.slug} className="group relative">
             <input type="radio" name="template" className="peer absolute opacity-0" checked={d.template === t.slug} onChange={() => onPick(t)} />
-            <span className="block overflow-hidden rounded-xl outline-offset-3 peer-checked:outline-3 peer-checked:outline-accent peer-focus-visible:outline-3 peer-focus-visible:outline-accent" aria-hidden inert><GreetingCard card={{ ...templateContent(t, tr, lang), ...(d.message ? { message: d.message } : {}), ...(d.title ? { title: d.title } : {}), lang: d.lang }} /></span>
+            <span className="block overflow-hidden rounded-xl outline-offset-3 peer-checked:outline-3 peer-checked:outline-accent peer-focus-visible:outline-3 peer-focus-visible:outline-accent" aria-hidden inert><GreetingCard card={{ ...templateContent(t, tr, lang), ...(isCaption(d) || (t.caption && !d.message) ? {} : { ...(d.message ? { message: d.message } : {}), ...(d.title ? { title: d.title } : {}) }), lang: d.lang }} /></span>
             <span className="mt-1.5 block leading-tight font-semibold">{tr(t.style.name)}</span>
           </label>
         ))}
@@ -99,7 +99,7 @@ export function MessageStep({ d, set, errors }: StepProps) {
       <Field label={t('Message')} error={errors.message} hint={t('{n} of {max} characters', { n: d.message.length, max: 700 })}>{(p) => <Textarea {...p} rows={5} maxLength={700} value={d.message} dir={info.dir} lang={d.lang} style={{ fontFamily: `${fontOf(d.lang)}, Mukta` }} onChange={(e) => set({ message: e.target.value })} />}</Field>
       <div>
         <div className="mb-2 flex items-center justify-between gap-3"><h3 className="text-xl">{t('Or start from one of ours')}</h3><Button variant="outline" size="sm" disabled={!items.length} onClick={() => { const rest = items.filter((w) => w.id !== d.wishId); use((rest.length ? rest : items)[Math.floor(Math.random() * (rest.length || items.length))]!); }}><Shuffle />{t('Surprise me')}</Button></div>
-        <Chips label={t('Tone')} hideLabel value={tone} onChange={setTone} options={[{ value: '', label: 'All' }, { value: 'short', label: 'Short' }, { value: 'heart', label: 'Heartfelt' }, { value: 'funny', label: 'Funny' }, { value: 'formal', label: 'Formal' }, { value: 'family', label: 'Family' }, { value: 'friends', label: 'Friends' }]} />
+        <Chips label={t('Tone')} hideLabel value={tone} onChange={setTone} options={[{ value: '', label: 'All' }, { value: 'short', label: 'Short' }, { value: 'heart', label: 'Heartfelt' }, { value: 'funny', label: 'Funny' }, { value: 'sarcastic', label: 'Sarcastic' }, { value: 'formal', label: 'Formal' }, { value: 'family', label: 'Family' }, { value: 'friends', label: 'Friends' }]} />
         {other && <p className="mt-3 text-muted">{t('We have no messages in {language} for this yet. Here are English ones. You can also write your own above.', { language: info.nativeName })}</p>}
         <ul className="mt-3 max-h-96 space-y-2 overflow-y-auto pe-1">
           {items.map((w) => <li key={w.id}><button type="button" lang={w.lang} dir={languageInfo(w.lang).dir} aria-pressed={d.wishId === w.id && d.message === w.text} onClick={() => use(w)} className="w-full rounded-xl border border-line p-3.5 text-start hover:border-accent aria-pressed:border-accent aria-pressed:bg-tint">{w.text}</button></li>)}
@@ -111,12 +111,12 @@ export function MessageStep({ d, set, errors }: StepProps) {
 }
 
 const LABELS: Record<string, string> = {
-  spread: 'Open', centered: 'Framed', card: 'Paper', wreath: 'Wreath', minimal: 'Simple', band: 'Poster', arch: 'Arch', none: 'None', fade: 'Fade in', rise: 'Rise', unfold: 'Unfold', letters: 'Word by word', sparkles: 'Sparkles', petals: 'Petals', snow: 'Snow', confetti: 'Confetti', fireworks: 'Fireworks', hearts: 'Hearts', colours: 'Colour powder', embers: 'Embers', envelope: 'Envelope',
+  spread: 'Open', centered: 'Framed', card: 'Paper', wreath: 'Wreath', minimal: 'Simple', band: 'Poster', arch: 'Arch', meme: 'Meme', none: 'None', fade: 'Fade in', rise: 'Rise', unfold: 'Unfold', letters: 'Word by word', sparkles: 'Sparkles', petals: 'Petals', snow: 'Snow', confetti: 'Confetti', fireworks: 'Fireworks', hearts: 'Hearts', colours: 'Colour powder', embers: 'Embers', envelope: 'Envelope',
 };
 const TEXT = [null, '#ffffff', '#ffe39a', '#2a1033', '#6a0a3c', '#07392f', '#121f4d'];
 const GROUNDS = [null, '#2a1033', '#0b3d3a', '#7a1c0a', '#111827', '#fff8ea', '#fdeef4', '#eef6f3'];
 
-export function StyleStep({ d, set }: StepProps) {
+export function StyleStep({ d, set, own }: StepProps & { own?: string }) {
   const t = useT();
   const site = useSite();
   const design = d.design;
@@ -156,7 +156,16 @@ export function StyleStep({ d, set }: StepProps) {
           {Object.entries(PALETTES).map(([k, p]) => <label key={k} title={p.name} className="relative aspect-square overflow-hidden rounded-xl border border-line has-checked:outline-3 has-checked:outline-offset-2 has-checked:outline-accent has-focus-visible:outline-3 has-focus-visible:outline-accent" style={{ background: `linear-gradient(${p.bg[0]}, ${p.bg[1]} 55%, ${p.bg[2]})` }}><input type="radio" name="palette" className="absolute opacity-0" aria-label={p.name} checked={design.palette === k} onChange={() => change({ palette: k })} /><span className="absolute inset-x-0 bottom-1.5 flex justify-center gap-1">{[p.a, p.b, p.c].map((c) => <i key={c} className="size-2.5 rounded-full" style={{ background: c }} />)}</span></label>)}
         </div>
       </fieldset>
-      <Chips label={t('Layout')} value={design.layout} onChange={(layout) => change({ layout })} options={chips(LAYOUT_IDS)} />
+      <Chips label={t('Layout')} value={design.layout} onChange={(layout) => change({ layout })} options={chips(LAYOUT_IDS.filter((l) => l !== 'meme' || !SOLEMN.has(d.festival)))} />
+      {design.layout === 'meme' && (
+        <fieldset>
+          <legend className="mb-2 font-semibold">{t('Picture')}</legend>
+          <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
+            {[...(own ? [own] : []), ...CHARACTER_IDS].map((c) => <label key={c} className="relative overflow-hidden rounded-xl border border-line has-checked:outline-3 has-checked:outline-offset-2 has-checked:outline-accent has-focus-visible:outline-3 has-focus-visible:outline-accent"><input type="radio" name="character" className="absolute opacity-0" aria-label={t(c in CHARACTER_NAMES ? CHARACTER_NAMES[c as 'meme-cat'] : 'The picture of the occasion')} checked={design.scene === c} onChange={() => change({ scene: c })} /><img src={tile(c, design.palette)} alt="" width={480} height={360} loading="lazy" className="aspect-[4/3] w-full object-cover" /></label>)}
+          </div>
+          <p className="mt-2 text-muted">{t('Your own photo works too. Add it below and it fills the picture.')}</p>
+        </fieldset>
+      )}
       <Chips label={t('Background')} value={design.tone} onChange={(tone) => change({ tone })} options={[{ value: 'dark', label: 'Deep' }, { value: 'light', label: 'Light' }]} />
       {colour(t('Plain background colour'), design.background, GROUNDS, (background) => change({ background }))}
       <Chips label={t('Lettering')} value={design.font} onChange={(font) => change({ font })} options={FONTS.map((f) => ({ value: f.id, label: <span style={{ fontFamily: `'${f.family}'` }}>{f.name}</span> }))} />

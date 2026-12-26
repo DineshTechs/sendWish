@@ -16,13 +16,13 @@ export const sitemap = () =>
   cached('sitemap', 600, async () => {
     const [festivals, categories, pages, languages, wishes, templates] = await Promise.all([
       loadFestivals(), listCategories(), db.contentPage.findMany({ where: { isPublished: true } }), getLanguages(),
-      db.wish.groupBy({ by: ['festivalId'], where: { isPublished: true }, _count: true }), db.greetingTemplate.groupBy({ by: ['festivalId'], where: { isActive: true }, _count: true }),
+      db.wish.groupBy({ by: ['festivalId'], where: { isPublished: true }, _count: true }), db.greetingTemplate.groupBy({ by: ['festivalId'], where: { isActive: true, category: { slug: { not: 'meme' } } }, _count: true }),
     ]);
     const count = (rows: { festivalId: string | null; _count: number }[], id: string) => rows.find((r) => r.festivalId === id)?._count ?? 0;
     const year = new Date().getUTCFullYear();
     const pictures = (f: { id: string; slug: string }) => ['', ...Array.from({ length: Math.min(4, count(templates, f.id)) }, (_, i) => `-${i + 1}`)].map((n) => `${f.slug}-wishes${n}.jpg`);
     const entries: { path: string; updated?: Date; langs?: string[]; pictures?: string[] }[] = [
-      ...['/', '/festivals', '/festival-calendar', '/wishes', '/greeting-templates', '/create', '/about-festivals'].map((path) => ({ path })),
+      ...['/', '/festivals', '/festival-calendar', '/wishes', '/greeting-templates', '/memes', '/create', '/about-festivals'].map((path) => ({ path })),
       ...[0, 1, 2].map((y) => ({ path: `/festival-calendar/${year + y}` })),
       ...[0, 1].flatMap((y) => MONTHS.map((m) => ({ path: `/festival-calendar/${year + y}/${m}` }))),
       ...categories.filter((c) => c.count > 0).map((c) => ({ path: `/festivals/category/${c.slug}` })),

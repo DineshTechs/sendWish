@@ -1,6 +1,6 @@
 import { Resvg } from '@resvg/resvg-js';
 import { formatPhone, FONTS, languageInfo, type GreetingView } from '@sendwish/shared';
-import { drawScene, drawTile, cardColours, getPalette, textBox, type SceneInput } from '@sendwish/templates';
+import { drawScene, drawTile, cardColours, getPalette, MEME, memePicture, textBox, type SceneInput } from '@sendwish/templates';
 import { translate } from '@sendwish/content';
 import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
@@ -74,7 +74,11 @@ export async function renderGreeting(g: Omit<GreetingView, 'token' | 'createdAt'
   const [bx, by, bw, bh] = [box.x * W, box.y * H, box.w * W, box.h * H];
   const centre = box.align === 'center' || lang.dir === 'rtl';
   const photo = g.photoUrl ? await fetchStored(g.photoUrl) : null;
-  const photoSize = photo ? Math.min(bw, bh) * 0.3 : 0;
+  const meme = d.layout === 'meme';
+  // On a tall meme card the heading sits above the picture and the message below it.
+  const split = meme && H > W;
+  const zones = { top: (MEME.top - 0.03) * H, bottom: (box.y + box.h - MEME.bottom - 0.02) * H };
+  const photoSize = photo && !meme ? Math.min(bw, bh) * 0.3 : 0;
 
   const title = plain(g.title);
   const message = plain(g.message);
@@ -85,31 +89,41 @@ export async function renderGreeting(g: Omit<GreetingView, 'token' | 'createdAt'
   let scale = 1;
   let layout: { lines: string[]; size: number; style: Style; fill: string; gap: number }[] = [];
   let total = 0;
+  let head = 0;
   for (; scale > 0.28; scale -= 0.06) {
     const s = Math.min(bw, bh * 1.15) * scale;
-    const t = Math.min(s * (display === 'Great Vibes' ? 0.17 : 0.145), W > H ? 92 : 120);
-    const m = Math.min(s * 0.066, 44);
+    const t = Math.min(s * (meme ? 0.105 : display === 'Great Vibes' ? 0.17 : 0.145), W > H ? 92 : 120);
+    const m = Math.min(s * (meme ? 0.078 : 0.066), meme ? 74 : 44);
+    const by = meme ? m * 0.62 : m;
     layout = [
-      { lines: wrap(title, titleStyle, t, bw), size: t, style: titleStyle, fill: accent, gap: t * 0.28 },
+      { lines: wrap(title, titleStyle, t, bw), size: t, style: titleStyle, fill: accent, gap: split ? 0 : t * (meme ? 0.5 : 0.28) },
       ...(recipient ? [{ lines: wrap(recipient, bodyStyle, m, bw), size: m, style: bodyStyle, fill: ink, gap: m * 0.3 }] : []),
-      { lines: wrap(message, bodyStyle, m, bw), size: m, style: bodyStyle, fill: ink, gap: m * 0.9 },
-      ...(sender ? [{ lines: wrap(translate(g.lang, 'greeting.from'), bodyStyle, m * 0.86, bw), size: m * 0.86, style: bodyStyle, fill: ink, gap: 0 }, { lines: wrap(sender, titleStyle, m * 1.5, bw), size: m * 1.5, style: titleStyle, fill: accent, gap: 0 }] : []),
-      ...(g.senderPhone ? [{ lines: [formatPhone(g.senderPhone)], size: m * 0.8, style: base, fill: ink, gap: 0 }] : []),
+      { lines: wrap(message, bodyStyle, m, bw), size: m, style: bodyStyle, fill: ink, gap: m * (meme ? 0.5 : 0.9) },
+      ...(sender ? [{ lines: wrap(translate(g.lang, 'greeting.from'), bodyStyle, by * 0.86, bw), size: by * 0.86, style: bodyStyle, fill: ink, gap: 0 }, { lines: wrap(sender, titleStyle, by * 1.5, bw), size: by * 1.5, style: titleStyle, fill: accent, gap: 0 }] : []),
+      ...(g.senderPhone ? [{ lines: [formatPhone(g.senderPhone)], size: by * 0.8, style: base, fill: ink, gap: 0 }] : []),
     ];
-    total = photoSize * 1.15 + layout.reduce((sum, l) => sum + l.lines.length * l.size * lineHeight(l.style, lead) + l.gap, 0);
-    if (total <= bh) break;
+    const high = (rows: typeof layout) => rows.reduce((sum, l) => sum + l.lines.length * l.size * lineHeight(l.style, lead) + l.gap, 0);
+    head = high(layout.slice(0, 1));
+    total = photoSize * 1.15 + high(layout);
+    if (split ? head <= zones.top && total - head <= zones.bottom : total <= bh) break;
   }
 
   let y = by + Math.max(0, (bh - total) / 2);
   const x = centre ? bx + bw / 2 : bx;
   let text = '';
-  if (photo) {
+  if (photo && meme) {
+    const at = memePicture(!split);
+    const [pw, ph] = [Math.round(at.w * W), Math.round(at.h * H)];
+    text += `<image href="data:image/jpeg;base64,${(await sharp(photo).resize(pw, ph, { fit: 'cover' }).jpeg({ quality: 84 }).toBuffer()).toString('base64')}" x="${at.x * W}" y="${at.y * H}" width="${pw}" height="${ph}"/>`;
+  } else if (photo) {
     const cx = centre ? x : bx + photoSize / 2;
     const uri = `data:image/jpeg;base64,${(await sharp(photo).resize(480, 480, { fit: 'cover' }).jpeg({ quality: 84 }).toBuffer()).toString('base64')}`;
     text += `<clipPath id="ph"><circle cx="${cx}" cy="${y + photoSize / 2}" r="${photoSize / 2}"/></clipPath><image href="${uri}" x="${cx - photoSize / 2}" y="${y}" width="${photoSize}" height="${photoSize}" clip-path="url(#ph)"/><circle cx="${cx}" cy="${y + photoSize / 2}" r="${photoSize / 2}" fill="none" stroke="${p.a}" stroke-width="5"/>`;
     y += photoSize * 1.15;
   }
-  for (const l of layout) {
+  if (split) y = by + Math.max(0, (zones.top - head) / 2);
+  for (const [i, l] of layout.entries()) {
+    if (split && i === 1) y = (MEME.bottom + 0.012) * H + Math.max(0, (zones.bottom - (total - head)) / 2);
     const step = l.size * lineHeight(l.style, lead);
     for (const row of l.lines) {
       text += drawText(row, l.style, { x, y: y + step / 2 + l.size * 0.34, size: l.size, fill: l.fill, anchor: centre ? 'middle' : 'start' });
@@ -123,7 +137,7 @@ export async function renderGreeting(g: Omit<GreetingView, 'token' | 'createdAt'
     ? `<image href="data:image/jpeg;base64,${(await sharp(image).resize(W, H, { fit: 'cover' }).jpeg({ quality: 84 }).toBuffer()).toString('base64')}" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="${d.tone === 'light' ? '#ffffff' : '#000000'}" opacity=".35"/>`
     : d.background ? `<rect width="${W}" height="${H}" fill="${d.background}"/>` : '';
   const scene: SceneInput = { scene: d.scene, palette: d.palette, layout: d.layout, tone: d.tone, bare };
-  const brand = drawBrand((await getSettings()).siteName, base, { x: W / 2, y: H - (shape === 'og' ? 16 : 24), size: shape === 'og' ? 22 : 28, ink: d.tone === 'light' && !bare ? p.ink : undefined, centre: true });
+  const brand = drawBrand((await getSettings()).siteName, base, { x: W / 2, y: H - (shape === 'og' ? 16 : 24), size: shape === 'og' ? 22 : 28, ink: split || (!meme && d.tone === 'light' && !bare) ? p.ink : undefined, centre: true });
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${under}${drawScene(scene, W, H, 'i')}${text}${brand}</svg>`;
   return toPng(svg);
 }
@@ -144,7 +158,7 @@ export async function toPreviewJpeg(png: Buffer): Promise<Buffer> {
 export async function toPdf(png: Buffer, title: string): Promise<Buffer> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(title);
-  pdf.setCreator('SendWish');
+  pdf.setCreator('UtsavWish');
   const image = await pdf.embedJpg(await sharp(png).jpeg({ quality: 92 }).toBuffer());
   // 5 x 6.25 inches, a common greeting-card size with the same shape as the picture.
   const page = pdf.addPage([360, 450]);

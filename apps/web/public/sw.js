@@ -53,7 +53,7 @@ self.addEventListener('fetch', (event) => {
 // Reminders for scheduled wishes.
 self.addEventListener('push', (event) => {
   const m = event.data ? event.data.json() : {};
-  event.waitUntil(self.registration.showNotification(m.title || 'SendWish', { body: m.body, tag: m.tag, icon: '/icon-192.png', badge: '/badge.png', vibrate: [200, 100, 200], renotify: Boolean(m.tag), data: { url: m.url || '/account' }, requireInteraction: true }));
+  event.waitUntil(self.registration.showNotification(m.title || 'UtsavWish', { body: m.body, tag: m.tag, icon: '/icon-192.png', badge: '/badge.png', vibrate: [200, 100, 200], renotify: Boolean(m.tag), data: { url: m.url || '/account' }, requireInteraction: true }));
 });
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

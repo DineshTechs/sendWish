@@ -137,3 +137,32 @@ test('a sound chosen by the sender plays for the recipient and stays after forwa
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   expect(errors).toEqual([]);
 });
+
+test('a meme can be changed, sent and passed on', async ({ page, request }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/memes');
+  await expect(page.getByRole('heading', { name: 'Memes', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sarcastic wishes' })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('memes.png'), fullPage: true });
+  await page.goto('/create?festival=birthday&template=birthday-meme-cake');
+  await expect(page.getByLabel('Message', { exact: true })).toHaveValue('That is a lie. I came for the cake.');
+  await page.screenshot({ path: test.info().outputPath('words.png') });
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByLabel('Your name').fill('Meera');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await page.locator('label', { has: page.getByLabel('Guilty dog') }).click();
+  await page.screenshot({ path: test.info().outputPath('style.png'), fullPage: true });
+  expect(errors).toEqual([]);
+
+  const design = { scene: 'meme-cat', palette: 'rani', layout: 'meme', tone: 'light', font: 'rozha', animation: 'rise', effect: 'none', opening: 'none', textColour: null, background: null, music: false };
+  const made = await request.post('/api/v1/greetings', { data: { festival: 'birthday', template: 'birthday-meme-cake', title: 'I came to celebrate you', message: 'That is a lie. I came for the cake.', senderName: 'Meera', lang: 'en', design } });
+  const copy = await request.post(`/api/v1/greetings/${(await made.json()).token}/forward`, { data: { senderName: 'Kabir' } });
+  expect(copy.status(), await copy.text()).toBe(201);
+  await page.goto(`/g/${(await copy.json()).token}`);
+  await expect(card(page)).toContainText('I came for the cake');
+  await expect(card(page)).toContainText('Kabir');
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: test.info().outputPath('greeting.png') });
+  expect(errors).toEqual([]);
+});

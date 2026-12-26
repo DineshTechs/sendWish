@@ -28,6 +28,7 @@ export const routes: RouteObject[] = [
           { path: 'wishes/:slug', lazy: page(() => import('./pages/by-address')) },
           { path: 'greeting-templates', lazy: page(() => import('./pages/templates')) },
           { path: 'greeting-templates/:slug', lazy: page(() => import('./pages/templates')) },
+          { path: 'memes', lazy: page(() => import('./pages/memes')) },
           { path: 'create', lazy: page(() => import('./pages/create')) },
           { path: 'g/:token', lazy: page(() => import('./pages/greeting')) },
           { path: 'manage/:token', lazy: page(() => import('./pages/manage')) },

@@ -99,7 +99,7 @@ scheduleRoutes.get('/:id/reminder.ics', async (req, res) => {
   const stamp = (d: Date) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
   const text = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r?\n/g, '\\n');
   const at = new Date(r.sendAt);
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//SendWish//Scheduled wish//EN', 'BEGIN:VEVENT', `UID:${r.id}@sendwish`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(at)}`, `DTEND:${stamp(new Date(at.getTime() + 15 * MINUTE))}`, `SUMMARY:${text(`Send: ${r.title}${r.recipientName ? ` to ${r.recipientName}` : ''}`)}`, `DESCRIPTION:${text(r.url)}`, `URL:${r.url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Send your wish', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//UtsavWish//Scheduled wish//EN', 'BEGIN:VEVENT', `UID:${r.id}@sendwish`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(at)}`, `DTEND:${stamp(new Date(at.getTime() + 15 * MINUTE))}`, `SUMMARY:${text(`Send: ${r.title}${r.recipientName ? ` to ${r.recipientName}` : ''}`)}`, `DESCRIPTION:${text(r.url)}`, `URL:${r.url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Send your wish', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
   // Long lines are folded by bytes, as calendar apps expect.
   const fold = (l: string) => {
     const out: string[] = [];

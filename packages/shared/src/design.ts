@@ -14,7 +14,7 @@ export type FontId = (typeof FONTS)[number]['id'];
 export const ANIMATIONS = ['none', 'fade', 'rise', 'unfold', 'letters'] as const;
 export const EFFECTS = ['none', 'sparkles', 'petals', 'snow', 'confetti', 'fireworks', 'hearts', 'colours', 'embers'] as const;
 export const OPENINGS = ['none', 'envelope'] as const;
-export const LAYOUT_IDS = ['spread', 'centered', 'card', 'wreath', 'minimal', 'band', 'arch'] as const;
+export const LAYOUT_IDS = ['spread', 'centered', 'card', 'wreath', 'minimal', 'band', 'arch', 'meme'] as const;
 
 const id = z.string().regex(/^[a-z0-9-]{1,40}$/);
 export const hexColour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a colour like #ffcc00');

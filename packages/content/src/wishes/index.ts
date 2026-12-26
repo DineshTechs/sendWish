@@ -1,5 +1,6 @@
 import { EVERYDAY_WISHES } from './everyday';
 import { EXTRA_WISHES } from './extra';
+import { FUNNY_WISHES } from '../humour';
 import { MAJOR_WISHES } from './major';
 import { MORE_WISHES } from './more';
 import { WORLD_WISHES } from './world';
@@ -10,6 +11,7 @@ export const WISH_CATEGORIES: { slug: string; name: string; kind: 'TYPE' | 'TONE
   { slug: 'emotional', name: 'Emotional wishes', kind: 'TONE' },
   { slug: 'heart', name: 'Heart-touching messages', kind: 'TONE' },
   { slug: 'funny', name: 'Funny wishes', kind: 'TONE' },
+  { slug: 'sarcastic', name: 'Sarcastic wishes', kind: 'TONE' },
   { slug: 'professional', name: 'Professional wishes', kind: 'TONE' },
   { slug: 'formal', name: 'Formal wishes', kind: 'TONE' },
   { slug: 'family', name: 'Family wishes', kind: 'RELATIONSHIP' },
@@ -53,4 +55,4 @@ const read = (blocks: Record<string, string>): WishSeed[] => Object.entries(bloc
 
 /** Added after the first installations, so the seed can bring them to those as well. */
 export const LATER_WISHES = read(EXTRA_WISHES);
-export const WISHES: WishSeed[] = [...read({ ...MAJOR_WISHES, ...MORE_WISHES, ...WORLD_WISHES, ...EVERYDAY_WISHES }), ...LATER_WISHES];
+export const WISHES: WishSeed[] = [...read({ ...MAJOR_WISHES, ...MORE_WISHES, ...WORLD_WISHES, ...EVERYDAY_WISHES }), ...LATER_WISHES, ...FUNNY_WISHES];

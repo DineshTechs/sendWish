@@ -78,3 +78,25 @@ describe('health', () => {
     find.mockRestore();
   });
 });
+
+describe('the change of name', () => {
+  it('replaces the old name in settings and pages once and keeps the rest', async () => {
+    const quiet = () => seed(() => {});
+    const site = await db.siteSetting.findUniqueOrThrow({ where: { key: 'site' } });
+    const page = await db.contentPage.findUniqueOrThrow({ where: { slug: 'terms' } });
+    try {
+      await db.siteSetting.deleteMany({ where: { key: 'content:name' } });
+      await db.siteSetting.update({ where: { key: 'site' }, data: { value: { ...(site.value as object), siteName: 'SendWish', tagline: 'Kept' } } });
+      await db.contentPage.update({ where: { id: page.id }, data: { body: 'SendWish, edited by hand.' } });
+      await quiet();
+      expect((await db.siteSetting.findUniqueOrThrow({ where: { key: 'site' } })).value).toMatchObject({ siteName: 'UtsavWish', tagline: 'Kept' });
+      expect((await db.contentPage.findUniqueOrThrow({ where: { id: page.id } })).body).toBe('UtsavWish, edited by hand.');
+      await db.siteSetting.update({ where: { key: 'site' }, data: { value: { ...(site.value as object), siteName: 'SendWish' } } });
+      await quiet();
+      expect((await db.siteSetting.findUniqueOrThrow({ where: { key: 'site' } })).value).toMatchObject({ siteName: 'SendWish' });
+    } finally {
+      await db.siteSetting.update({ where: { key: 'site' }, data: { value: site.value as object } });
+      await db.contentPage.update({ where: { id: page.id }, data: { body: page.body } });
+    }
+  }, 120_000);
+});

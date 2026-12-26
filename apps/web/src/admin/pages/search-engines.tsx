@@ -9,7 +9,7 @@ import { Head, Loading, Pick, Switches, Toggle, useRemote, useSave } from '../ki
 type Path = (typeof SEO_PAGES)[number];
 interface Seo { indexing: boolean; googleVerification: string; bingVerification: string; pages: Partial<Record<string, Partial<Record<Path, PageSeo>>>> }
 interface Overview { seo: Seo; url: string; pages: number; languages: number; canTellBing: boolean; lastSent: { at: string; count: number } | null }
-const NAMES: Record<Path, string> = { '/': 'Home page', '/festivals': 'Festivals', '/festival-calendar': 'Festival calendar', '/wishes': 'Wishes', '/greeting-templates': 'Greeting cards', '/create': 'Create a card', '/about-festivals': 'About festivals', '/articles': 'Articles' };
+const NAMES: Record<Path, string> = { '/': 'Home page', '/festivals': 'Festivals', '/festival-calendar': 'Festival calendar', '/wishes': 'Wishes', '/greeting-templates': 'Greeting cards', '/memes': 'Memes', '/create': 'Create a card', '/about-festivals': 'About festivals', '/articles': 'Articles' };
 const Out = ({ href, children }: { href: string; children: string }) => <a className="link break-all" href={href} target="_blank" rel="noreferrer">{children}</a>;
 /** Search engines cut longer texts, so the count helps while writing. */
 const length = (text: string, best: number) => `${text.length} characters. Up to about ${best} is usually shown in full. Empty uses the built-in text.`;

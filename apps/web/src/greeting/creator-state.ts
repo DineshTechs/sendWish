@@ -11,6 +11,8 @@ export interface Draft extends Names {
   /** True once the person typed a heading, so changing the festival or language no longer replaces it. */
   ownTitle: boolean;
   message: string;
+  /** The words that came with a meme card. While they are unchanged they follow the card and its language. */
+  caption?: { title: string; message: string } | null;
   wishId: string | null;
   lang: string;
   photo: { id: string; url: string } | null;
@@ -22,8 +24,14 @@ export const plainDesign = (f: Pick<FestivalCard, 'scene' | 'palette'>): Design 
 export const newDraft = (lang: string): Draft => ({ festival: '', template: null, backgroundUrl: null, design: plainDesign({ scene: 'lights', palette: 'marigold' }), title: '', ownTitle: false, message: '', wishId: null, lang, senderName: '', senderPhone: '', showPhone: false, recipientName: '', photo: null, expiryDays: 0 });
 
 export const withFestival = (d: Draft, f: Pick<FestivalCard, 'slug' | 'scene' | 'palette' | 'greeting'>): Draft =>
-  d.festival === f.slug ? d : { ...d, festival: f.slug, template: null, backgroundUrl: null, design: { ...plainDesign(f), sound: soundsFor(f.slug, f.scene)[0]! }, title: d.ownTitle ? d.title : f.greeting, message: '', wishId: null };
-export const withTemplate = (d: Draft, t: TemplateItem): Draft => ({ ...d, template: t.slug, backgroundUrl: t.backgroundUrl, design: { ...t.design, music: d.design.music, sound: d.design.sound } });
+  d.festival === f.slug ? d : { ...d, festival: f.slug, template: null, backgroundUrl: null, design: { ...plainDesign(f), sound: soundsFor(f.slug, f.scene)[0]! }, title: d.ownTitle && !isCaption(d) ? d.title : f.greeting, ownTitle: d.ownTitle && !isCaption(d), message: '', caption: null, wishId: null };
+export const isCaption = (d: Draft) => Boolean(d.caption && d.caption.title === d.title && d.caption.message === d.message);
+const wordsOf = (d: Draft, t: TemplateItem): Partial<Draft> => {
+  // Words the person wrote stay when another card is chosen.
+  if (t.caption) return (d.ownTitle || d.message) && !isCaption(d) ? {} : { ...t.caption, caption: t.caption, ownTitle: true, wishId: null };
+  return isCaption(d) ? { title: t.festival?.greeting ?? '', message: '', caption: null, ownTitle: false } : {};
+};
+export const withTemplate = (d: Draft, t: TemplateItem): Draft => ({ ...d, ...wordsOf(d, t), template: t.slug, backgroundUrl: t.backgroundUrl, design: { ...t.design, music: d.design.music, sound: d.design.sound } });
 
 export const toCard = (d: Draft, t: (s: string) => string, placeholder = true): CardContent => ({
   title: d.title || (placeholder ? t('Your heading') : ''), message: d.message || (placeholder ? t('Your message goes here.') : ''), senderName: d.senderName || (placeholder ? t('forward.name') : ''), senderPhone: d.showPhone ? d.senderPhone : null,
