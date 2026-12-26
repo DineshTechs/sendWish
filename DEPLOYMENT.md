@@ -90,6 +90,12 @@ Every push to `main` goes to the live site, so run the tests before pushing. Set
 
 Create the public domain before the first release, because `PUBLIC_URL` needs it. Turn off sleeping (Serverless), so that reminders go out on time. Files on the disk are lost at every release: use R2 for photos, or attach a volume at `/app/uploads`.
 
+### With a Supabase database
+
+Use the "Session pooler" address (port 5432, not 6543) and end it with `?uselibpqcompat=true&sslmode=require`. Supabase signs its own certificate, so a plain `sslmode=require` is refused. The connection is encrypted, but the certificate is not checked; for that, add `sslrootcert` with Supabase's certificate file.
+
+On a Node.js hosting plan, check that it offers Node.js 22.22 or newer, that the app keeps running when nobody visits (reminders depend on it), and whether `uploads/` survives a deploy.
+
 ## 4. CDN
 
 With Cloudflare, the default rules are right: `/assets`, `/art` and `/uploads` are cached, pages are not. **Do not add a "cache everything" rule.** Greeting and account pages are private.
