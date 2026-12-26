@@ -6,6 +6,7 @@ dist
 .data
 uploads
 backups
+release
 test-results
 playwright-report
 apps/server/src/generated

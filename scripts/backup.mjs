@@ -1,4 +1,4 @@
-// npm run backup                      saves all data (and local uploads) to backups/<date>/
+// npm run backup                      saves all data (and local uploads) to backups/<date>/, or only the data to BACKUP_FOLDER
 // npm run backup -- restore <folder>  loads a backup into an empty database that has the tables (npm run db:migrate)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,7 +26,7 @@ async function tables(db) {
   return done;
 }
 async function save(db) {
-  const folder = path.join(root, 'backups', new Date().toISOString().slice(0, 19).replaceAll(':', '-'));
+  const folder = process.env.BACKUP_FOLDER ?? path.join(root, 'backups', new Date().toISOString().slice(0, 19).replaceAll(':', '-'));
   fs.mkdirSync(folder, { recursive: true });
   const counts = {};
   // One snapshot for every table, while the site keeps running.
@@ -48,7 +48,7 @@ async function save(db) {
     await once(file, 'close');
   }
   await db.query('COMMIT');
-  if (fs.existsSync(uploads)) fs.cpSync(uploads, path.join(folder, 'uploads'), { recursive: true });
+  if (!process.env.BACKUP_FOLDER && fs.existsSync(uploads)) fs.cpSync(uploads, path.join(folder, 'uploads'), { recursive: true });
   // Written last: a folder without this file is an unfinished backup.
   fs.writeFileSync(path.join(folder, 'backup.json'), JSON.stringify({ created: new Date().toISOString(), counts }, null, 2));
   console.log(`Saved ${Object.values(counts).reduce((a, b) => a + b, 0)} rows to ${path.relative(root, folder)}`);
