@@ -1,10 +1,10 @@
-import { Resvg } from '@resvg/resvg-js';
 import { formatPhone, FONTS, languageInfo, type GreetingView } from '@sendwish/shared';
 import { drawScene, drawTile, cardColours, getPalette, MEME, memePicture, textBox, type SceneInput } from '@sendwish/templates';
 import { translate } from '@sendwish/content';
 import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
 import { drawText, style, widthOf, type Style } from '../lib/fonts';
+import { Resvg } from '../lib/pictures';
 import { storage } from '../lib/storage';
 import { getSettings } from './site';
 

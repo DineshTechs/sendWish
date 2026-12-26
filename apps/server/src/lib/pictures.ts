@@ -1,4 +1,10 @@
+import { createRequire } from 'node:module';
 import sharp from 'sharp';
+
+// The drawing library starts one thread for every core of the machine, although it draws on the main one. On shared servers with
+// many cores this passes the plan's thread limit and stops the whole site. The setting counts only if it is there before loading.
+process.env.TOKIO_WORKER_THREADS ??= '1';
+export const { Resvg } = createRequire(import.meta.url)('@resvg/resvg-js') as typeof import('@resvg/resvg-js');
 
 // Pictures need far more memory than pages. One at a time, with one thread and no store of old results, keeps the site inside a small hosting plan.
 sharp.cache(false);

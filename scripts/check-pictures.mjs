@@ -38,7 +38,7 @@ if (process.platform === 'linux') {
   console.log(fs.readFileSync('/proc/self/limits', 'utf8').split('\n').filter((l) => /processes|address space|resident|open files|data size/.test(l)).join('\n'));
 }
 for (const part of Object.keys(parts)) {
-  const r = spawnSync(process.execPath, ['--v8-pool-size=1', '--max-semi-space-size=4', '--max-old-space-size=320', import.meta.filename, part], { encoding: 'utf8', env: { ...process.env, UV_THREADPOOL_SIZE: '2' } });
+  const r = spawnSync(process.execPath, ['--v8-pool-size=1', '--max-semi-space-size=4', '--max-old-space-size=320', import.meta.filename, part], { encoding: 'utf8', env: { ...process.env, UV_THREADPOOL_SIZE: '2', TOKIO_WORKER_THREADS: '1' } });
   const ok = r.status === 0;
   console.log(`${ok ? 'ok    ' : 'FAILED'} ${part}: ${ok ? r.stdout.trim() : `${r.signal ?? `exit ${r.status}`} ${r.error?.code ?? ''} ${r.stderr.trim().split('\n').slice(0, 6).join(' | ').slice(0, 500)}`}`);
 }

@@ -36438,7 +36438,7 @@ var require_thread_stream = __commonJS({
 var require_transport = __commonJS({
   "node_modules/pino/lib/transport.js"(exports, module) {
     "use strict";
-    var { createRequire: createRequire2 } = __require("module"), { existsSync } = __require("node:fs"), getCallers = require_caller(), { join: join7, isAbsolute, sep: sep2 } = __require("node:path"), { fileURLToPath: fileURLToPath2 } = __require("node:url"), sleep2 = require_atomic_sleep(), onExit = require_on_exit_leak_free(), ThreadStream = require_thread_stream(), { transportUsesMultistreamSym } = require_symbols2();
+    var { createRequire: createRequire3 } = __require("module"), { existsSync } = __require("node:fs"), getCallers = require_caller(), { join: join7, isAbsolute, sep: sep2 } = __require("node:path"), { fileURLToPath: fileURLToPath2 } = __require("node:url"), sleep2 = require_atomic_sleep(), onExit = require_on_exit_leak_free(), ThreadStream = require_thread_stream(), { transportUsesMultistreamSym } = require_symbols2();
     function setupOnExit(stream) {
       onExit.register(stream, autoEnd), onExit.registerBeforeExit(stream, flush2), stream.on("close", function() {
         onExit.unregister(stream);
@@ -36571,7 +36571,7 @@ var require_transport = __commonJS({
         for (let filePath of callers)
           try {
             let context = filePath === "node:repl" ? process.cwd() + sep2 : filePath;
-            fixTarget2 = createRequire2(context).resolve(origin);
+            fixTarget2 = createRequire3(context).resolve(origin);
             break;
           } catch {
             continue;
@@ -120249,6 +120249,7 @@ var ALLOWED_POLICIES$2 = /* @__PURE__ */ new Set(["require-corp", "credentialles
 // apps/server/dist/index.js
 var import_pino_http = __toESM(require_logger(), 1);
 var import_pino = __toESM(require_pino(), 1);
+import { createRequire } from "node:module";
 import sharp from "sharp";
 import { createHash as createHash8, createHmac as createHmac5, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
@@ -132082,10 +132083,9 @@ var import_multer = __toESM(require_multer(), 1), import_pdf_lib = __toESM(requi
 import dns3 from "node:dns/promises";
 import net8 from "node:net";
 import sharp2 from "sharp";
-import { Resvg } from "@resvg/resvg-js";
 import sharp3 from "sharp";
 import fs22 from "node:fs";
-import { createRequire } from "node:module";
+import { createRequire as createRequire2 } from "node:module";
 import path7 from "node:path";
 import * as hb from "harfbuzzjs";
 import wawoff2 from "wawoff2";
@@ -133937,6 +133937,8 @@ var pageOf = (q4, size) => {
   let page2 = Math.min(500, Math.max(1, Number.parseInt(String(q4.page ?? "1"), 10) || 1));
   return { page: page2, take: size, skip: (page2 - 1) * size };
 }, str = (v2, max = 80) => typeof v2 == "string" ? v2.trim().slice(0, max) : "";
+process.env.TOKIO_WORKER_THREADS ??= "1";
+var { Resvg } = createRequire(import.meta.url)("@resvg/resvg-js");
 sharp.cache(!1);
 sharp.concurrency(1);
 var last = Promise.resolve();
@@ -164275,7 +164277,7 @@ function cardColours(d5) {
   return { light, surface, ink: d5.textColour ?? (light ? p22.ink : "#ffffff"), accent: d5.textColour ?? (light ? p22.ink : p22.glow) };
 }
 init_config4();
-var require2 = createRequire(path7.join(ROOT, "apps/web/package.json")), noto = (id3, script) => [`${id3}/files/${id3}-${script}-500-normal`], FILES3 = {
+var require2 = createRequire2(path7.join(ROOT, "apps/web/package.json")), noto = (id3, script) => [`${id3}/files/${id3}-${script}-500-normal`], FILES3 = {
   "Rozha One": ["rozha-one/files/rozha-one-latin-400-normal", "rozha-one/files/rozha-one-devanagari-400-normal", "rozha-one/files/rozha-one-latin-ext-400-normal"],
   Mukta: ["mukta/files/mukta-latin-400-normal", "mukta/files/mukta-devanagari-400-normal", "mukta/files/mukta-latin-ext-400-normal"],
   Kalam: ["kalam/files/kalam-latin-400-normal", "kalam/files/kalam-devanagari-400-normal"],
