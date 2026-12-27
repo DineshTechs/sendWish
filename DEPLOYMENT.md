@@ -104,7 +104,7 @@ Shared Node.js plans often limit threads and memory, and installing or building 
 - Start command, from the repository folder: `node --v8-pool-size=1 --max-semi-space-size=4 --max-old-space-size=320 hosting/apps/server/dist/index.js`. `npm start` works too, but keeps a second Node.js process running and uses more memory.
 - Settings: in the panel, or in a file named `.env.production` one folder above the repository, which `npm start` finds by itself (with the direct command, add `--env-file=../.env.production`). Use `UV_THREADPOOL_SIZE=2` too.
 - Photos are stored in `hosting/uploads`, which git ignores, so a pull keeps them. Do not run `git clean -x`.
-- **After every change to the site, run `npm run pack:linux` and commit `hosting/` together with the change.** Otherwise the server keeps the old version.
+- **After every change to the site, run `npm run pack:linux` and commit `hosting/` together with the change.** Otherwise the server keeps the old version. The command also keeps the page parts of the last five pushed versions, so tabs that were open during an update keep working.
 - Database: fill in `.env.production` on your own computer and run `npm run db:production`, before the pull, whenever an update changes the tables or adds content. It only adds, and is safe to repeat. On Supabase, turn off the Data API in the project settings: the site does not use it, and it can offer the tables on the web.
 
 ## 4. CDN

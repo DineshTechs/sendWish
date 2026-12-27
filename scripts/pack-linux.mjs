@@ -1,7 +1,7 @@
 // Fills hosting/ with the finished site for Linux hosts that cannot install or build anything: pull and restart is enough.
 // Run before every push that changes the site: npm run pack:linux. It holds no settings. Uploaded photos (hosting/uploads) are never touched.
 import { build } from 'esbuild';
-import { execSync } from 'node:child_process';
+import { execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -32,6 +32,29 @@ run('npm install --os=linux --cpu=x64 --libc=glibc --ignore-scripts --no-bin-lin
 const source = fs.readFileSync(path.join(root, 'apps/server/src/lib/fonts.ts'), 'utf8');
 const fonts = [...[...source.matchAll(/'([\w-]+)\/files\/([\w-]+)'/g)].map(([, id, file]) => [id, file]), ...[...source.matchAll(/noto\('([\w-]+)', '([\w-]+)'\)/g)].map(([, id, script]) => [id, `${id}-${script}-500-normal`])];
 for (const [id, file] of fonts) for (const f of ['package.json', 'LICENSE', `files/${file}.woff2`]) fs.cpSync(path.join(root, 'node_modules/@fontsource', id, f), path.join(out, 'node_modules/@fontsource', id, f));
+
+// People keep pages open while the site is updated, and those pages still ask for the parts of their own version.
+// So the parts of the last five versions pushed stay available. current-parts.json names the parts of one version.
+const parts = 'apps/web/dist/client/assets';
+const git = (...args) => execFileSync('git', args, { cwd: root, maxBuffer: 2 ** 28, stdio: ['ignore', 'pipe', 'ignore'] });
+const own = fs.readdirSync(path.join(out, parts)).sort();
+fs.writeFileSync(path.join(out, 'current-parts.json'), `${JSON.stringify(own, null, 1)}\n`);
+let kept = 0;
+for (const commit of git('log', '-n', '5', '--format=%H', '--', `hosting/${parts}`).toString().split('\n').filter(Boolean)) {
+  let names;
+  try {
+    names = JSON.parse(git('show', `${commit}:hosting/current-parts.json`).toString());
+  } catch {
+    names = git('ls-tree', '--name-only', `${commit}:hosting/${parts}`).toString().split('\n').filter(Boolean);
+  }
+  for (const name of names) {
+    const file = path.join(out, parts, path.basename(name));
+    if (fs.existsSync(file)) continue;
+    fs.writeFileSync(file, git('show', `${commit}:hosting/${parts}/${name}`));
+    kept++;
+  }
+}
+console.log(`Kept ${kept} parts of earlier versions for pages that are still open`);
 
 const list = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(dir, path.join(e.parentPath, e.name))) : []);
 const files = list(out).filter((f) => !/\.(d\.[cm]?ts|map)$|node_modules[\\/]\.package-lock\.json$/.test(f));

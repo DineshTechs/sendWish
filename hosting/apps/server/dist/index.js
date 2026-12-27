@@ -165179,7 +165179,7 @@ async function addPages(app2) {
       `file://${path8.join(WEB, "dist/server/entry-server.js").replaceAll("\\", "/")}`
     );
     app2.use("/assets", import_express5.default.static(path8.join(client, "assets"), { maxAge: "365d", immutable: !0, index: !1 }), (_req, res) => {
-      res.status(404).end();
+      res.status(404).set("cache-control", "no-store").end();
     }), app2.use(import_express5.default.static(client, { index: !1, maxAge: "1h", setHeaders: (res, file2) => {
       /sw\.js$/.test(file2) && res.set("cache-control", "no-cache");
     } })), page2 = async () => ({ template, render });

@@ -1,7 +1,7 @@
 import type { SiteInfo } from '@sendwish/shared';
 import { Activity as Pulse, FileText, Flag, Home, Images, Languages as Globe, LayoutDashboard, Link2, LogOut, Menu, MessageSquareQuote, PartyPopper, SearchCheck, Settings, Shapes, Users as People } from 'lucide-react';
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react';
-import { createBrowserRouter, NavLink, Outlet, useLocation, type RouteObject } from 'react-router';
+import { createBrowserRouter, NavLink, Outlet, useLocation, useRouteError, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Toaster } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Field, Input } from '@/components/ui/form';
 import { AccountProvider, useAccount } from '@/lib/account';
 import { api } from '@/lib/api';
 import { LocaleProvider, useSite } from '@/lib/i18n';
+import { partMissing, useReloadWhenBack } from '@/lib/new-version';
 import { cn } from '@/lib/utils';
 import { useAuthForm } from '@/pages/signin';
 import { Loading, useMay } from './kit';
@@ -75,6 +76,18 @@ function Shell() {
     </div>
   );
 }
+function Problem() {
+  const error = useRouteError();
+  const away = partMissing(error);
+  useReloadWhenBack(away);
+  return (
+    <div role="alert" className="wrap max-w-lg py-20">
+      <h1 className="text-4xl">{away ? 'Opening the page again' : 'Something went wrong'}</h1>
+      <p className="mt-3 mb-5">{away ? 'The site was updated, or the connection was lost. This page opens by itself in a moment.' : 'Please try again. Everything you saved is still there.'}</p>
+      <Button onClick={() => window.location.reload()}>Try again</Button>
+    </div>
+  );
+}
 export function AdminApp() {
   const [site, setSite] = useState<SiteInfo | null>(null);
   const [failed, setFailed] = useState(false);
@@ -82,7 +95,7 @@ export function AdminApp() {
     document.title = 'Admin';
     api<SiteInfo>('/site').then(setSite, () => setFailed(true));
   }, []);
-  const router = useMemo(() => createBrowserRouter([{ element: <Shell />, children: [...ITEMS.map((i): RouteObject => ({ path: i.to, element: <i.page /> })), { path: '/festivals/new', element: <FestivalEdit key="new" /> }, { path: '/festivals/:id', element: <FestivalEdit /> }, { path: '*', element: null }] }], { basename: '/admin' }), []);
+  const router = useMemo(() => createBrowserRouter([{ element: <Shell />, errorElement: <Problem />, children: [{ errorElement: <Problem />, children: [...ITEMS.map((i): RouteObject => ({ path: i.to, element: <i.page /> })), { path: '/festivals/new', element: <FestivalEdit key="new" /> }, { path: '/festivals/:id', element: <FestivalEdit /> }, { path: '*', element: null }] }] }], { basename: '/admin' }), []);
   if (failed) return <p className="p-8">The server did not answer. Reload the page to try again.</p>;
   if (!site) return <Loading />;
   return <LocaleProvider value={{ lang: 'en', site }}><AccountProvider><RouterProvider router={router} /><Toaster position="top-center" /></AccountProvider></LocaleProvider>;

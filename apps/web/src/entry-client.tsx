@@ -1,5 +1,6 @@
 import './styles.css';
 import { watchInstall } from '@/components/install-button';
+import { partMissing, reloadWhenBack } from '@/lib/new-version';
 import { splitLang } from '@sendwish/shared';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
@@ -34,4 +35,8 @@ async function start() {
   else createRoot(container).render(app);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
-void start();
+// Without its first part the page would stay empty (admin) or not react to taps.
+start().catch((error) => {
+  if (partMissing(error)) reloadWhenBack();
+  throw error;
+});

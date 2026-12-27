@@ -123,3 +123,20 @@ test('scheduling asks for an account, sending does not, and nothing is lost on t
   await expect(page.getByText('Nothing is planned.')).toBeVisible();
   expect(await page.evaluate(async () => (await fetch('/api/v1/me', { method: 'DELETE' })).status)).toBe(204);
 });
+
+test('a tab that was open while the site was updated moves to the new version by itself', async ({ browser }) => {
+  // The service worker would fetch the file itself, out of reach of the route below.
+  const context = await browser.newContext({ serviceWorkers: 'block', locale: 'en-IN' });
+  const page = await context.newPage();
+  let updated = false;
+  await page.route(/\/assets\/festivals-.*\.js/, (route) => (updated ? route.continue() : route.fulfill({ status: 404, body: '' })));
+  await page.goto('/about-festivals');
+  await page.waitForLoadState('networkidle');
+  page.once('load', () => { updated = true; });
+  await page.evaluate(() => { sessionStorage.removeItem('sw_retry'); });
+  await page.locator('footer a[href="/festivals"]').first().click();
+  await page.waitForFunction(() => (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type === 'reload');
+  await expect(page).toHaveURL(/\/festivals$/);
+  await expect(page.locator('main a[href^="/festivals/"]').first()).toBeVisible();
+  await context.close();
+});

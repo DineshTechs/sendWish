@@ -45,7 +45,7 @@ export async function addPages(app: Express) {
     const client = path.join(WEB, 'dist/client');
     const template = fs.readFileSync(path.join(client, 'index.html'), 'utf8');
     const { render } = (await import(/* @vite-ignore */ `file://${path.join(WEB, 'dist/server/entry-server.js').replaceAll('\\', '/')}`)) as { render: Render };
-    app.use('/assets', express.static(path.join(client, 'assets'), { maxAge: '365d', immutable: true, index: false }), (_req, res) => void res.status(404).end());
+    app.use('/assets', express.static(path.join(client, 'assets'), { maxAge: '365d', immutable: true, index: false }), (_req, res) => void res.status(404).set('cache-control', 'no-store').end());
     app.use(express.static(client, { index: false, maxAge: '1h', setHeaders: (res, file) => { if (/sw\.js$/.test(file)) res.set('cache-control', 'no-cache'); } }));
     page = async () => ({ template, render });
   } else {
