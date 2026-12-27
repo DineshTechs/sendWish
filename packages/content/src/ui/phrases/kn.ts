@@ -730,5 +730,6 @@ const phrases: Record<string, string> = {
   'From the card': 'ಕಾರ್ಡ್‌ನಂತೆ',
   'Straight away': 'ತಕ್ಷಣ',
   'In an envelope': 'ಲಕೋಟೆಯಲ್ಲಿ',
+  'May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.': 'Google Analytics ಮೂಲಕ ನಿಮ್ಮ ಈ ಭೇಟಿಯನ್ನು ಎಣಿಸಬಹುದೇ? ಇದು ಕುಕೀಗಳನ್ನು ಬಳಸುತ್ತದೆ. ನಿಮ್ಮ ಹೆಸರು, ಸಂದೇಶಗಳು ಮತ್ತು ಕಾರ್ಡ್ ಲಿಂಕ್‌ಗಳನ್ನು ಎಂದಿಗೂ ಕಳುಹಿಸುವುದಿಲ್ಲ.',
 };
 export default phrases;

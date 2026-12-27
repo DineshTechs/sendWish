@@ -33,14 +33,20 @@ export function createApp() {
     if (isIP(ip)) Object.defineProperty(req, 'ip', { value: ip, configurable: true });
     next();
   });
+  // Google's addresses are allowed on pages only while Google Analytics is set up.
+  app.use(async (req, res, next) => {
+    if (isProd && req.method === 'GET' && req.get('accept')?.includes('text/html')) res.locals.google = Boolean((await getSettings().catch(() => null))?.seo.googleAnalytics);
+    next();
+  });
+  const google = (sources: string) => (_req: unknown, res: unknown) => ((res as { locals: { google?: boolean } }).locals.google ? sources : "'self'");
   const media = usesBucket ? new URL(config.S3_PUBLIC_URL!).origin : null;
   app.use(helmet({
     contentSecurityPolicy: isProd ? {
       useDefaults: false,
       directives: {
         defaultSrc: ["'self'"], baseUri: ["'none'"], objectSrc: ["'none'"], frameAncestors: ["'self'"], formAction: ["'self'"],
-        scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], fontSrc: ["'self'", 'data:'], connectSrc: ["'self'"], workerSrc: ["'self'"], manifestSrc: ["'self'"],
-        imgSrc: ["'self'", 'data:', 'blob:', ...(media ? [media] : [])],
+        scriptSrc: ["'self'", google('https://*.googletagmanager.com')], styleSrc: ["'self'", "'unsafe-inline'"], fontSrc: ["'self'", 'data:'], connectSrc: ["'self'", google('https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com')], workerSrc: ["'self'"], manifestSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'blob:', google('https://*.google-analytics.com https://*.googletagmanager.com'), ...(media ? [media] : [])],
         ...(config.PUBLIC_URL.startsWith('https:') ? { upgradeInsecureRequests: [] } : {}),
       },
     } : false,

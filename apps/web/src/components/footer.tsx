@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useLocale, useT } from '@/lib/i18n';
-import { write } from '@/lib/storage';
+import { askAgain } from '@/lib/consent';
 import { Logo } from './header';
 import { InstallButton } from './install-button';
 
@@ -28,7 +28,7 @@ export function Footer() {
           <div key={title}>
             <h2 className="text-xl">{title}</h2>
             <ul className="mt-2">{links.map(([to, label]) => <li key={to}><Link to={to} className="inline-block py-1.5 text-muted hover:text-accent hover:underline">{label}</Link></li>)}
-              {title === t('Rules') && <li><button type="button" onClick={() => write('sw_consent', {})} className="py-1.5 text-muted hover:text-accent hover:underline">{t('Statistics choice')}</button></li>}
+              {title === t('Rules') && <li><button type="button" onClick={askAgain} className="py-1.5 text-muted hover:text-accent hover:underline">{t('Statistics choice')}</button></li>}
             </ul>
           </div>
         ))}

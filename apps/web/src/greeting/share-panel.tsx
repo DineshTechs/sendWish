@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useSite, useT } from '@/lib/i18n';
+import { pauseGoogle } from '@/lib/google';
 import { countShare, shareLinks, shareText } from '@/lib/share';
 import { cn, copyText } from '@/lib/utils';
 import { ScheduleBox } from './schedule';
@@ -53,6 +54,7 @@ export function SharePanel({ g, compact }: { g: Shareable; compact?: boolean }) 
   const { links, count, native } = useSharing(g);
   const [canShare, setCanShare] = useState(false);
   const [qr, setQr] = useState(false);
+  useEffect(pauseGoogle, []);
   useEffect(() => setCanShare(typeof navigator.share === 'function'), []);
   const api = `/api/v1/greetings/${g.token}`;
   const item = 'flex min-h-13 items-center gap-3 rounded-xl border border-line px-4 text-start hover:border-accent hover:text-accent [&_svg]:size-5 [&_svg]:shrink-0';

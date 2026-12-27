@@ -212,9 +212,20 @@ api.get('/search', async (req, res) => {
   res.json({ q, festivals, wishes, templates, pages });
 });
 api.get('/articles', async (_req, res) => void res.json({ items: await db.contentPage.findMany({ where: { type: 'ARTICLE', isPublished: true }, orderBy: { createdAt: 'desc' }, select: { slug: true, title: true, summary: true } }) }));
+const GOOGLE_NOTE = `
+
+## Google Analytics
+
+If you agree, Google Analytics counts your visit. Google then receives the address of each public page you open, the kind of device and browser you use, your approximate region, and the site you came from. It stores cookies whose names begin with _ga. We have turned off its advertising features.
+
+It does not run on greeting pages, the page where you share a greeting, account pages or search results. Names, messages, phone numbers, search words and greeting links are not sent to Google.
+
+If you say no, nothing is loaded from Google Analytics. To change your answer, use "Statistics choice" at the bottom of any page. That also removes these cookies.`;
 api.get('/pages/:slug', async (req, res) => {
   const p = await db.contentPage.findFirst({ where: { slug: req.params.slug, isPublished: true }, select: { slug: true, type: true, title: true, summary: true, body: true, seoTitle: true, seoDescription: true, updatedAt: true } });
   if (!p) throw notFound();
+  // Said on the page itself, whatever text an editor wrote, for as long as it is true.
+  if (p.slug === 'privacy' && (await getSettings()).seo.googleAnalytics) p.body += GOOGLE_NOTE;
   res.json(p);
 });
 /** Finds what an address such as /birthday-wishes or /privacy belongs to. */

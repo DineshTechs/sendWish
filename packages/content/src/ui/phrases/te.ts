@@ -730,5 +730,6 @@ const phrases: Record<string, string> = {
   'From the card': 'కార్డు ప్రకారం',
   'Straight away': 'వెంటనే',
   'In an envelope': 'కవరులో',
+  'May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.': 'Google Analytics తో మీ ఈ సందర్శనను లెక్కించవచ్చా? ఇది కుకీలను వాడుతుంది. మీ పేరు, సందేశాలు, కార్డు లింకులు ఎప్పుడూ పంపబడవు.',
 };
 export default phrases;

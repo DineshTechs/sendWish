@@ -134211,10 +134211,11 @@ var cleared = 0, clearCache = () => {
   store.clear(), cleared++;
 }, generation = () => cleared;
 init_db();
-var HOME_SECTIONS = ["today", "upcoming", "popular", "templates", "categories", "calendar", "knowledge", "messages"], link = external_exports.union([external_exports.literal(""), external_exports.url({ protocol: /^https$/ }).max(300)]), siteCode = external_exports.preprocess((v2) => typeof v2 == "string" ? /\bcontent\s*=\s*["']?([^"'\s>]+)/i.exec(v2)?.[1] ?? v2 : v2, external_exports.string().trim().max(100, "Paste the code only").regex(/^[\w-]*$/, "Paste the code only").default("")), seoSchema = external_exports.object({
+var HOME_SECTIONS = ["today", "upcoming", "popular", "templates", "categories", "calendar", "knowledge", "messages"], link = external_exports.union([external_exports.literal(""), external_exports.url({ protocol: /^https$/ }).max(300)]), siteCode = external_exports.preprocess((v2) => typeof v2 == "string" ? /\bcontent\s*=\s*["']?([^"'\s>]+)/i.exec(v2)?.[1] ?? v2 : v2, external_exports.string().trim().max(100, "Paste the code only").regex(/^[\w-]*$/, "Paste the code only").default("")), measurementId = external_exports.preprocess((v2) => typeof v2 == "string" ? /\bG-[A-Z0-9]{4,20}\b/i.exec(v2)?.[0].toUpperCase() ?? v2.trim() : v2, external_exports.string().regex(/^(G-[A-Z0-9]{4,20})?$/, "Paste the Measurement ID. It starts with G-").default("")), seoSchema = external_exports.object({
   indexing: external_exports.boolean().default(!0),
   googleVerification: siteCode,
   bingVerification: siteCode,
+  googleAnalytics: measurementId,
   /** Own title and description of the main pages, by language and address. An empty text means the built-in one. */
   pages: external_exports.partialRecord(external_exports.enum(LANGUAGE_CODES), external_exports.partialRecord(external_exports.enum(SEO_PAGES), external_exports.object({ title: external_exports.string().trim().max(120).default(""), description: external_exports.string().trim().max(300).default("") }))).default({})
 }), settingsSchema = external_exports.object({
@@ -139579,7 +139580,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0906\u091C \u0906\u092A\u0915\u094B \u0914\u0930 \u0906\u092A\u0915\u0947 \u092A\u0930\u093F\u0935\u093E\u0930 \u0915\u094B \u0939\u093E\u0930\u094D\u0926\u093F\u0915 \u0936\u0941\u092D\u0915\u093E\u092E\u0928\u093E\u090F\u0901\u0964",
   "From the card": "\u0915\u093E\u0930\u094D\u0921 \u0915\u0947 \u0905\u0928\u0941\u0938\u093E\u0930",
   "Straight away": "\u0924\u0941\u0930\u0902\u0924",
-  "In an envelope": "\u0932\u093F\u092B\u093C\u093E\u092B\u093C\u0947 \u092E\u0947\u0902"
+  "In an envelope": "\u0932\u093F\u092B\u093C\u093E\u092B\u093C\u0947 \u092E\u0947\u0902",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "\u0915\u094D\u092F\u093E \u0939\u092E Google Analytics \u0938\u0947 \u0906\u092A\u0915\u0940 \u0907\u0938 \u0935\u093F\u091C\u093C\u093F\u091F \u0915\u094B \u0917\u093F\u0928 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902? \u0907\u0938\u092E\u0947\u0902 \u0915\u0941\u0915\u0940 \u0915\u093E \u0909\u092A\u092F\u094B\u0917 \u0939\u094B\u0924\u093E \u0939\u0948\u0964 \u0906\u092A\u0915\u093E \u0928\u093E\u092E, \u0938\u0902\u0926\u0947\u0936 \u0914\u0930 \u0915\u093E\u0930\u094D\u0921 \u0915\u0947 \u0932\u093F\u0902\u0915 \u0915\u092D\u0940 \u0928\u0939\u0940\u0902 \u092D\u0947\u091C\u0947 \u091C\u093E\u0924\u0947\u0964"
 }, hi_default3 = phrases, phrases2 = {
   Sound: "\u09B8\u09C1\u09B0",
   Piano: "\u09AA\u09BF\u09AF\u09BC\u09BE\u09A8\u09CB",
@@ -140310,7 +140312,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0986\u099C \u0986\u09AA\u09A8\u09BE\u0995\u09C7 \u0993 \u0986\u09AA\u09A8\u09BE\u09B0 \u09AA\u09B0\u09BF\u09AC\u09BE\u09B0\u0995\u09C7 \u0986\u09A8\u09CD\u09A4\u09B0\u09BF\u0995 \u09B6\u09C1\u09AD\u09C7\u099A\u09CD\u099B\u09BE\u0964",
   "From the card": "\u0995\u09BE\u09B0\u09CD\u09A1 \u0985\u09A8\u09C1\u09AF\u09BE\u09AF\u09BC\u09C0",
   "Straight away": "\u09B8\u0999\u09CD\u0997\u09C7 \u09B8\u0999\u09CD\u0997\u09C7",
-  "In an envelope": "\u0996\u09BE\u09AE\u09C7\u09B0 \u09AD\u09C7\u09A4\u09B0\u09C7"
+  "In an envelope": "\u0996\u09BE\u09AE\u09C7\u09B0 \u09AD\u09C7\u09A4\u09B0\u09C7",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "\u0986\u09AE\u09B0\u09BE \u0995\u09BF Google Analytics \u09A6\u09BF\u09AF\u09BC\u09C7 \u0986\u09AA\u09A8\u09BE\u09B0 \u098F\u0987 \u09AD\u09BF\u099C\u09BF\u099F \u0997\u09C1\u09A8\u09A4\u09C7 \u09AA\u09BE\u09B0\u09BF? \u098F\u09A4\u09C7 \u0995\u09C1\u0995\u09BF \u09AC\u09CD\u09AF\u09AC\u09B9\u09BE\u09B0 \u09B9\u09AF\u09BC\u0964 \u0986\u09AA\u09A8\u09BE\u09B0 \u09A8\u09BE\u09AE, \u09AC\u09BE\u09B0\u09CD\u09A4\u09BE \u0993 \u0995\u09BE\u09B0\u09CD\u09A1\u09C7\u09B0 \u09B2\u09BF\u0982\u0995 \u0995\u0996\u09A8\u0993 \u09AA\u09BE\u09A0\u09BE\u09A8\u09CB \u09B9\u09AF\u09BC \u09A8\u09BE\u0964"
 }, bn_default22 = phrases2, phrases3 = {
   Sound: "\u0A27\u0A41\u0A28\u0A40",
   Piano: "\u0A2A\u0A3F\u0A06\u0A28\u0A4B",
@@ -141041,7 +141044,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0A05\u0A71\u0A1C \u0A24\u0A41\u0A39\u0A3E\u0A28\u0A42\u0A70 \u0A05\u0A24\u0A47 \u0A24\u0A41\u0A39\u0A3E\u0A21\u0A47 \u0A2A\u0A30\u0A3F\u0A35\u0A3E\u0A30 \u0A28\u0A42\u0A70 \u0A26\u0A3F\u0A32\u0A4B\u0A02 \u0A38\u0A3C\u0A41\u0A2D\u0A15\u0A3E\u0A2E\u0A28\u0A3E\u0A35\u0A3E\u0A02\u0964",
   "From the card": "\u0A15\u0A3E\u0A30\u0A21 \u0A05\u0A28\u0A41\u0A38\u0A3E\u0A30",
   "Straight away": "\u0A24\u0A41\u0A30\u0A70\u0A24",
-  "In an envelope": "\u0A32\u0A3F\u0A2B\u0A3C\u0A3E\u0A2B\u0A3C\u0A47 \u0A35\u0A3F\u0A71\u0A1A"
+  "In an envelope": "\u0A32\u0A3F\u0A2B\u0A3C\u0A3E\u0A2B\u0A3C\u0A47 \u0A35\u0A3F\u0A71\u0A1A",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "\u0A15\u0A40 \u0A05\u0A38\u0A40\u0A02 Google Analytics \u0A28\u0A3E\u0A32 \u0A24\u0A41\u0A39\u0A3E\u0A21\u0A40 \u0A07\u0A39 \u0A2B\u0A47\u0A30\u0A40 \u0A17\u0A3F\u0A23 \u0A38\u0A15\u0A26\u0A47 \u0A39\u0A3E\u0A02? \u0A07\u0A38 \u0A35\u0A3F\u0A71\u0A1A \u0A15\u0A41\u0A15\u0A40\u0A1C\u0A3C \u0A35\u0A30\u0A24\u0A40\u0A06\u0A02 \u0A1C\u0A3E\u0A02\u0A26\u0A40\u0A06\u0A02 \u0A39\u0A28\u0964 \u0A24\u0A41\u0A39\u0A3E\u0A21\u0A3E \u0A28\u0A3E\u0A02, \u0A38\u0A41\u0A28\u0A47\u0A39\u0A47 \u0A05\u0A24\u0A47 \u0A15\u0A3E\u0A30\u0A21 \u0A26\u0A47 \u0A32\u0A3F\u0A70\u0A15 \u0A15\u0A26\u0A47 \u0A28\u0A39\u0A40\u0A02 \u0A2D\u0A47\u0A1C\u0A47 \u0A1C\u0A3E\u0A02\u0A26\u0A47\u0964"
 }, pa_default2 = phrases3, phrases4 = {
   Sound: "\u0AA7\u0ACD\u0AB5\u0AA8\u0ABF",
   Piano: "\u0AAA\u0ABF\u0AAF\u0ABE\u0AA8\u0ACB",
@@ -141772,7 +141776,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0A86\u0A9C\u0AC7 \u0AA4\u0AAE\u0AA8\u0AC7 \u0A85\u0AA8\u0AC7 \u0AA4\u0AAE\u0ABE\u0AB0\u0ABE \u0AAA\u0AB0\u0ABF\u0AB5\u0ABE\u0AB0\u0AA8\u0AC7 \u0AB9\u0ABE\u0AB0\u0ACD\u0AA6\u0ABF\u0A95 \u0AB6\u0AC1\u0AAD\u0AC7\u0A9A\u0ACD\u0A9B\u0ABE\u0A93.",
   "From the card": "\u0A95\u0ABE\u0AB0\u0ACD\u0AA1 \u0AAA\u0ACD\u0AB0\u0AAE\u0ABE\u0AA3\u0AC7",
   "Straight away": "\u0AA4\u0AB0\u0AA4 \u0A9C",
-  "In an envelope": "\u0A95\u0AB5\u0AB0\u0AAE\u0ABE\u0A82"
+  "In an envelope": "\u0A95\u0AB5\u0AB0\u0AAE\u0ABE\u0A82",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "\u0AB6\u0AC1\u0A82 \u0A85\u0AAE\u0AC7 Google Analytics \u0AB5\u0AA1\u0AC7 \u0AA4\u0AAE\u0ABE\u0AB0\u0AC0 \u0A86 \u0AAE\u0AC1\u0AB2\u0ABE\u0A95\u0ABE\u0AA4 \u0A97\u0AA3\u0AC0 \u0AB6\u0A95\u0AC0\u0A8F? \u0AA4\u0AC7\u0AAE\u0ABE\u0A82 \u0A95\u0AC2\u0A95\u0AC0\u0A9D \u0AB5\u0AAA\u0AB0\u0ABE\u0AAF \u0A9B\u0AC7. \u0AA4\u0AAE\u0ABE\u0AB0\u0AC1\u0A82 \u0AA8\u0ABE\u0AAE, \u0AB8\u0A82\u0AA6\u0AC7\u0AB6\u0ABE \u0A85\u0AA8\u0AC7 \u0A95\u0ABE\u0AB0\u0ACD\u0AA1\u0AA8\u0AC0 \u0AB2\u0ABF\u0A82\u0A95 \u0A95\u0ACD\u0AAF\u0ABE\u0AB0\u0AC7\u0AAF \u0AAE\u0ACB\u0A95\u0AB2\u0ABE\u0AA4\u0ABE\u0A82 \u0AA8\u0AA5\u0AC0."
 }, gu_default22 = phrases4, phrases5 = {
   Sound: "\u0927\u094D\u0935\u0928\u0940",
   Piano: "\u092A\u093F\u092F\u093E\u0928\u094B",
@@ -142503,7 +142508,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0906\u091C \u0924\u0941\u092E\u094D\u0939\u093E\u0932\u093E \u0906\u0923\u093F \u0924\u0941\u092E\u091A\u094D\u092F\u093E \u0915\u0941\u091F\u0941\u0902\u092C\u093E\u0932\u093E \u092E\u0928\u0903\u092A\u0942\u0930\u094D\u0935\u0915 \u0936\u0941\u092D\u0947\u091A\u094D\u091B\u093E.",
   "From the card": "\u0915\u093E\u0930\u094D\u0921\u0928\u0941\u0938\u093E\u0930",
   "Straight away": "\u0932\u0917\u0947\u091A",
-  "In an envelope": "\u092A\u093E\u0915\u093F\u091F\u093E\u0924"
+  "In an envelope": "\u092A\u093E\u0915\u093F\u091F\u093E\u0924",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "\u0906\u092E\u094D\u0939\u0940 Google Analytics \u0928\u0947 \u0924\u0941\u092E\u091A\u0940 \u0939\u0940 \u092D\u0947\u091F \u092E\u094B\u091C\u0942 \u0936\u0915\u0924\u094B \u0915\u093E? \u0924\u094D\u092F\u093E\u0924 \u0915\u0941\u0915\u0940\u091C \u0935\u093E\u092A\u0930\u0932\u094D\u092F\u093E \u091C\u093E\u0924\u093E\u0924. \u0924\u0941\u092E\u091A\u0947 \u0928\u093E\u0935, \u0938\u0902\u0926\u0947\u0936 \u0906\u0923\u093F \u0915\u093E\u0930\u094D\u0921\u091A\u094D\u092F\u093E \u0932\u093F\u0902\u0915 \u0915\u0927\u0940\u0939\u0940 \u092A\u093E\u0920\u0935\u0932\u094D\u092F\u093E \u091C\u093E\u0924 \u0928\u093E\u0939\u0940\u0924."
 }, mr_default2 = phrases5, phrases6 = {
   Sound: "\u0B92\u0BB2\u0BBF",
   Piano: "\u0BAA\u0BBF\u0BAF\u0BBE\u0BA9\u0BCB",
@@ -143234,7 +143240,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0B87\u0BA9\u0BCD\u0BB1\u0BC1 \u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD \u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0B95\u0BC1\u0B9F\u0BC1\u0BAE\u0BCD\u0BAA\u0BA4\u0BCD\u0BA4\u0BBF\u0BA9\u0BB0\u0BC1\u0B95\u0BCD\u0B95\u0BC1\u0BAE\u0BCD \u0B85\u0BA9\u0BCD\u0BAA\u0BBE\u0BA9 \u0BB5\u0BBE\u0BB4\u0BCD\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BB3\u0BCD.",
   "From the card": "\u0B85\u0B9F\u0BCD\u0B9F\u0BC8\u0BAF\u0BBF\u0BA9\u0BCD\u0BAA\u0B9F\u0BBF",
   "Straight away": "\u0B89\u0B9F\u0BA9\u0BC7",
-  "In an envelope": "\u0B89\u0BB1\u0BC8\u0B95\u0BCD\u0B95\u0BC1\u0BB3\u0BCD"
+  "In an envelope": "\u0B89\u0BB1\u0BC8\u0B95\u0BCD\u0B95\u0BC1\u0BB3\u0BCD",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "Google Analytics \u0BAE\u0BC2\u0BB2\u0BAE\u0BCD \u0B87\u0BA8\u0BCD\u0BA4 \u0BB5\u0BB0\u0BC1\u0B95\u0BC8\u0BAF\u0BC8\u0B95\u0BCD \u0B95\u0BA3\u0B95\u0BCD\u0B95\u0BBF\u0B9F\u0BB2\u0BBE\u0BAE\u0BBE? \u0B87\u0BA4\u0BC1 \u0B95\u0BC1\u0B95\u0BCD\u0B95\u0BC0\u0B95\u0BB3\u0BC8\u0BAA\u0BCD \u0BAA\u0BAF\u0BA9\u0BCD\u0BAA\u0B9F\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0BAE\u0BCD. \u0B89\u0B99\u0BCD\u0B95\u0BB3\u0BCD \u0BAA\u0BC6\u0BAF\u0BB0\u0BCD, \u0B9A\u0BC6\u0BAF\u0BCD\u0BA4\u0BBF\u0B95\u0BB3\u0BCD, \u0B85\u0B9F\u0BCD\u0B9F\u0BC8 \u0B87\u0BA3\u0BC8\u0BAA\u0BCD\u0BAA\u0BC1\u0B95\u0BB3\u0BCD \u0B92\u0BB0\u0BC1\u0BAA\u0BCB\u0BA4\u0BC1\u0BAE\u0BCD \u0B85\u0BA9\u0BC1\u0BAA\u0BCD\u0BAA\u0BAA\u0BCD\u0BAA\u0B9F\u0BBE\u0BA4\u0BC1."
 }, ta_default22 = phrases6, phrases7 = {
   Sound: "\u0C27\u0C4D\u0C35\u0C28\u0C3F",
   Piano: "\u0C2A\u0C3F\u0C2F\u0C3E\u0C28\u0C4B",
@@ -143965,7 +143972,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0C08 \u0C30\u0C4B\u0C1C\u0C41 \u0C2E\u0C40\u0C15\u0C41, \u0C2E\u0C40 \u0C15\u0C41\u0C1F\u0C41\u0C02\u0C2C\u0C3E\u0C28\u0C3F\u0C15\u0C3F \u0C39\u0C43\u0C26\u0C2F\u0C2A\u0C42\u0C30\u0C4D\u0C35\u0C15 \u0C36\u0C41\u0C2D\u0C3E\u0C15\u0C3E\u0C02\u0C15\u0C4D\u0C37\u0C32\u0C41.",
   "From the card": "\u0C15\u0C3E\u0C30\u0C4D\u0C21\u0C41 \u0C2A\u0C4D\u0C30\u0C15\u0C3E\u0C30\u0C02",
   "Straight away": "\u0C35\u0C46\u0C02\u0C1F\u0C28\u0C47",
-  "In an envelope": "\u0C15\u0C35\u0C30\u0C41\u0C32\u0C4B"
+  "In an envelope": "\u0C15\u0C35\u0C30\u0C41\u0C32\u0C4B",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "Google Analytics \u0C24\u0C4B \u0C2E\u0C40 \u0C08 \u0C38\u0C02\u0C26\u0C30\u0C4D\u0C36\u0C28\u0C28\u0C41 \u0C32\u0C46\u0C15\u0C4D\u0C15\u0C3F\u0C02\u0C1A\u0C35\u0C1A\u0C4D\u0C1A\u0C3E? \u0C07\u0C26\u0C3F \u0C15\u0C41\u0C15\u0C40\u0C32\u0C28\u0C41 \u0C35\u0C3E\u0C21\u0C41\u0C24\u0C41\u0C02\u0C26\u0C3F. \u0C2E\u0C40 \u0C2A\u0C47\u0C30\u0C41, \u0C38\u0C02\u0C26\u0C47\u0C36\u0C3E\u0C32\u0C41, \u0C15\u0C3E\u0C30\u0C4D\u0C21\u0C41 \u0C32\u0C3F\u0C02\u0C15\u0C41\u0C32\u0C41 \u0C0E\u0C2A\u0C4D\u0C2A\u0C41\u0C21\u0C42 \u0C2A\u0C02\u0C2A\u0C2C\u0C21\u0C35\u0C41."
 }, te_default2 = phrases7, phrases8 = {
   Sound: "\u0CA7\u0CCD\u0CB5\u0CA8\u0CBF",
   Piano: "\u0CAA\u0CBF\u0CAF\u0CBE\u0CA8\u0CCA",
@@ -144696,7 +144704,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0C87\u0C82\u0CA6\u0CC1 \u0CA8\u0CBF\u0CAE\u0C97\u0CC2 \u0CA8\u0CBF\u0CAE\u0CCD\u0CAE \u0C95\u0CC1\u0C9F\u0CC1\u0C82\u0CAC\u0C95\u0CCD\u0C95\u0CC2 \u0CB9\u0CC3\u0CA4\u0CCD\u0CAA\u0CC2\u0CB0\u0CCD\u0CB5\u0C95 \u0CB6\u0CC1\u0CAD\u0CBE\u0CB6\u0CAF\u0C97\u0CB3\u0CC1.",
   "From the card": "\u0C95\u0CBE\u0CB0\u0CCD\u0CA1\u0CCD\u200C\u0CA8\u0C82\u0CA4\u0CC6",
   "Straight away": "\u0CA4\u0C95\u0CCD\u0CB7\u0CA3",
-  "In an envelope": "\u0CB2\u0C95\u0CCB\u0C9F\u0CC6\u0CAF\u0CB2\u0CCD\u0CB2\u0CBF"
+  "In an envelope": "\u0CB2\u0C95\u0CCB\u0C9F\u0CC6\u0CAF\u0CB2\u0CCD\u0CB2\u0CBF",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "Google Analytics \u0CAE\u0CC2\u0CB2\u0C95 \u0CA8\u0CBF\u0CAE\u0CCD\u0CAE \u0C88 \u0CAD\u0CC7\u0C9F\u0CBF\u0CAF\u0CA8\u0CCD\u0CA8\u0CC1 \u0C8E\u0CA3\u0CBF\u0CB8\u0CAC\u0CB9\u0CC1\u0CA6\u0CC7? \u0C87\u0CA6\u0CC1 \u0C95\u0CC1\u0C95\u0CC0\u0C97\u0CB3\u0CA8\u0CCD\u0CA8\u0CC1 \u0CAC\u0CB3\u0CB8\u0CC1\u0CA4\u0CCD\u0CA4\u0CA6\u0CC6. \u0CA8\u0CBF\u0CAE\u0CCD\u0CAE \u0CB9\u0CC6\u0CB8\u0CB0\u0CC1, \u0CB8\u0C82\u0CA6\u0CC7\u0CB6\u0C97\u0CB3\u0CC1 \u0CAE\u0CA4\u0CCD\u0CA4\u0CC1 \u0C95\u0CBE\u0CB0\u0CCD\u0CA1\u0CCD \u0CB2\u0CBF\u0C82\u0C95\u0CCD\u200C\u0C97\u0CB3\u0CA8\u0CCD\u0CA8\u0CC1 \u0C8E\u0C82\u0CA6\u0CBF\u0C97\u0CC2 \u0C95\u0CB3\u0CC1\u0CB9\u0CBF\u0CB8\u0CC1\u0CB5\u0CC1\u0CA6\u0CBF\u0CB2\u0CCD\u0CB2."
 }, kn_default22 = phrases8, phrases9 = {
   Sound: "\u0D36\u0D2C\u0D4D\u0D26\u0D02",
   Piano: "\u0D2A\u0D3F\u0D2F\u0D3E\u0D28\u0D4B",
@@ -145427,7 +145436,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0D07\u0D28\u0D4D\u0D28\u0D4D \u0D28\u0D3F\u0D19\u0D4D\u0D19\u0D7E\u0D15\u0D4D\u0D15\u0D41\u0D02 \u0D15\u0D41\u0D1F\u0D41\u0D02\u0D2C\u0D24\u0D4D\u0D24\u0D3F\u0D28\u0D41\u0D02 \u0D39\u0D43\u0D26\u0D2F\u0D02 \u0D28\u0D3F\u0D31\u0D1E\u0D4D\u0D1E \u0D06\u0D36\u0D02\u0D38\u0D15\u0D7E.",
   "From the card": "\u0D15\u0D3E\u0D7C\u0D21\u0D3F\u0D32\u0D47\u0D24\u0D41 \u0D2A\u0D4B\u0D32\u0D46",
   "Straight away": "\u0D09\u0D1F\u0D7B",
-  "In an envelope": "\u0D15\u0D35\u0D31\u0D3F\u0D28\u0D41\u0D33\u0D4D\u0D33\u0D3F\u0D7D"
+  "In an envelope": "\u0D15\u0D35\u0D31\u0D3F\u0D28\u0D41\u0D33\u0D4D\u0D33\u0D3F\u0D7D",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "Google Analytics \u0D09\u0D2A\u0D2F\u0D4B\u0D17\u0D3F\u0D1A\u0D4D\u0D1A\u0D4D \u0D28\u0D3F\u0D19\u0D4D\u0D19\u0D33\u0D41\u0D1F\u0D46 \u0D08 \u0D38\u0D28\u0D4D\u0D26\u0D7C\u0D36\u0D28\u0D02 \u0D0E\u0D23\u0D4D\u0D23\u0D1F\u0D4D\u0D1F\u0D46? \u0D07\u0D24\u0D4D \u0D15\u0D41\u0D15\u0D4D\u0D15\u0D3F\u0D15\u0D7E \u0D09\u0D2A\u0D2F\u0D4B\u0D17\u0D3F\u0D15\u0D4D\u0D15\u0D41\u0D28\u0D4D\u0D28\u0D41. \u0D28\u0D3F\u0D19\u0D4D\u0D19\u0D33\u0D41\u0D1F\u0D46 \u0D2A\u0D47\u0D30\u0D41\u0D02 \u0D38\u0D28\u0D4D\u0D26\u0D47\u0D36\u0D19\u0D4D\u0D19\u0D33\u0D41\u0D02 \u0D15\u0D3E\u0D7C\u0D21\u0D4D \u0D32\u0D3F\u0D19\u0D4D\u0D15\u0D41\u0D15\u0D33\u0D41\u0D02 \u0D12\u0D30\u0D3F\u0D15\u0D4D\u0D15\u0D32\u0D41\u0D02 \u0D05\u0D2F\u0D2F\u0D4D\u0D15\u0D4D\u0D15\u0D3F\u0D32\u0D4D\u0D32."
 }, ml_default2 = phrases9, phrases10 = {
   Sound: "\u0B27\u0B4D\u0B71\u0B28\u0B3F",
   Piano: "\u0B2A\u0B3F\u0B06\u0B28\u0B4B",
@@ -146158,7 +146168,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0B06\u0B1C\u0B3F \u0B06\u0B2A\u0B23\u0B19\u0B4D\u0B15\u0B41 \u0B13 \u0B06\u0B2A\u0B23\u0B19\u0B4D\u0B15 \u0B2A\u0B30\u0B3F\u0B2C\u0B3E\u0B30\u0B15\u0B41 \u0B39\u0B3E\u0B30\u0B4D\u0B26\u0B4D\u0B26\u0B3F\u0B15 \u0B36\u0B41\u0B2D\u0B47\u0B1A\u0B4D\u0B1B\u0B3E\u0964",
   "From the card": "\u0B15\u0B3E\u0B30\u0B4D\u0B21 \u0B05\u0B28\u0B41\u0B38\u0B3E\u0B30\u0B47",
   "Straight away": "\u0B24\u0B41\u0B30\u0B28\u0B4D\u0B24",
-  "In an envelope": "\u0B32\u0B2B\u0B3E\u0B2A\u0B3E\u0B30\u0B47"
+  "In an envelope": "\u0B32\u0B2B\u0B3E\u0B2A\u0B3E\u0B30\u0B47",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "Google Analytics \u0B26\u0B4D\u0B71\u0B3E\u0B30\u0B3E \u0B06\u0B2E\u0B47 \u0B06\u0B2A\u0B23\u0B19\u0B4D\u0B15 \u0B0F\u0B39\u0B3F \u0B2A\u0B30\u0B3F\u0B26\u0B30\u0B4D\u0B36\u0B28 \u0B17\u0B23\u0B3F\u0B2A\u0B3E\u0B30\u0B3F\u0B2C\u0B41 \u0B15\u0B3F? \u0B0F\u0B25\u0B3F\u0B30\u0B47 \u0B15\u0B41\u0B15\u0B3F \u0B2C\u0B4D\u0B5F\u0B2C\u0B39\u0B3E\u0B30 \u0B39\u0B41\u0B0F\u0964 \u0B06\u0B2A\u0B23\u0B19\u0B4D\u0B15 \u0B28\u0B3E\u0B2E, \u0B38\u0B28\u0B4D\u0B26\u0B47\u0B36 \u0B13 \u0B15\u0B3E\u0B30\u0B4D\u0B21 \u0B32\u0B3F\u0B19\u0B4D\u0B15 \u0B15\u0B47\u0B2C\u0B47 \u0B2A\u0B20\u0B3E\u0B2F\u0B3E\u0B0F \u0B28\u0B3E\u0B39\u0B3F\u0B01\u0964"
 }, or_default2 = phrases10, phrases11 = {
   Sound: "\u0622\u0648\u0627\u0632",
   Piano: "\u067E\u06CC\u0627\u0646\u0648",
@@ -146889,7 +146900,8 @@ var memeCaption = (template, lang2) => {
   "With warm wishes to you and your family today.": "\u0622\u062C \u0622\u067E \u06A9\u0648 \u0627\u0648\u0631 \u0622\u067E \u06A9\u06D2 \u06AF\u06BE\u0631 \u0648\u0627\u0644\u0648\u06BA \u06A9\u0648 \u062F\u0644\u06CC \u0646\u06CC\u06A9 \u062A\u0645\u0646\u0627\u0626\u06CC\u06BA\u06D4",
   "From the card": "\u06A9\u0627\u0631\u0688 \u06A9\u06D2 \u0645\u0637\u0627\u0628\u0642",
   "Straight away": "\u0641\u0648\u0631\u0627\u064B",
-  "In an envelope": "\u0644\u0641\u0627\u0641\u06D2 \u0645\u06CC\u06BA"
+  "In an envelope": "\u0644\u0641\u0627\u0641\u06D2 \u0645\u06CC\u06BA",
+  "May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.": "\u06A9\u06CC\u0627 \u06C1\u0645 Google Analytics \u0633\u06D2 \u0622\u067E \u06A9\u0627 \u06CC\u06C1 \u0648\u0632\u0679 \u06AF\u0646 \u0633\u06A9\u062A\u06D2 \u06C1\u06CC\u06BA\u061F \u0627\u0633 \u0645\u06CC\u06BA \u06A9\u0648\u06A9\u06CC\u0632 \u0627\u0633\u062A\u0639\u0645\u0627\u0644 \u06C1\u0648\u062A\u06CC \u06C1\u06CC\u06BA\u06D4 \u0622\u067E \u06A9\u0627 \u0646\u0627\u0645\u060C \u067E\u06CC\u063A\u0627\u0645\u0627\u062A \u0627\u0648\u0631 \u06A9\u0627\u0631\u0688 \u06A9\u06D2 \u0644\u0646\u06A9 \u06A9\u0628\u06BE\u06CC \u0646\u06C1\u06CC\u06BA \u0628\u06BE\u06CC\u062C\u06D2 \u062C\u0627\u062A\u06D2\u06D4"
 }, ur_default22 = phrases11, PHRASES = { hi: hi_default3, bn: bn_default22, pa: pa_default2, gu: gu_default22, mr: mr_default2, ta: ta_default22, te: te_default2, kn: kn_default22, ml: ml_default2, or: or_default2, ur: ur_default22 }, regional = {
   hi: {
     "nav.home": "\u0939\u094B\u092E",
@@ -163982,7 +163994,7 @@ var POPULAR = ["diwali", "holi", "eid-ul-fitr", "christmas", "new-year", "raksha
 };
 async function siteInfo(lang2) {
   let [s2, languages, strings] = await Promise.all([getSettings(), getLanguages(), uiOverrides(lang2)]), { seo, ...rest } = s2;
-  return { ...rest, strings: { ...UI.en, ...UI[lang2], ...strings }, cardWords: Object.fromEntries(languages.map((l4) => [l4.code, { from: translate(l4.code, "greeting.from"), dear: translate(l4.code, "greeting.for", { name: "{name}" }) }])), indexing: seo.indexing, googleVerification: seo.googleVerification, bingVerification: seo.bingVerification, pageSeo: seo.pages[lang2] ?? {}, languages: languages.map((l4) => ({ code: l4.code, name: l4.name, nativeName: l4.nativeName, isReviewed: l4.isReviewed, isIndexed: l4.isIndexed })), google: googleEnabled, mail: mailEnabled, pushKey: config2.VAPID_PUBLIC_KEY ?? null, url: config2.PUBLIC_URL };
+  return { ...rest, strings: { ...UI.en, ...UI[lang2], ...strings }, cardWords: Object.fromEntries(languages.map((l4) => [l4.code, { from: translate(l4.code, "greeting.from"), dear: translate(l4.code, "greeting.for", { name: "{name}" }) }])), indexing: seo.indexing, googleVerification: seo.googleVerification, bingVerification: seo.bingVerification, googleAnalytics: seo.googleAnalytics, pageSeo: seo.pages[lang2] ?? {}, languages: languages.map((l4) => ({ code: l4.code, name: l4.name, nativeName: l4.nativeName, isReviewed: l4.isReviewed, isIndexed: l4.isIndexed })), google: googleEnabled, mail: mailEnabled, pushKey: config2.VAPID_PUBLIC_KEY ?? null, url: config2.PUBLIC_URL };
 }
 var p4 = (name22, bg, a6, b6, c5, glow, paper, ink) => ({ name: name22, bg, a: a6, b: b6, c: c5, glow, paper, ink }), PALETTES = {
   marigold: p4("Marigold night", ["#1d0b3a", "#4a1259", "#8f2350"], "#ff9d1e", "#ffcf4a", "#e8336d", "#ffe39a", "#fff8ea", "#4a1140"),
@@ -164912,10 +164924,19 @@ api.get("/search", async (req, res) => {
 api.get("/articles", async (_req, res) => {
   res.json({ items: await db.contentPage.findMany({ where: { type: "ARTICLE", isPublished: !0 }, orderBy: { createdAt: "desc" }, select: { slug: !0, title: !0, summary: !0 } }) });
 });
+var GOOGLE_NOTE = `
+
+## Google Analytics
+
+If you agree, Google Analytics counts your visit. Google then receives the address of each public page you open, the kind of device and browser you use, your approximate region, and the site you came from. It stores cookies whose names begin with _ga. We have turned off its advertising features.
+
+It does not run on greeting pages, the page where you share a greeting, account pages or search results. Names, messages, phone numbers, search words and greeting links are not sent to Google.
+
+If you say no, nothing is loaded from Google Analytics. To change your answer, use "Statistics choice" at the bottom of any page. That also removes these cookies.`;
 api.get("/pages/:slug", async (req, res) => {
   let p22 = await db.contentPage.findFirst({ where: { slug: req.params.slug, isPublished: !0 }, select: { slug: !0, type: !0, title: !0, summary: !0, body: !0, seoTitle: !0, seoDescription: !0, updatedAt: !0 } });
   if (!p22) throw notFound();
-  res.json(p22);
+  p22.slug === "privacy" && (await getSettings()).seo.googleAnalytics && (p22.body += GOOGLE_NOTE), res.json(p22);
 });
 api.get("/resolve", async (req, res) => {
   let path9 = str(req.query.path, 120), f6 = (await loadFestivals()).find((x2) => x2.wishesPath === path9);
@@ -165031,8 +165052,10 @@ function createApp() {
   ipHeader && app2.use((req, _res, next) => {
     let ip = req.get(ipHeader)?.trim() ?? "";
     isIP3(ip) && Object.defineProperty(req, "ip", { value: ip, configurable: !0 }), next();
+  }), app2.use(async (req, res, next) => {
+    isProd && req.method === "GET" && req.get("accept")?.includes("text/html") && (res.locals.google = !!(await getSettings().catch(() => null))?.seo.googleAnalytics), next();
   });
-  let media = usesBucket ? new URL(config2.S3_PUBLIC_URL).origin : null;
+  let google = (sources) => (_req, res) => res.locals.google ? sources : "'self'", media = usesBucket ? new URL(config2.S3_PUBLIC_URL).origin : null;
   app2.use(helmet({
     contentSecurityPolicy: isProd ? {
       useDefaults: !1,
@@ -165042,13 +165065,13 @@ function createApp() {
         objectSrc: ["'none'"],
         frameAncestors: ["'self'"],
         formAction: ["'self'"],
-        scriptSrc: ["'self'"],
+        scriptSrc: ["'self'", google("https://*.googletagmanager.com")],
         styleSrc: ["'self'", "'unsafe-inline'"],
         fontSrc: ["'self'", "data:"],
-        connectSrc: ["'self'"],
+        connectSrc: ["'self'", google("https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com")],
         workerSrc: ["'self'"],
         manifestSrc: ["'self'"],
-        imgSrc: ["'self'", "data:", "blob:", ...media ? [media] : []],
+        imgSrc: ["'self'", "data:", "blob:", google("https://*.google-analytics.com https://*.googletagmanager.com"), ...media ? [media] : []],
         ...config2.PUBLIC_URL.startsWith("https:") ? { upgradeInsecureRequests: [] } : {}
       }
     } : !1,

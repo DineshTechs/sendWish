@@ -8,10 +8,13 @@ const link = z.union([z.literal(''), z.url({ protocol: /^https$/ }).max(300)]);
 
 /** People often paste the whole <meta> tag, so the code is taken out of it. */
 const siteCode = z.preprocess((v) => (typeof v === 'string' ? (/\bcontent\s*=\s*["']?([^"'\s>]+)/i.exec(v)?.[1] ?? v) : v), z.string().trim().max(100, 'Paste the code only').regex(/^[\w-]*$/, 'Paste the code only').default(''));
+/** The ID, or the whole piece of code Google offers with the ID in it. */
+const measurementId = z.preprocess((v) => (typeof v === 'string' ? (/\bG-[A-Z0-9]{4,20}\b/i.exec(v)?.[0].toUpperCase() ?? v.trim()) : v), z.string().regex(/^(G-[A-Z0-9]{4,20})?$/, 'Paste the Measurement ID. It starts with G-').default(''));
 export const seoSchema = z.object({
   indexing: z.boolean().default(true),
   googleVerification: siteCode,
   bingVerification: siteCode,
+  googleAnalytics: measurementId,
   /** Own title and description of the main pages, by language and address. An empty text means the built-in one. */
   pages: z.partialRecord(z.enum(LANGUAGE_CODES as [string, ...string[]]), z.partialRecord(z.enum(SEO_PAGES), z.object({ title: z.string().trim().max(120).default(''), description: z.string().trim().max(300).default('') }))).default({}),
 });

@@ -266,6 +266,21 @@ describe('search engine settings', () => {
     }
     await http().get('/api/v1/admin/seo').expect(401);
   });
+  it('keeps the Google Analytics ID and says so in the privacy policy', async () => {
+    const boss = await owner();
+    const { seo } = (await boss.get('/api/v1/admin/seo').expect(200)).body;
+    expect((await get('/pages/privacy')).body).not.toContain('Google Analytics');
+    try {
+      const paste = `<script async src="https://www.googletagmanager.com/gtag/js?id=G-AB12CD34EF"></script>`;
+      expect((await boss.put('/api/v1/admin/seo').send({ ...seo, googleAnalytics: paste }).expect(200)).body.seo.googleAnalytics).toBe('G-AB12CD34EF');
+      expect((await get('/site')).googleAnalytics).toBe('G-AB12CD34EF');
+      expect((await get('/pages/privacy')).body).toContain('## Google Analytics');
+      for (const bad of ['UA-12345-1', 'GTM-ABC123', '<script>']) await boss.put('/api/v1/admin/seo').send({ ...seo, googleAnalytics: bad }).expect(400);
+    } finally {
+      await boss.put('/api/v1/admin/seo').send(seo).expect(200);
+    }
+    expect((await get('/site')).googleAnalytics).toBe('');
+  });
   it('tells Bing about every page once, and later only about changes', async () => {
     const boss = await owner();
     await db.siteSetting.deleteMany({ where: { key: 'seo:indexnow' } });

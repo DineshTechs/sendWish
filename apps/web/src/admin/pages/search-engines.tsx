@@ -7,7 +7,7 @@ import { formatDate, useSite } from '@/lib/i18n';
 import { Head, Loading, Pick, Switches, Toggle, useRemote, useSave } from '../kit';
 
 type Path = (typeof SEO_PAGES)[number];
-interface Seo { indexing: boolean; googleVerification: string; bingVerification: string; pages: Partial<Record<string, Partial<Record<Path, PageSeo>>>> }
+interface Seo { indexing: boolean; googleVerification: string; bingVerification: string; googleAnalytics: string; pages: Partial<Record<string, Partial<Record<Path, PageSeo>>>> }
 interface Overview { seo: Seo; url: string; pages: number; languages: number; canTellBing: boolean; lastSent: { at: string; count: number } | null }
 const NAMES: Record<Path, string> = { '/': 'Home page', '/festivals': 'Festivals', '/festival-calendar': 'Festival calendar', '/wishes': 'Wishes', '/greeting-templates': 'Greeting cards', '/memes': 'Memes', '/create': 'Create a card', '/about-festivals': 'About festivals', '/articles': 'Articles' };
 const Out = ({ href, children }: { href: string; children: string }) => <a className="link break-all" href={href} target="_blank" rel="noreferrer">{children}</a>;
@@ -42,6 +42,17 @@ export function SearchEngines() {
           <Field label="Google Search Console code" hint={<>From <Out href="https://search.google.com/search-console">Google Search Console</Out>. You can paste the whole tag.</>} error={errors.googleVerification}>{(p) => <Input {...p} value={s.googleVerification} onChange={(e) => setS({ ...s, googleVerification: e.target.value })} />}</Field>
           <Field label="Bing Webmaster Tools code" hint={<>From <Out href="https://www.bing.com/webmasters">Bing Webmaster Tools</Out>. You can paste the whole tag.</>} error={errors.bingVerification}>{(p) => <Input {...p} value={s.bingVerification} onChange={(e) => setS({ ...s, bingVerification: e.target.value })} />}</Field>
         </div>
+      </section>
+      <section>
+        <h2 className="text-2xl">Google Analytics</h2>
+        <p className="mt-1 mb-4 text-muted">Shows how many people visit, from where, and which pages they open. Leave it empty to keep Google Analytics off.</p>
+        <Field label="Measurement ID" hint={<>In <Out href="https://analytics.google.com">Google Analytics</Out>, open Admin, Data streams, your website. The ID starts with G-. You can paste the whole code.</>} error={errors.googleAnalytics}>{(p) => <Input {...p} className="max-w-xs" autoComplete="off" spellCheck={false} value={s.googleAnalytics} onChange={(e) => setS({ ...s, googleAnalytics: e.target.value })} />}</Field>
+        <p className="mt-4 font-semibold">{data.seo.googleAnalytics ? `On, with ${data.seo.googleAnalytics}.` : 'Off.'}</p>
+        <ul className="mt-2 list-disc space-y-1 ps-5 text-muted">
+          <li>Each visitor is asked first. Only those who say yes are counted, so Google shows fewer visits than there are.</li>
+          <li>Greetings, the share screen, accounts, searches and this admin area are never sent to Google.</li>
+          <li>The privacy policy gets a paragraph about Google Analytics while it is on.</li>
+        </ul>
       </section>
       <section>
         <h2 className="text-2xl">Site map</h2>

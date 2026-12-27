@@ -730,5 +730,6 @@ const phrases: Record<string, string> = {
   'From the card': 'کارڈ کے مطابق',
   'Straight away': 'فوراً',
   'In an envelope': 'لفافے میں',
+  'May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.': 'کیا ہم Google Analytics سے آپ کا یہ وزٹ گن سکتے ہیں؟ اس میں کوکیز استعمال ہوتی ہیں۔ آپ کا نام، پیغامات اور کارڈ کے لنک کبھی نہیں بھیجے جاتے۔',
 };
 export default phrases;

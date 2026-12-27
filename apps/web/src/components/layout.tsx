@@ -7,6 +7,7 @@ import { useLoaderData } from 'react-router';
 import { AccountProvider } from '@/lib/account';
 import { load, langOf, setPhrases, type Loader } from '@/lib/api';
 import { countVisit, setConsent, useConsent } from '@/lib/consent';
+import { countOnGoogle } from '@/lib/google';
 import { LocaleProvider, useLocale, useT } from '@/lib/i18n';
 import { Head } from '@/lib/seo';
 import { isBrowser } from '@/lib/utils';
@@ -29,14 +30,15 @@ export async function rootLoader(args: Loader) {
 
 function Consent() {
   const t = useT();
-  const { answer } = useConsent();
+  const { googleAnalytics } = useLocale().site;
+  const { answer, google } = useConsent();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
-  if (!ready || answer) return null;
+  if (!ready || (answer && (answer === 'no' || google || !googleAnalytics))) return null;
   return (
     <aside aria-label={t('Statistics')} className="no-print fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-2xl flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-line bg-surface p-4 shadow-lift sm:inset-x-4">
-      <p className="min-w-60 flex-1">{t('May we count this visit? Only totals are kept, never your name or address.')}{' '}<Link to="/privacy" className="link">{t('Privacy policy')}</Link></p>
-      <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setConsent('no')}>{t('No thanks')}</Button><Button size="sm" variant="outline" onClick={() => setConsent('yes')}>{t('Yes, count it')}</Button></div>
+      <p className="min-w-60 flex-1">{googleAnalytics ? t('May we count this visit with Google Analytics? It uses cookies. Your name, messages and greeting links are never sent.') : t('May we count this visit? Only totals are kept, never your name or address.')}{' '}<Link to="/privacy" className="link">{t('Privacy policy')}</Link></p>
+      <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setConsent('no', false)}>{t('No thanks')}</Button><Button size="sm" variant="outline" onClick={() => setConsent('yes', Boolean(googleAnalytics))}>{t('Yes, count it')}</Button></div>
     </aside>
   );
 }
@@ -65,12 +67,13 @@ export function Layout() {
 }
 function Frame() {
   const t = useT();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const { state } = useNavigation();
-  const { lang } = useLocale();
-  const { answer } = useConsent();
+  const { lang, site: { googleAnalytics } } = useLocale();
+  const { answer, google } = useConsent();
   const bare = /^\/g\//.test(splitLang(pathname).path);
   useEffect(() => countVisit(splitLang(pathname).path, lang), [pathname, lang, answer]);
+  useEffect(() => countOnGoogle(googleAnalytics, answer === 'yes' && google === true), [pathname, search, googleAnalytics, answer, google]);
   return (
     <>
       <Head />

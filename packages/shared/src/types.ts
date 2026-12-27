@@ -116,6 +116,8 @@ export interface SiteInfo {
   indexing: boolean;
   googleVerification: string;
   bingVerification: string;
+  /** Measurement ID (G-…). Empty when Google Analytics is not used. */
+  googleAnalytics: string;
   /** Titles and descriptions written by an editor, by address, in the language of this answer. */
   pageSeo: Partial<Record<string, PageSeo>>;
   languages: { code: string; nativeName: string; name: string; isReviewed: boolean; isIndexed: boolean }[];

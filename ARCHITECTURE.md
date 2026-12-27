@@ -83,3 +83,7 @@ Prisma is pinned to 7.x: version 8 of the CLI has no matching `@prisma/client` r
 ## Ready copies of public pages
 
 `apps/server/src/lib/pages.ts` keeps finished public pages in memory, compressed, up to 20 MB. A copy serves everyone for a minute. After that visitors still get it at once while a new one is made in the background, for at most ten minutes. The key is the address, the chosen colours and the chosen place, and these are the only two cookies a page is ever made with. Greetings, accounts, search, the admin area and any address with a question mark are made for each visit. Every admin change throws all copies away (`clearCache`). Changes made straight in the database, such as `npm run db:production`, show after a few minutes or a restart.
+
+## Google Analytics
+
+The Measurement ID is set in the admin panel under "Google and Bing". `apps/web/src/lib/google.ts` loads Google's script only after a visitor says yes to a question that names Google. The script reports clicks, downloads and page changes by itself, so it is switched off on greetings, the share screen, accounts, searches and the admin area. A new page that shows a private link must call `pauseGoogle()` or be added to `PRIVATE` there. Google's addresses are in the security rules only while an ID is set.
