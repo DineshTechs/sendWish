@@ -165053,7 +165053,7 @@ function createApp() {
     let ip = req.get(ipHeader)?.trim() ?? "";
     isIP3(ip) && Object.defineProperty(req, "ip", { value: ip, configurable: !0 }), next();
   }), app2.use(async (req, res, next) => {
-    isProd && req.method === "GET" && req.get("accept")?.includes("text/html") && (res.locals.google = !!(await getSettings().catch(() => null))?.seo.googleAnalytics), next();
+    isProd && !/^\/(api|assets|art|uploads)\/|\.\w+$/.test(req.path) && (res.locals.google = !!(await getSettings().catch(() => null))?.seo.googleAnalytics), next();
   });
   let google = (sources) => (_req, res) => res.locals.google ? sources : "'self'", media = usesBucket ? new URL(config2.S3_PUBLIC_URL).origin : null;
   app2.use(helmet({
@@ -165068,10 +165068,10 @@ function createApp() {
         scriptSrc: ["'self'", google("https://*.googletagmanager.com")],
         styleSrc: ["'self'", "'unsafe-inline'"],
         fontSrc: ["'self'", "data:"],
-        connectSrc: ["'self'", google("https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com")],
+        connectSrc: ["'self'", google("https://*.google-analytics.com https://*.analytics.google.com")],
         workerSrc: ["'self'"],
         manifestSrc: ["'self'"],
-        imgSrc: ["'self'", "data:", "blob:", google("https://*.google-analytics.com https://*.googletagmanager.com"), ...media ? [media] : []],
+        imgSrc: ["'self'", "data:", "blob:", ...media ? [media] : []],
         ...config2.PUBLIC_URL.startsWith("https:") ? { upgradeInsecureRequests: [] } : {}
       }
     } : !1,

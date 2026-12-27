@@ -53,7 +53,7 @@ import {
   useStored,
   useT,
   withQuery
-} from "./chunks/chunk-ZILCCBIF.js";
+} from "./chunks/chunk-UGL56YRG.js";
 export {
   useLocale as A,
   tile as B,

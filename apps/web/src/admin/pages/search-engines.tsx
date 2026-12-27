@@ -51,6 +51,7 @@ export function SearchEngines() {
         <ul className="mt-2 list-disc space-y-1 ps-5 text-muted">
           <li>Each visitor is asked first. Only those who say yes are counted, so Google shows fewer visits than there are.</li>
           <li>Greetings, the share screen, accounts, searches and this admin area are never sent to Google.</li>
+          <li>The test in Google Analytics may say that no tag was found, because it never answers the question. Open the site, say yes, and look at Realtime instead.</li>
           <li>The privacy policy gets a paragraph about Google Analytics while it is on.</li>
         </ul>
       </section>
