@@ -18,18 +18,16 @@ test('User A creates, B makes it theirs, C sees B and can repeat', async ({ brow
   // User A creates a Diwali greeting with a name and a phone number.
   await a.page.goto('/festivals/diwali');
   await a.page.getByRole('link', { name: 'Create a wish' }).first().click();
-  await expect(a.page.getByRole('heading', { name: 'Choose a card' })).toBeVisible();
+  await a.page.getByLabel('Your name').fill('Asha Verma');
+  await a.page.getByRole('button', { name: 'Choose a card' }).click();
   await a.page.getByText('Traditional', { exact: true }).click();
-  await a.page.getByRole('button', { name: 'Next' }).click();
+  await a.page.getByRole('button', { name: 'Message', exact: true }).click();
   await a.page.getByRole('button', { name: 'Surprise me' }).click();
   const message = await a.page.getByLabel('Message', { exact: true }).inputValue();
   expect(message.length).toBeGreaterThan(10);
-  await a.page.getByRole('button', { name: 'Next' }).click();
-  await a.page.getByLabel('Your name').fill('Asha Verma');
+  await a.page.getByRole('button', { name: /your phone number and more/ }).click();
   await a.page.getByLabel(/Your phone number/).fill('+91 98765 43210');
   await a.page.getByRole('switch', { name: /Show/ }).click();
-  await a.page.getByRole('button', { name: 'Next' }).click();
-  await a.page.getByRole('button', { name: 'Next' }).click();
   await a.page.getByRole('button', { name: 'Create my link' }).click();
   await expect(a.page.getByRole('heading', { level: 1, name: /ready/i })).toBeVisible();
   const linkA = await link(a.page);
@@ -106,13 +104,7 @@ test('a sound chosen by the sender plays for the recipient and stays after forwa
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/create?festival=holi');
-  await expect(page.getByRole('heading', { name: 'Choose a card' })).toBeVisible();
-  await page.getByRole('button', { name: 'Next' }).click();
-  const use = page.getByRole('button', { name: 'Next' });
-  await page.getByLabel('Message', { exact: true }).fill('Colours for your whole year.');
-  await use.click();
-  await page.getByLabel('Your name').fill('Meera');
-  await use.click();
+  await page.getByRole('button', { name: 'Colours, sound and photo' }).click();
   await page.screenshot({ path: test.info().outputPath('style.png') });
   // The sounds that suit Holi come first.
   const sound = page.getByRole('group', { name: 'Sound' });
@@ -146,11 +138,11 @@ test('a meme can be changed, sent and passed on', async ({ page, request }) => {
   await expect(page.getByRole('heading', { name: 'Sarcastic wishes' })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('memes.png'), fullPage: true });
   await page.goto('/create?festival=birthday&template=birthday-meme-cake');
+  await page.getByRole('button', { name: 'Message', exact: true }).click();
   await expect(page.getByLabel('Message', { exact: true })).toHaveValue('That is a lie. I came for the cake.');
   await page.screenshot({ path: test.info().outputPath('words.png') });
-  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByLabel('Your name').fill('Meera');
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Colours, sound and photo' }).click();
   await page.locator('label', { has: page.getByLabel('Guilty dog') }).click();
   await page.screenshot({ path: test.info().outputPath('style.png'), fullPage: true });
   expect(errors).toEqual([]);
@@ -165,4 +157,67 @@ test('a meme can be changed, sent and passed on', async ({ page, request }) => {
   await page.waitForTimeout(2500);
   await page.screenshot({ path: test.info().outputPath('greeting.png') });
   expect(errors).toEqual([]);
+});
+
+test('a card takes one tap, a name and one button', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/create');
+  await page.getByRole('link', { name: /^Birthday/ }).click();
+  const preview = page.getByRole('region', { name: 'Preview' });
+  await expect(preview).toContainText('Happy Birthday');
+  await expect(preview).not.toContainText('Your message goes here');
+  // Without a name the page says what is missing, and the cursor is already there.
+  await page.getByRole('button', { name: 'Create my link' }).click();
+  const name = page.getByLabel('Your name');
+  await expect(name).toBeFocused();
+  await expect(page.getByRole('alert').filter({ hasText: 'Add your name' })).toBeVisible();
+  const before = await preview.innerText();
+  await page.getByRole('button', { name: 'Another message' }).click();
+  await expect.poll(() => preview.innerText()).not.toBe(before);
+  await name.fill('Meera');
+  await page.getByRole('button', { name: 'Create my link' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /ready/i })).toBeVisible();
+  // The next card starts with the name filled in and with its own words.
+  await page.getByRole('link', { name: 'Create your own' }).or(page.locator('main a[href="/create"]')).first().click();
+  await page.getByRole('link', { name: /^Thank/ }).first().click();
+  await expect(page.getByLabel('Your name')).toHaveValue('Meera');
+  expect(errors).toEqual([]);
+});
+
+test('own words stay when the card, its language or the page changes', async ({ page }) => {
+  await page.goto('/create?festival=diwali');
+  const words = page.getByRole('button', { name: 'Message', exact: true });
+  await words.click();
+  const message = page.getByLabel('Message', { exact: true });
+  const first = await message.inputValue();
+  // Words from us follow the language of the card.
+  await page.getByLabel('Language of the card').selectOption('hi');
+  await expect(message).toHaveValue(/[\u0900-\u097f]/);
+  expect(await message.inputValue()).not.toBe(first);
+  // Words from the visitor do not.
+  await message.fill('See you at eight, bring the sweets.');
+  await page.getByLabel('Language of the card').selectOption('en');
+  await page.getByRole('button', { name: 'Choose a card' }).click();
+  await page.getByText('Floral', { exact: true }).click();
+  const preview = page.getByRole('region', { name: 'Preview' });
+  await expect(preview).toContainText('See you at eight');
+  await page.reload();
+  await expect(preview).toContainText('See you at eight');
+});
+
+test('a name typed while the page is still loading is kept', async ({ page }) => {
+  let release = () => {};
+  const wait = new Promise<void>((r) => (release = r));
+  await page.route(/\/assets\/.*\.js/, async (route) => {
+    await wait;
+    await route.continue();
+  });
+  await page.goto('/create?festival=holi', { waitUntil: 'commit' });
+  const name = page.getByLabel('Your name');
+  await name.fill('Meera');
+  release();
+  await page.getByRole('button', { name: 'Colours, sound and photo' }).click();
+  await expect(name).toHaveValue('Meera');
+  await expect(page.getByRole('region', { name: 'Preview' })).toContainText('Meera');
 });

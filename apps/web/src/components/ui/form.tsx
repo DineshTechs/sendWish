@@ -1,5 +1,6 @@
 import { Switch as S } from 'radix-ui';
 import { useId, type ComponentProps, type ReactNode } from 'react';
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 const control = 'w-full min-h-12 rounded-xl border border-line bg-surface px-4 text-ink placeholder:text-muted/80 focus:border-accent focus:outline-3 focus:outline-accent/25 aria-invalid:border-danger';
@@ -31,6 +32,7 @@ export function Toggle({ label, hint, checked, onChange, disabled }: { label: Re
 }
 /** One choice out of a few, shown as chips. */
 export function Chips<T extends string | null>({ label, options, value, onChange, hideLabel }: { label: string; options: { value: T; label: ReactNode; swatch?: string }[]; value: T; onChange: (v: T) => void; hideLabel?: boolean }) {
+  const t = useT();
   const name = useId();
   return (
     <fieldset>
@@ -40,7 +42,7 @@ export function Chips<T extends string | null>({ label, options, value, onChange
           <label key={String(o.value)} className="relative flex min-h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-[.98rem] transition-colors has-checked:border-accent has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent hover:border-accent">
             <input type="radio" name={name} className="absolute opacity-0" checked={o.value === value} onChange={() => onChange(o.value)} />
             {o.swatch && <span className="size-4 rounded-full border border-white/40" style={{ background: o.swatch }} />}
-            {o.label}
+            {typeof o.label === 'string' ? t(o.label) : o.label}
           </label>
         ))}
       </div>

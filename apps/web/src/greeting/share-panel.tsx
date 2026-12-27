@@ -59,10 +59,10 @@ export function SharePanel({ g, compact }: { g: Shareable; compact?: boolean }) 
   const Out = ({ to, channel, children }: { to: string; channel: ShareChannel; children: ReactNode }) => <a href={to} target={/^https/.test(to) ? '_blank' : undefined} rel="noopener noreferrer" onClick={() => count(channel)} className={item}>{children}</a>;
   return (
     <div className="space-y-4">
-      <LinkBox g={g} />
       <div className="grid grid-cols-2 gap-2.5">
         {sharing.whatsapp && <Button asChild variant="whatsapp" size="lg" className={cn('px-3 text-base', !sharing.telegram && 'col-span-2')}><a href={links.whatsapp} target="_blank" rel="noopener noreferrer" onClick={() => count('whatsapp')}><MessageCircle />WhatsApp</a></Button>}
         {sharing.telegram && <Button asChild variant="telegram" size="lg" className={cn('px-3 text-base', !sharing.whatsapp && 'col-span-2')}><a href={links.telegram} target="_blank" rel="noopener noreferrer" onClick={() => count('telegram')}><Send />Telegram</a></Button>}
+        <div className="col-span-2"><LinkBox g={g} /></div>
         {canShare && <button type="button" onClick={native} className={cn(item, 'col-span-2 justify-center font-semibold')}><Share2 />{t('Other apps on this device')}</button>}
         {sharing.facebook && <Out to={links.facebook} channel="facebook"><b aria-hidden className="grid size-5 place-items-center rounded bg-current/15 text-sm">f</b>Facebook</Out>}
         {sharing.x && <Out to={links.x} channel="x"><b aria-hidden className="grid size-5 place-items-center rounded bg-current/15 text-sm">X</b>{t('Post on X')}</Out>}

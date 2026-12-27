@@ -2,17 +2,29 @@ import { Field, Input, Toggle } from '@/components/ui/form';
 import { useT } from '@/lib/i18n';
 
 export interface Names { senderName: string; senderPhone: string; showPhone: boolean; recipientName: string }
-/** Sender and recipient details. The creator and the forward panel use the same fields. */
-export function NamesForm({ value, onChange, errors, nameHint }: { value: Names; onChange: (v: Names) => void; errors: Record<string, string>; nameHint?: string }) {
+export function SenderName({ value, onChange, error, hint }: { value: string; onChange: (v: string) => void; error?: string; hint?: string }) {
   const t = useT();
-  const set = (change: Partial<Names>) => onChange({ ...value, ...change });
+  return <Field label={t('forward.name')} error={error} hint={hint}>{(p) => <Input {...p} name="senderName" required maxLength={60} autoComplete="name" value={value} onChange={(e) => onChange(e.target.value)} />}</Field>;
+}
+/** The details nobody has to give. */
+export function MoreNames({ value, onChange, errors }: { value: Names; onChange: (change: Partial<Names>) => void; errors: Record<string, string> }) {
+  const t = useT();
   const optional = <span className="font-normal text-muted"> ({t('common.optional')})</span>;
   return (
+    <>
+      <Field label={<>{t('forward.recipient')}{optional}</>} error={errors.recipientName}>{(p) => <Input {...p} name="recipientName" maxLength={60} autoComplete="off" value={value.recipientName} onChange={(e) => onChange({ recipientName: e.target.value })} />}</Field>
+      <Field label={<>{t('forward.phone')}{optional}</>} error={errors.senderPhone} hint={t('forward.phoneNote')}>{(p) => <Input {...p} name="senderPhone" type="tel" inputMode="tel" dir="ltr" maxLength={24} autoComplete="tel" value={value.senderPhone} onChange={(e) => onChange({ senderPhone: e.target.value, ...(e.target.value ? {} : { showPhone: false }) })} />}</Field>
+      <Toggle label={t('forward.showPhone')} checked={value.showPhone} disabled={!value.senderPhone.trim()} onChange={(showPhone) => onChange({ showPhone })} />
+    </>
+  );
+}
+/** Sender and recipient details, for passing a greeting on. */
+export function NamesForm({ value, onChange, errors, nameHint }: { value: Names; onChange: (v: Names) => void; errors: Record<string, string>; nameHint?: string }) {
+  const set = (change: Partial<Names>) => onChange({ ...value, ...change });
+  return (
     <div className="space-y-5">
-      <Field label={t('forward.name')} error={errors.senderName} hint={nameHint}>{(p) => <Input {...p} name="senderName" required maxLength={60} autoComplete="name" value={value.senderName} onChange={(e) => set({ senderName: e.target.value })} />}</Field>
-      <Field label={<>{t('forward.recipient')}{optional}</>} error={errors.recipientName}>{(p) => <Input {...p} name="recipientName" maxLength={60} autoComplete="off" value={value.recipientName} onChange={(e) => set({ recipientName: e.target.value })} />}</Field>
-      <Field label={<>{t('forward.phone')}{optional}</>} error={errors.senderPhone} hint={t('forward.phoneNote')}>{(p) => <Input {...p} name="senderPhone" type="tel" inputMode="tel" dir="ltr" maxLength={24} autoComplete="tel" value={value.senderPhone} onChange={(e) => set({ senderPhone: e.target.value, ...(e.target.value ? {} : { showPhone: false }) })} />}</Field>
-      <Toggle label={t('forward.showPhone')} checked={value.showPhone} disabled={!value.senderPhone.trim()} onChange={(showPhone) => set({ showPhone })} />
+      <SenderName value={value.senderName} onChange={(senderName) => set({ senderName })} error={errors.senderName} hint={nameHint} />
+      <MoreNames value={value} onChange={set} errors={errors} />
     </div>
   );
 }

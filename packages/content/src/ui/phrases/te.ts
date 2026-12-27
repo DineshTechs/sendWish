@@ -720,5 +720,15 @@ const phrases: Record<string, string> = {
   'Uttar Pradesh': 'ఉత్తరప్రదేశ్',
   'Uttarakhand': 'ఉత్తరాఖండ్',
   'West Bengal': 'పశ్చిమ బెంగాల్',
+  'Tap an occasion and your card is made for you.': 'ఒక సందర్భాన్ని ఎంచుకోండి, మీ కార్డు సిద్ధంగా ఉంటుంది.',
+  'Your card is ready. Add your name and get the link.': 'మీ కార్డు సిద్ధం. మీ పేరు రాసి లింక్ పొందండి.',
+  'Change anything you like': 'మీకు నచ్చింది మార్చండి',
+  'Another message': 'మరో సందేశం',
+  'Colours, sound and photo': 'రంగులు, శబ్దం, ఫోటో',
+  'Who it is for, your phone number and more': 'ఎవరి కోసం, మీ ఫోన్ నంబర్, ఇంకా మరిన్ని',
+  'With warm wishes to you and your family today.': 'ఈ రోజు మీకు, మీ కుటుంబానికి హృదయపూర్వక శుభాకాంక్షలు.',
+  'From the card': 'కార్డు ప్రకారం',
+  'Straight away': 'వెంటనే',
+  'In an envelope': 'కవరులో',
 };
 export default phrases;

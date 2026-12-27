@@ -11,6 +11,8 @@ export interface Draft extends Names {
   /** True once the person typed a heading, so changing the festival or language no longer replaces it. */
   ownTitle: boolean;
   message: string;
+  /** True while the message is one we put there, so it may follow the language of the card. */
+  autoMessage: boolean;
   /** The words that came with a meme card. While they are unchanged they follow the card and its language. */
   caption?: { title: string; message: string } | null;
   wishId: string | null;
@@ -18,18 +20,19 @@ export interface Draft extends Names {
   photo: { id: string; url: string } | null;
   expiryDays: number;
 }
-export const STEPS = ['Occasion', 'Card', 'Message', 'Names', 'Style', 'Send'] as const;
 export const plainDesign = (f: Pick<FestivalCard, 'scene' | 'palette'>): Design => ({ scene: f.scene, palette: f.palette, layout: 'spread', tone: 'dark', font: 'rozha', animation: 'rise', effect: 'sparkles', opening: 'none', textColour: null, background: null, music: false, sound: 'box' });
 
-export const newDraft = (lang: string): Draft => ({ festival: '', template: null, backgroundUrl: null, design: plainDesign({ scene: 'lights', palette: 'marigold' }), title: '', ownTitle: false, message: '', wishId: null, lang, senderName: '', senderPhone: '', showPhone: false, recipientName: '', photo: null, expiryDays: 0 });
+export const newDraft = (lang: string): Draft => ({ festival: '', template: null, backgroundUrl: null, design: plainDesign({ scene: 'lights', palette: 'marigold' }), title: '', ownTitle: false, message: '', autoMessage: true, wishId: null, lang, senderName: '', senderPhone: '', showPhone: false, recipientName: '', photo: null, expiryDays: 0 });
 
 export const withFestival = (d: Draft, f: Pick<FestivalCard, 'slug' | 'scene' | 'palette' | 'greeting'>): Draft =>
-  d.festival === f.slug ? d : { ...d, festival: f.slug, template: null, backgroundUrl: null, design: { ...plainDesign(f), sound: soundsFor(f.slug, f.scene)[0]! }, title: d.ownTitle && !isCaption(d) ? d.title : f.greeting, ownTitle: d.ownTitle && !isCaption(d), message: '', caption: null, wishId: null };
+  d.festival === f.slug ? d : { ...d, festival: f.slug, template: null, backgroundUrl: null, design: { ...plainDesign(f), sound: soundsFor(f.slug, f.scene)[0]! }, title: d.ownTitle && !isCaption(d) ? d.title : f.greeting, ownTitle: d.ownTitle && !isCaption(d), message: '', autoMessage: true, caption: null, wishId: null };
 export const isCaption = (d: Draft) => Boolean(d.caption && d.caption.title === d.title && d.caption.message === d.message);
+/** Words the person wrote or picked, not the ones a card came with. */
+export const hasOwnWords = (d: Draft) => !isCaption(d) && (d.ownTitle || Boolean(d.message && !d.autoMessage));
 const wordsOf = (d: Draft, t: TemplateItem): Partial<Draft> => {
   // Words the person wrote stay when another card is chosen.
-  if (t.caption) return (d.ownTitle || d.message) && !isCaption(d) ? {} : { ...t.caption, caption: t.caption, ownTitle: true, wishId: null };
-  return isCaption(d) ? { title: t.festival?.greeting ?? '', message: '', caption: null, ownTitle: false } : {};
+  if (t.caption) return hasOwnWords(d) ? {} : { ...t.caption, caption: t.caption, ownTitle: true, wishId: null };
+  return isCaption(d) ? { title: t.festival?.greeting ?? '', message: '', autoMessage: true, caption: null, ownTitle: false } : {};
 };
 export const withTemplate = (d: Draft, t: TemplateItem): Draft => ({ ...d, ...wordsOf(d, t), template: t.slug, backgroundUrl: t.backgroundUrl, design: { ...t.design, music: d.design.music, sound: d.design.sound } });
 
@@ -40,12 +43,7 @@ export const toCard = (d: Draft, t: (s: string) => string, placeholder = true): 
 export const toRequest = (d: Draft): CreateGreetingInput => ({
   festival: d.festival, template: d.template ?? undefined, wishId: d.wishId ?? undefined, lang: d.lang, title: d.title, message: d.message, design: d.design, photoId: d.photo?.id, senderName: d.senderName, senderPhone: d.senderPhone, showPhone: d.showPhone, recipientName: d.recipientName, expiryDays: d.expiryDays,
 });
-/** What still has to be filled in, by step. */
-export function missing(d: Draft): Partial<Record<number, string>> {
-  return { ...(d.festival ? {} : { 0: 'Choose an occasion' }), ...(d.title.trim() && d.message.trim() ? {} : { 2: 'Add a heading and a message' }), ...(d.senderName.trim() ? {} : { 3: 'Add your name' }) };
-}
-
-const KEY = 'sw_draft';
+const KEY = 'sw_draft_2';
 export const saveDraft = (d: Draft) => {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(d));
@@ -61,4 +59,3 @@ export function readDraft(): Draft | null {
     return null;
   }
 }
-export const clearDraft = () => sessionStorage.removeItem(KEY);

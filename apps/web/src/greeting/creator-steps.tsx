@@ -1,4 +1,4 @@
-import { ANIMATIONS, EFFECTS, FONTS, languageInfo, LAYOUT_IDS, SOLEMN, SOUND_NAMES, soundsFor, type FestivalCard, type Paged, type SoundId, type TemplateItem, type WishItem } from '@sendwish/shared';
+import { ANIMATIONS, EFFECTS, FONTS, languageInfo, LAYOUT_IDS, SOLEMN, SOUND_NAMES, soundsFor, type Paged, type SoundId, type TemplateItem, type WishItem } from '@sendwish/shared';
 import { cardColours, CHARACTER_IDS, CHARACTER_NAMES, contrast, PALETTES } from '@sendwish/templates';
 import { ImagePlus, Loader2, Shuffle, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -7,39 +7,13 @@ import { templateContent } from '@/components/template-card';
 import { Button } from '@/components/ui/button';
 import { Chips, Field, Input, Select, Textarea } from '@/components/ui/form';
 import { api, type ApiError } from '@/lib/api';
-import { DateText, fontOf, useLocale, useSite, useT, type Translate } from '@/lib/i18n';
-import { cn, tile } from '@/lib/utils';
+import { fontOf, useLocale, useSite, useT } from '@/lib/i18n';
+import { tile } from '@/lib/utils';
 import { GreetingCard } from './card';
-import { isCaption, type Draft } from './creator-state';
+import { hasOwnWords, isCaption, type Draft } from './creator-state';
 import { playMusic, stopMusic } from './music';
 
 interface StepProps { d: Draft; set: (change: Partial<Draft>) => void; errors: Record<string, string> }
-
-export function OccasionStep({ d, festivals, onPick }: { d: Draft; festivals: FestivalCard[]; onPick: (f: FestivalCard) => void }) {
-  const t = useT();
-  const [q, setQ] = useState('');
-  const list = festivals.filter((f) => f.name.toLowerCase().includes(q.trim().toLowerCase()) || f.greeting.toLowerCase().includes(q.trim().toLowerCase()));
-  const soon = [...list].sort((a, b) => (a.next?.daysAway ?? 500) - (b.next?.daysAway ?? 500));
-  return (
-    <>
-      <Input type="search" aria-label={t('Find an occasion')} placeholder={t('Find an occasion')} value={q} onChange={(e) => setQ(e.target.value)} />
-      <fieldset className="mt-4">
-        <legend className="sr-only">{t('Occasion')}</legend>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {soon.map((f) => (
-            <label key={f.slug} className="relative overflow-hidden rounded-xl border border-line has-checked:border-accent has-checked:outline-3 has-checked:outline-accent has-focus-visible:outline-3 has-focus-visible:outline-accent hover:border-accent">
-              <input type="radio" name="festival" className="absolute opacity-0" checked={d.festival === f.slug} onChange={() => onPick(f)} />
-              <img src={tile(f.scene, f.palette)} alt="" width={480} height={360} loading="lazy" className="aspect-[5/3] w-full object-cover" />
-              <span className="block px-3 pt-2 leading-tight font-semibold">{f.name}</span>
-              <span className="block px-3 pb-2.5 text-[.9rem] text-muted">{f.next && f.kind !== 'PERSONAL' ? <DateText date={f.next.date} style="short" /> : t('Any day')}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      {soon.length === 0 && <p className="mt-4 text-muted">{t('No occasion by that name. Try another spelling.')}</p>}
-    </>
-  );
-}
 
 export function TemplateStep({ d, onPick, first }: { d: Draft; onPick: (t: TemplateItem) => void; first?: { festival: string; items: TemplateItem[] } | null }) {
   const tr = useT();
@@ -61,7 +35,7 @@ export function TemplateStep({ d, onPick, first }: { d: Draft; onPick: (t: Templ
         {items.map((t) => (
           <label key={t.slug} className="group relative">
             <input type="radio" name="template" className="peer absolute opacity-0" checked={d.template === t.slug} onChange={() => onPick(t)} />
-            <span className="block overflow-hidden rounded-xl outline-offset-3 peer-checked:outline-3 peer-checked:outline-accent peer-focus-visible:outline-3 peer-focus-visible:outline-accent" aria-hidden inert><GreetingCard card={{ ...templateContent(t, tr, lang), ...(isCaption(d) || (t.caption && !d.message) ? {} : { ...(d.message ? { message: d.message } : {}), ...(d.title ? { title: d.title } : {}) }), lang: d.lang }} /></span>
+            <span className="block overflow-hidden rounded-xl outline-offset-3 peer-checked:outline-3 peer-checked:outline-accent peer-focus-visible:outline-3 peer-focus-visible:outline-accent" aria-hidden inert><GreetingCard card={{ ...templateContent(t, tr, lang), ...(isCaption(d) || (t.caption && !hasOwnWords(d)) ? {} : { ...(d.message ? { message: d.message } : {}), ...(d.title ? { title: d.title } : {}) }), lang: d.lang }} /></span>
             <span className="mt-1.5 block leading-tight font-semibold">{tr(t.style.name)}</span>
           </label>
         ))}
@@ -91,12 +65,12 @@ export function MessageStep({ d, set, errors }: StepProps) {
     return () => void (live = false);
   }, [d.festival, d.lang, tone, lang]);
   const info = languageInfo(d.lang);
-  const use = (w: WishItem) => set({ message: w.text, wishId: w.id });
+  const use = (w: WishItem) => set({ message: w.text, wishId: w.id, autoMessage: false });
   return (
     <div className="space-y-5">
       <Field label={t('Language of the card')}>{(p) => <Select {...p} value={d.lang} onChange={(e) => set({ lang: e.target.value })}>{site.languages.map((l) => <option key={l.code} value={l.code}>{l.nativeName}{l.code === 'en' ? '' : ` (${l.name})`}</option>)}</Select>}</Field>
-      <Field label={t('Heading')} error={errors.title}>{(p) => <Input {...p} maxLength={80} value={d.title} dir={info.dir} lang={d.lang} style={{ fontFamily: `${fontOf(d.lang)}, Mukta` }} onChange={(e) => set({ title: e.target.value, ownTitle: true })} />}</Field>
-      <Field label={t('Message')} error={errors.message} hint={t('{n} of {max} characters', { n: d.message.length, max: 700 })}>{(p) => <Textarea {...p} rows={5} maxLength={700} value={d.message} dir={info.dir} lang={d.lang} style={{ fontFamily: `${fontOf(d.lang)}, Mukta` }} onChange={(e) => set({ message: e.target.value })} />}</Field>
+      <Field label={t('Heading')} error={errors.title}>{(p) => <Input {...p} maxLength={80} value={d.title} dir={info.dir} lang={d.lang} style={{ fontFamily: `${fontOf(d.lang)}, Mukta` }} onChange={(e) => set({ title: e.target.value, ownTitle: true, ...(isCaption(d) ? { autoMessage: false } : {}) })} />}</Field>
+      <Field label={t('Message')} error={errors.message} hint={t('{n} of {max} characters', { n: d.message.length, max: 700 })}>{(p) => <Textarea {...p} rows={5} maxLength={700} value={d.message} dir={info.dir} lang={d.lang} style={{ fontFamily: `${fontOf(d.lang)}, Mukta` }} onChange={(e) => set({ message: e.target.value, autoMessage: false })} />}</Field>
       <div>
         <div className="mb-2 flex items-center justify-between gap-3"><h3 className="text-xl">{t('Or start from one of ours')}</h3><Button variant="outline" size="sm" disabled={!items.length} onClick={() => { const rest = items.filter((w) => w.id !== d.wishId); use((rest.length ? rest : items)[Math.floor(Math.random() * (rest.length || items.length))]!); }}><Shuffle />{t('Surprise me')}</Button></div>
         <Chips label={t('Tone')} hideLabel value={tone} onChange={setTone} options={[{ value: '', label: 'All' }, { value: 'short', label: 'Short' }, { value: 'heart', label: 'Heartfelt' }, { value: 'funny', label: 'Funny' }, { value: 'sarcastic', label: 'Sarcastic' }, { value: 'formal', label: 'Formal' }, { value: 'family', label: 'Family' }, { value: 'friends', label: 'Friends' }]} />
@@ -194,10 +168,3 @@ export function StyleStep({ d, set, own }: StepProps & { own?: string }) {
     </div>
   );
 }
-export const StepTabs = ({ steps, current, done, onGo, t }: { steps: readonly string[]; current: number; done: (i: number) => boolean; onGo: (i: number) => void; t: Translate }) => (
-  <nav aria-label={t('Steps')} className="no-bar -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-    <ol className="flex gap-1.5">
-      {steps.map((s, i) => <li key={s}><button type="button" disabled={!done(i)} aria-current={i === current ? 'step' : undefined} onClick={() => onGo(i)} className={cn('flex min-h-11 items-center gap-2 rounded-full px-3.5 whitespace-nowrap', i === current ? 'bg-accent font-semibold text-on-accent' : 'text-muted enabled:hover:text-accent disabled:opacity-60')}><span className="font-display">{i + 1}</span>{t(s)}</button></li>)}
-    </ol>
-  </nav>
-);
